@@ -1,6 +1,7 @@
 # Changes
 
-- next-3.4:
+- 0.7.2:
+    - Update SDL_image to 3.4.10
     - Fix CPU selection on Android (Thanks to Quinn Painter)
 
 - 0.7.1

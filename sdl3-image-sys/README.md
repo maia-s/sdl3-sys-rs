@@ -2,7 +2,7 @@
 
 These are low level Rust bindings for SDL3_image, an add-on library for
 [SDL 3](https://libsdl.org) for loading and saving images.
-This version of `sdl3-image-sys` has bindings for SDL_image versions `3.2.0` to `3.4.8`, inclusive.
+This version of `sdl3-image-sys` has bindings for SDL_image versions `3.2.0` to `3.4.10`, inclusive.
 `sdl3-image-sys` is made without generative AI.
 
 `sdl3-image-sys` works out of the box on any target that SDL3_image supports and doesn't require anything
@@ -139,7 +139,8 @@ These are enabled with an `sdlimage-` prefix and disabled with a `no-sdlimage-` 
 
 ## Recent changes
 
-- next-3.4:
+- 0.7.2:
+    - Update SDL_image to 3.4.10
     - Fix CPU selection on Android (Thanks to Quinn Painter)
 
 - 0.7.1
