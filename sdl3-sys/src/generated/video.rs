@@ -3047,6 +3047,14 @@ unsafe extern "C" {
     /// If [`SDL_WINDOW_METAL`] is specified on an OS that does not support Metal,
     /// [`SDL_CreateWindow()`] will fail.
     ///
+    /// If [`SDL_WINDOW_TRANSPARENT`] is specified, the window contents are composited
+    /// with the desktop using premultiplied alpha, so the color channels must
+    /// already be multiplied by alpha. For example, white at 50% opacity is
+    /// (128, 128, 128, 128), not (255, 255, 255, 128). With [`SDL_Renderer`], clearing
+    /// to transparent black and drawing with [`SDL_BLENDMODE_BLEND`] produces
+    /// premultiplied output, but colors written with [`SDL_BLENDMODE_NONE`] or used
+    /// with [`SDL_RenderClear()`] must be premultiplied by the application.
+    ///
     /// If you intend to use this window with an [`SDL_Renderer`], you should use
     /// [`SDL_CreateWindowAndRenderer()`] instead of this function, to avoid window
     /// flicker.
@@ -5823,7 +5831,8 @@ unsafe extern "C" {
     ///   should be cast to the appropriate function signature.
     ///
     /// ## Thread safety
-    /// This function should only be called on the main thread.
+    /// It is safe to call this function from any thread (as long as
+    ///   a unique GL context was made current for that thread).
     ///
     /// ## Availability
     /// This function is available since SDL 3.2.0.
@@ -5850,7 +5859,8 @@ unsafe extern "C" {
     ///   be cast to the appropriate function signature.
     ///
     /// ## Thread safety
-    /// This function should only be called on the main thread.
+    /// It is safe to call this function from any thread (as long as
+    ///   a unique GL context was made current for that thread).
     ///
     /// ## Availability
     /// This function is available since SDL 3.2.0.
@@ -5895,7 +5905,8 @@ unsafe extern "C" {
     /// Returns true if the extension is supported, false otherwise.
     ///
     /// ## Thread safety
-    /// This function should only be called on the main thread.
+    /// It is safe to call this function from any thread (as long as
+    ///   a unique GL context was made current for that thread).
     ///
     /// ## Availability
     /// This function is available since SDL 3.2.0.
@@ -5907,8 +5918,12 @@ unsafe extern "C" {
 unsafe extern "C" {
     /// Reset all previously set OpenGL context attributes to their default values.
     ///
+    /// SDL's GL attributes are global state, and while you can use related
+    /// functions from any thread, you should only use them to prepare a single GL
+    /// context at a time.
+    ///
     /// ## Thread safety
-    /// This function should only be called on the main thread.
+    /// It is safe to call this function from any thread.
     ///
     /// ## Availability
     /// This function is available since SDL 3.2.0.
@@ -5920,12 +5935,16 @@ unsafe extern "C" {
 }
 
 unsafe extern "C" {
-    /// Set an OpenGL window attribute before window creation.
+    /// Set an OpenGL window attribute before context creation.
     ///
     /// This function sets the OpenGL attribute `attr` to `value`. The requested
-    /// attributes should be set before creating an OpenGL window. You should use
+    /// attributes should be set before creating an OpenGL context. You should use
     /// [`SDL_GL_GetAttribute()`] to check the values after creating the OpenGL
     /// context, since the values obtained can differ from the requested ones.
+    ///
+    /// SDL's GL attributes are global state, and while you can use related
+    /// functions from any thread, you should only use them to prepare a single GL
+    /// context at a time.
     ///
     /// ## Parameters
     /// - `attr`: an enum value specifying the OpenGL attribute to set.
@@ -5936,7 +5955,7 @@ unsafe extern "C" {
     ///   information.
     ///
     /// ## Thread safety
-    /// This function should only be called on the main thread.
+    /// It is safe to call this function from any thread.
     ///
     /// ## Availability
     /// This function is available since SDL 3.2.0.
@@ -5954,9 +5973,12 @@ unsafe extern "C" {
 unsafe extern "C" {
     /// Get the actual value for an attribute from the current context.
     ///
+    /// SDL's GL attributes are global state, and while you can use related
+    /// functions from any thread, you should only use them to prepare a single GL
+    /// context at a time.
+    ///
     /// ## Parameters
-    /// - `attr`: an [`SDL_GLAttr`] enum value specifying the OpenGL attribute to
-    ///   get.
+    /// - `attr`: the OpenGL attribute to query.
     /// - `value`: a pointer filled in with the current value of `attr`.
     ///
     /// ## Return value
@@ -5964,7 +5986,7 @@ unsafe extern "C" {
     ///   information.
     ///
     /// ## Thread safety
-    /// This function should only be called on the main thread.
+    /// It is safe to call this function from any thread.
     ///
     /// ## Availability
     /// This function is available since SDL 3.2.0.
@@ -6015,7 +6037,14 @@ unsafe extern "C" {
 }
 
 unsafe extern "C" {
-    /// Set up an OpenGL context for rendering into an OpenGL window.
+    /// Set the currently-active OpenGL context.
+    ///
+    /// This function makes a GL context "current," in all the ways that term
+    /// implies in OpenGL.
+    ///
+    /// This is a per-thread state that specifies what context future calls into
+    /// OpenGL will operate on. Beyond context creation work, you must have a
+    /// current context for the thread before attempting to use OpenGL in any way.
     ///
     /// The context must have been created with a compatible window.
     ///
@@ -6028,7 +6057,8 @@ unsafe extern "C" {
     ///   information.
     ///
     /// ## Thread safety
-    /// This function should only be called on the main thread.
+    /// It is safe to call this function from any thread (as long as
+    ///   a unique GL context was created for that thread).
     ///
     /// ## Availability
     /// This function is available since SDL 3.2.0.
@@ -6049,7 +6079,7 @@ unsafe extern "C" {
     ///   call [`SDL_GetError()`] for more information.
     ///
     /// ## Thread safety
-    /// This function should only be called on the main thread.
+    /// It is safe to call this function from any thread.
     ///
     /// ## Availability
     /// This function is available since SDL 3.2.0.
@@ -6064,7 +6094,7 @@ unsafe extern "C" {
     ///   [`SDL_GetError()`] for more information.
     ///
     /// ## Thread safety
-    /// This function should only be called on the main thread.
+    /// It is safe to call this function from any thread.
     ///
     /// ## Availability
     /// This function is available since SDL 3.2.0.
@@ -6082,7 +6112,7 @@ unsafe extern "C" {
     ///   [`SDL_GetError()`] for more information.
     ///
     /// ## Thread safety
-    /// This function should only be called on the main thread.
+    /// It is safe to call this function from any thread.
     ///
     /// ## Availability
     /// This function is available since SDL 3.2.0.
@@ -6097,7 +6127,7 @@ unsafe extern "C" {
     ///   [`SDL_GetError()`] for more information.
     ///
     /// ## Thread safety
-    /// This function should only be called on the main thread.
+    /// It is safe to call this function from any thread.
     ///
     /// ## Availability
     /// This function is available since SDL 3.2.0.
@@ -6107,6 +6137,8 @@ unsafe extern "C" {
 unsafe extern "C" {
     /// Get the EGL surface associated with the window.
     ///
+    /// This operates on the current GL context for the calling thread.
+    ///
     /// ## Parameters
     /// - `window`: the window to query.
     ///
@@ -6115,7 +6147,7 @@ unsafe extern "C" {
     ///   failure.
     ///
     /// ## Thread safety
-    /// This function should only be called on the main thread.
+    /// It is safe to call this function from any thread.
     ///
     /// ## Availability
     /// This function is available since SDL 3.2.0.
@@ -6130,6 +6162,10 @@ unsafe extern "C" {
     ///
     /// NOTE: These callback pointers will be reset after [`SDL_GL_ResetAttributes`].
     ///
+    /// Note that this is global state, and while you can use related functions
+    /// from any thread, you should only use them to prepare a single GL context at
+    /// a time.
+    ///
     /// ## Parameters
     /// - `platformAttribCallback`: callback for attributes to pass to
     ///   eglGetPlatformDisplay. May be NULL.
@@ -6140,7 +6176,7 @@ unsafe extern "C" {
     /// - `userdata`: a pointer that is passed to the callbacks.
     ///
     /// ## Thread safety
-    /// This function should only be called on the main thread.
+    /// It is safe to call this function from any thread.
     ///
     /// ## Availability
     /// This function is available since SDL 3.2.0.
@@ -6179,7 +6215,8 @@ unsafe extern "C" {
     ///   information.
     ///
     /// ## Thread safety
-    /// This function should only be called on the main thread.
+    /// It is safe to call this function from any thread (as long as
+    ///   a unique GL context was made current for that thread).
     ///
     /// ## Availability
     /// This function is available since SDL 3.2.0.
@@ -6206,7 +6243,8 @@ unsafe extern "C" {
     ///   information.
     ///
     /// ## Thread safety
-    /// This function should only be called on the main thread.
+    /// It is safe to call this function from any thread (as long as
+    ///   a unique GL context was made current for that thread).
     ///
     /// ## Availability
     /// This function is available since SDL 3.2.0.
@@ -6252,7 +6290,7 @@ unsafe extern "C" {
     ///   information.
     ///
     /// ## Thread safety
-    /// This function should only be called on the main thread.
+    /// It is safe to call this function from any thread.
     ///
     /// ## Availability
     /// This function is available since SDL 3.2.0.

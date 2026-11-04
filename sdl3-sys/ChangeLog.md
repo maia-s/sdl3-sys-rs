@@ -1,7 +1,10 @@
 # Changes
 
-- next-3.4:
+- 0.7.4:
+    - Update SDL to 3.4.22
     - Fix CPU selection on Android (Thanks to Quinn Painter)
+    - Make the `use-x11-*` features do nothing on windows and other non-unix, because the x11
+      crates will fail to compile there
 
 - 0.7.3:
     - Update SDL to 3.4.20

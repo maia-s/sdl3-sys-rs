@@ -69,8 +69,8 @@ impl ::core::default::Default for SDL_DialogFileFilter {
 /// when the callback returns.
 ///
 /// The filter argument is the index of the filter that was selected, or -1 if
-/// no filter was selected or if the platform or method doesn't support
-/// fetching the selected filter.
+/// no filter was selected, the dialog was canceled, or if the platform or
+/// method doesn't support fetching the selected filter.
 ///
 /// In Android, the `filelist` are `content://` URIs. They should be opened
 /// using [`SDL_IOFromFile()`] with appropriate modes. This applies both to open
@@ -134,7 +134,11 @@ unsafe extern "C" {
     ///   least until the callback is invoked.
     /// - `nfilters`: the number of filters. Ignored if filters is NULL.
     /// - `default_location`: the default folder or file to start the dialog at,
-    ///   may be NULL. Not all platforms support this option.
+    ///   may be NULL to use the platform default. A location
+    ///   ending in a path separator is a folder; otherwise
+    ///   the dialog starts in the folder before the last
+    ///   separator, with the rest as the default file name.
+    ///   Not all platforms support this option.
     /// - `allow_many`: if non-zero, the user will be allowed to select multiple
     ///   entries. Not all platforms support this option.
     ///
@@ -197,7 +201,11 @@ unsafe extern "C" {
     ///   valid at least until the callback is invoked.
     /// - `nfilters`: the number of filters. Ignored if filters is NULL.
     /// - `default_location`: the default folder or file to start the dialog at,
-    ///   may be NULL. Not all platforms support this option.
+    ///   may be NULL to use the platform default. A location
+    ///   ending in a path separator is a folder; otherwise
+    ///   the dialog starts in the folder before the last
+    ///   separator, with the rest as the default file name.
+    ///   Not all platforms support this option.
     ///
     /// ## Thread safety
     /// This function should be called only from the main thread. The
@@ -251,8 +259,9 @@ unsafe extern "C" {
     ///   it will be invoked.
     /// - `window`: the window that the dialog should be modal for, may be NULL.
     ///   Not all platforms support this option.
-    /// - `default_location`: the default folder or file to start the dialog at,
-    ///   may be NULL. Not all platforms support this option.
+    /// - `default_location`: the default folder to start the dialog at, may be
+    ///   NULL to use the platform default. Not all platforms
+    ///   support this option.
     /// - `allow_many`: if non-zero, the user will be allowed to select multiple
     ///   entries. Not all platforms support this option.
     ///
@@ -381,7 +390,10 @@ unsafe extern "C" {
     /// - [`SDL_PROP_FILE_DIALOG_WINDOW_POINTER`]\: the window that the dialog should
     ///   be modal for.
     /// - [`SDL_PROP_FILE_DIALOG_LOCATION_STRING`]\: the default folder or file to
-    ///   start the dialog at.
+    ///   start the dialog at. A location ending in a path separator is a folder;
+    ///   otherwise the dialog starts in the folder before the last separator, with
+    ///   the rest as the default file name. For [`SDL_FILEDIALOG_OPENFOLDER`], the
+    ///   location is always a folder.
     /// - [`SDL_PROP_FILE_DIALOG_MANY_BOOLEAN`]\: true to allow the user to select
     ///   more than one entry.
     /// - [`SDL_PROP_FILE_DIALOG_TITLE_STRING`]\: the title for the dialog.
