@@ -341,6 +341,9 @@ impl<'a, 'b> EmitContext<'a, 'b> {
             "__SUNPRO_C",
             "__WATCOMC__",
             "assert",
+            "DOXYGEN_SHOULD_IGNORE_THIS",
+            "NO_SDL_OPENXR_TYPEDEFS",
+            "NO_SDL_VULKAN_TYPEDEFS",
             "OPENXR_H_",
             "PRId32",
             "PRId64",
@@ -351,9 +354,6 @@ impl<'a, 'b> EmitContext<'a, 'b> {
             "PRIX32",
             "PRIx64",
             "PRIX64",
-            "DOXYGEN_SHOULD_IGNORE_THIS",
-            "NO_SDL_OPENXR_TYPEDEFS",
-            "NO_SDL_VULKAN_TYPEDEFS",
             format!("SDL_{module}_h_"), "SDL_locale_h", "SDL_main_impl_h_",
             format!("SDL_{module}_h_").to_ascii_uppercase(),
             "SDL_SHADERCROSS_H",
@@ -405,6 +405,7 @@ impl<'a, 'b> EmitContext<'a, 'b> {
             "SDLMAIN_DECLSPEC",
             "VULKAN_H_",
             "VULKAN_CORE_H_",
+            "WEBGPU_H_"
         }
 
         macro_rules! defines {
