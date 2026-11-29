@@ -314,10 +314,10 @@ fn build(
             if env::var("CARGO_CFG_TARGET_OS").unwrap() == "android" {
                 let target_arch = env::var("CARGO_CFG_TARGET_ARCH").unwrap();
                 let (abi, processor) = match target_arch.as_str() {
-                    "aarch64" => ("arm64-v8a", "arm64"),
-                    "arm" => ("armeabi-v7a", "arm"),
+                    "aarch64" => ("arm64-v8a", "aarch64"),
+                    "arm" => ("armeabi-v7a", "armv7-a"),
                     "x86_64" => ("x86_64", "x86_64"),
-                    "x86" => ("x86", "x86"),
+                    "x86" => ("x86", "i686"),
                     other => (other, other),
                 };
                 build_config.define("ANDROID_ABI", abi);
