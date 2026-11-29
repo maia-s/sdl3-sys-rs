@@ -907,17 +907,12 @@ pub fn patch_emit_macro_call(
                 )?;
                 writeln!(ctx, "pub type {arg} = *mut __{arg};")?;
                 writeln!(ctx)?;
-                writeln!(
-                    ctx,
-                    r#"#[cfg_attr(all(feature = "nightly", doc), doc(cfg(all())))]"#
-                )?;
                 writeln!(ctx, "#[doc(hidden)]")?;
                 writeln!(ctx, "#[repr(C)]")?;
                 writeln!(
                     ctx,
                     "pub struct __{arg} {{ _opaque: [::core::primitive::u8; 0] }}",
                 )?;
-                writeln!(ctx)?;
                 Ok(true)
             }
             _ => Ok(false),
