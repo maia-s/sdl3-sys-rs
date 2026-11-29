@@ -304,7 +304,8 @@ pub fn patch_emit_define(ctx: &mut EmitContext, define: &Define) -> Result<bool,
                 | "SDL_zero"
                 | "SDL_zeroa"
                 | "VK_DEFINE_HANDLE"
-                | "VK_DEFINE_NON_DISPATCHABLE_HANDLE") => Ok(true),
+                | "VK_DEFINE_NON_DISPATCHABLE_HANDLE"
+                | "WGPU_OBJECT_ATTRIBUTE") => Ok(true),
             ("assert", "SDL_assert" | "SDL_assert_always" | "SDL_assert_paranoid" | "SDL_assert_release") => {
                 let ident = define.ident.as_str();
                 let func = if let DefineValue::Expr(Expr::FnCall(call)) = &define.value {
@@ -893,6 +894,28 @@ pub fn patch_emit_macro_call(
                         writeln!(ctx, "pub type {arg} = ::core::primitive::u64;")?;
                         Ok(())
                     },
+                )?;
+                Ok(true)
+            }
+            ("wgpu", "WGPU_OBJECT_ATTRIBUTE") => {
+                let Expr::Ident(arg) = &call.args[0].expr()? else {
+                    unreachable!()
+                };
+                writeln!(
+                    ctx,
+                    r#"#[cfg_attr(all(feature = "nightly", doc), doc(cfg(all())))]"#
+                )?;
+                writeln!(ctx, "pub type {arg} = *mut __{arg};")?;
+                writeln!(ctx)?;
+                writeln!(
+                    ctx,
+                    r#"#[cfg_attr(all(feature = "nightly", doc), doc(cfg(all())))]"#
+                )?;
+                writeln!(ctx, "#[doc(hidden)]")?;
+                writeln!(ctx, "#[repr(C)]")?;
+                writeln!(
+                    ctx,
+                    "pub struct __{arg} {{ _opaque: [::core::primitive::u8; 0] }}",
                 )?;
                 Ok(true)
             }
