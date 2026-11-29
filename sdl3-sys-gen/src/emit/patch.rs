@@ -917,6 +917,7 @@ pub fn patch_emit_macro_call(
                     ctx,
                     "pub struct __{arg} {{ _opaque: [::core::primitive::u8; 0] }}",
                 )?;
+                writeln!(ctx)?;
                 Ok(true)
             }
             _ => Ok(false),
