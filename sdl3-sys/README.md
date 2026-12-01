@@ -144,8 +144,8 @@ for these types unless otherwise specified.
 | `use-ash-v0-38` | Use Vulkan types from the `ash` crate (v0.38). |
 | `use-libc-v0-2` | Use `wchar_t` type from the `libc` crate (v0.2). By default `sdl3-sys` will alias `wchar_t` to `u16` on Windows and `u32` otherwise. |
 | `use-windows-sys-*` | Use Windows types from the `windows-sys` crate. <ul><li>`use-windows-sys-v0-59`: v0.59 or compatible (currently 0.59..=0.61)</li></ul> |
-| `use-x11-v2` | Use X11 types from the `x11` crate (v2). |
-| `use-x11-dl-v2` | Use X11 types from the `x11-dl` crate (v2). |
+| `use-x11-v2` | Use X11 types from the `x11` crate (v2) on unix. |
+| `use-x11-dl-v2` | Use X11 types from the `x11-dl` crate (v2) on unix. |
 
 ### Assert level
 
@@ -184,6 +184,8 @@ These features are always available.
 
 - next-3.4:
     - Fix CPU selection on Android (Thanks to Quinn Painter)
+    - Make the `use-x11-*` features do nothing on windows and other non-unix, because the x11
+      crates will fail to compile there
 
 - 0.7.3:
     - Update SDL to 3.4.20

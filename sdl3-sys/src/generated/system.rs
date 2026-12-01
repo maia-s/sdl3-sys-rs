@@ -127,20 +127,34 @@ apply_cfg!(#[cfg(any(doc, target_os = "windows", all(target_os = "windows", feat
 });
 
 apply_cfg!(#[cfg(feature = "use-x11-v2")] => {
+    #[cfg(unix)]
     #[cfg_attr(all(feature = "nightly", doc), doc(cfg(all())))]
-    /// (`sdl3-sys`) Enable either a `use-x11-*` or a `use-x11-dl-*` feature to alias this to `XEvent` from the `x11` or `x11-dl` crates, respectively. Otherwise it's an opaque struct.
+    /// (`sdl3-sys`) Enable either a `use-x11-*` or a `use-x11-dl-*` feature to alias this to `XEvent` from the `x11` or `x11-dl` crates, respectively (unix only). Otherwise it's an opaque struct.
     pub type XEvent = ::x11_v2::xlib::XEvent;
+
+    #[cfg(not(unix))]
+    #[cfg_attr(all(feature = "nightly", doc), doc(cfg(all())))]
+    /// (`sdl3-sys`) Enable either a `use-x11-*` or a `use-x11-dl-*` feature to alias this to `XEvent` from the `x11` or `x11-dl` crates, respectively (unix only). Otherwise it's an opaque struct.
+    pub type XEvent = _XEvent;
+
 });
 
 apply_cfg!(#[cfg(all(not(feature = "use-x11-v2"), feature = "use-x11-dl-v2"))] => {
+    #[cfg(unix)]
     #[cfg_attr(all(feature = "nightly", doc), doc(cfg(all())))]
-    /// (`sdl3-sys`) Enable either a `use-x11-*` or a `use-x11-dl-*` feature to alias this to `XEvent` from the `x11` or `x11-dl` crates, respectively. Otherwise it's an opaque struct.
+    /// (`sdl3-sys`) Enable either a `use-x11-*` or a `use-x11-dl-*` feature to alias this to `XEvent` from the `x11` or `x11-dl` crates, respectively (unix only). Otherwise it's an opaque struct.
     pub type XEvent = ::x11_dl_v2::xlib::XEvent;
+
+    #[cfg(not(unix))]
+    #[cfg_attr(all(feature = "nightly", doc), doc(cfg(all())))]
+    /// (`sdl3-sys`) Enable either a `use-x11-*` or a `use-x11-dl-*` feature to alias this to `XEvent` from the `x11` or `x11-dl` crates, respectively (unix only). Otherwise it's an opaque struct.
+    pub type XEvent = _XEvent;
+
 });
 
 apply_cfg!(#[cfg(not(any(feature = "use-x11-dl-v2", feature = "use-x11-v2")))] => {
     #[cfg_attr(all(feature = "nightly", doc), doc(cfg(all())))]
-    /// (`sdl3-sys`) Enable either a `use-x11-*` or a `use-x11-dl-*` feature to alias this to `XEvent` from the `x11` or `x11-dl` crates, respectively. Otherwise it's an opaque struct.
+    /// (`sdl3-sys`) Enable either a `use-x11-*` or a `use-x11-dl-*` feature to alias this to `XEvent` from the `x11` or `x11-dl` crates, respectively (unix only). Otherwise it's an opaque struct.
     pub type XEvent = _XEvent;
 
 });

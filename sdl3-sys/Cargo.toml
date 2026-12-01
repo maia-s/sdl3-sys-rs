@@ -168,12 +168,12 @@ version = ">=0.59, <=0.61"
 optional = true
 features = ["Win32_UI_WindowsAndMessaging"]
 
-[dependencies.x11-v2]
+[target.'cfg(unix)'.dependencies.x11-v2]
 package = "x11"
 version = "2.21"
 optional = true
 
-[dependencies.x11-dl-v2]
+[target.'cfg(unix)'.dependencies.x11-dl-v2]
 package = "x11-dl"
 version = "2.21"
 optional = true

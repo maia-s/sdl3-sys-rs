@@ -1269,17 +1269,26 @@ pub fn patch_emit_type_def(
                 Ok(true)
             }
             ("system", "XEvent") => {
-                let doc = "(`sdl3-sys`) Enable either a `use-x11-*` or a `use-x11-dl-*` feature to alias this to `XEvent` from the `x11` or `x11-dl` crates, respectively. Otherwise it's an opaque struct.";
+                let doc = "(`sdl3-sys`) Enable either a `use-x11-*` or a `use-x11-dl-*` feature to alias this to `XEvent` from the `x11` or `x11-dl` crates, respectively (unix only). Otherwise it's an opaque struct.";
                 integrate(
                     ctx,
                     X11_CRATE_VERSIONS,
                     |ctx, krate| {
+                        writeln!(ctx, "#[cfg(unix)]")?;
                         writeln!(
                             ctx,
                             r#"#[cfg_attr(all(feature = "nightly", doc), doc(cfg(all())))]"#
                         )?;
                         writeln!(ctx, "/// {doc}")?;
                         writeln!(ctx, "pub type XEvent = ::{krate}::xlib::XEvent;")?;
+                        writeln!(ctx)?;
+                        writeln!(ctx, "#[cfg(not(unix))]")?;
+                        writeln!(
+                            ctx,
+                            r#"#[cfg_attr(all(feature = "nightly", doc), doc(cfg(all())))]"#
+                        )?;
+                        writeln!(ctx, "/// {doc}")?;
+                        td.emit(ctx)?;
                         Ok(())
                     },
                     |ctx| {
