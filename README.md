@@ -4,7 +4,7 @@ See the [`sdl3-sys`](sdl3-sys) dir for the SDL 3 Rust bindings.
 
 If you want to generate your own bindings, see the readme in the [`sdl3-sys-gen`](sdl3-sys-gen) dir.
 
-All crates in this repo are made without generative AI. Contributions using generative AI
+Everything in this repo is made without generative AI. Contributions using generative AI
 in any capacity will be rejected.
 
 ### Primary crates
