@@ -183,7 +183,7 @@ These features are always available.
 ## Recent changes
 
 - next-3.4:
-    - ...
+    - Fix CPU selection on Android (Thanks to Quinn Painter)
 
 - 0.7.3:
     - Update SDL to 3.4.20

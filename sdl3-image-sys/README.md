@@ -140,7 +140,7 @@ These are enabled with an `sdlimage-` prefix and disabled with a `no-sdlimage-` 
 ## Recent changes
 
 - next-3.4:
-    - ...
+    - Fix CPU selection on Android (Thanks to Quinn Painter)
 
 - 0.7.1
     - Update SDL_image to 3.4.8
