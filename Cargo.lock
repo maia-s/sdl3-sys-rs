@@ -393,11 +393,11 @@ version = "0.2.4"
 
 [[package]]
 name = "sdl3-mixer-src"
-version = "3.2.4"
+version = "3.2.6"
 
 [[package]]
 name = "sdl3-mixer-sys"
-version = "0.7.0+SDL-mixer-3.2.4"
+version = "0.7.1+SDL-mixer-3.2.6"
 dependencies = [
  "cmake",
  "pkg-config",

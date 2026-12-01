@@ -113,7 +113,7 @@ pub const SDL_MIXER_MINOR_VERSION: ::core::primitive::i32 = 2;
 ///
 /// ## Availability
 /// This macro is available since SDL_mixer 3.0.0.
-pub const SDL_MIXER_MICRO_VERSION: ::core::primitive::i32 = 4;
+pub const SDL_MIXER_MICRO_VERSION: ::core::primitive::i32 = 6;
 
 /// This is the current version number macro of the SDL_mixer headers.
 ///
@@ -533,9 +533,9 @@ unsafe extern "C" {
     /// internal state another thread. Those other threads will block until the
     /// mixer is unlocked again.
     ///
-    /// Under the hood, this function calls [`SDL_LockMutex()`], so all the same rules
-    /// apply: the lock can be recursive, it must be unlocked the same number of
-    /// times from the same thread that locked it, etc.
+    /// Under the hood, this function calls [`SDL_UnlockMutex()`], so all the same
+    /// rules apply: the lock can be recursive, it must be unlocked the same number
+    /// of times from the same thread that locked it, etc.
     ///
     /// Unlocking a NULL mixer is a safe no-op.
     ///

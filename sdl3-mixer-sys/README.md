@@ -2,7 +2,7 @@
 
 These are low level Rust bindings for SDL3_mixer, an add-on library for
 [SDL 3](https://libsdl.org) for loading and playing audio files.
-This version of `sdl3-mixer-sys` has bindings for SDL_mixer versions `3.2.0` to `3.2.4`, inclusive.
+This version of `sdl3-mixer-sys` has bindings for SDL_mixer versions `3.2.0` to `3.2.6`, inclusive.
 `sdl3-mixer-sys` is made without generative AI.
 
 `sdl3-mixer-sys` works out of the box on any target that SDL3_mixer supports and doesn't require anything
@@ -127,7 +127,8 @@ Formats are autodetected by default. You can disable them by default instead and
 
 ## Recent changes
 
-- next-3.4:
+- 0.7.1:
+    - Update SDL_mixer to 3.2.6
     - Fix CPU selection on Android (Thanks to Quinn Painter)
 
 - 0.7.0
