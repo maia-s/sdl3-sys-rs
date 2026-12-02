@@ -1,6 +1,6 @@
 # Changes
 
-- next-3.4:
+- 0.7.2:
     - Fix static debug linking on MSVC (Thanks to Yan333)
 
 - 0.7.1

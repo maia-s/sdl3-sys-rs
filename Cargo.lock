@@ -475,14 +475,20 @@ name = "sdl3-ttf-src"
 version = "3.2.2"
 
 [[package]]
+name = "sdl3-ttf-src"
+version = "3.2.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f28923d2ce72ff317d8eb7cec97ddfb8f351c330d7bcbf8c76e91332122c93b3"
+
+[[package]]
 name = "sdl3-ttf-sys"
-version = "0.7.1+SDL-ttf-3.2.2"
+version = "0.7.2+SDL-ttf-3.2.2"
 dependencies = [
  "cmake",
  "pkg-config",
  "rpkg-config",
  "sdl3-sys",
- "sdl3-ttf-src",
+ "sdl3-ttf-src 3.2.3",
  "vcpkg",
 ]
 
