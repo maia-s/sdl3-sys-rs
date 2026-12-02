@@ -309,6 +309,11 @@ fn build(
 
             let mut build_config = BuildConfig::new(SOURCE_DIR);
 
+            // don't conflict with the msvc runtime library chosen by rust.
+            // static debug msvc builds of e.g. vendored ttf fail without this
+            build_config.define("CMAKE_POLICY_DEFAULT_CMP0091", "NEW");
+            build_config.define("CMAKE_MSVC_RUNTIME_LIBRARY", "");
+
             // workaround for android builds being built for the wrong arch
             // TODO: find out why cmake/cc does the wrong thing
             if env::var("CARGO_CFG_TARGET_OS").unwrap() == "android" {
