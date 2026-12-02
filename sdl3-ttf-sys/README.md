@@ -74,6 +74,9 @@ disables harfbuzz support. Activated features override features disabled with th
 
 ## Recent changes
 
+- next-3.4:
+    - ...
+
 - 0.7.2:
     - Fix static debug linking on MSVC (Thanks to Yan333)
 
