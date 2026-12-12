@@ -16,9 +16,9 @@ main() {
     push=$1
     shift
 
-    git fetch --prune --tags
     git update-index --refresh
     git diff-index --quiet HEAD -- || (git diff-index HEAD --; die "git isn't clean")
+    git pull origin main --prune --tags --ff-only || die "fast-forward pull failed"
 
     branches="${@:-$(git ls-remote --branches | grep -- -dev | sed -e 's,.*refs/heads/,,')}"
     for branch in $branches; do
