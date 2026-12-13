@@ -3,7 +3,7 @@ name = "sdl3-sys-gen"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.88"
-authors = ["Maia S Ravn <maia.noreply@runbox.com>"]
+authors = ["Maia S Ravn <maia@noreply.ravensisle.com>"]
 license = "Zlib"
 
 [features]
