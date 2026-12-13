@@ -2,6 +2,60 @@
 
 use super::*;
 
+pub const METADATA_SDL_PROP_TRAY_CREATE_ICON_POINTER: Property = Property {
+    module: "tray",
+    name: "SDL_PROP_TRAY_CREATE_ICON_POINTER",
+    short_name: "TRAY_CREATE_ICON_POINTER",
+    value: crate::tray::SDL_PROP_TRAY_CREATE_ICON_POINTER,
+    ty: PropertyType::POINTER,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_TRAY_CREATE_TOOLTIP_STRING: Property = Property {
+    module: "tray",
+    name: "SDL_PROP_TRAY_CREATE_TOOLTIP_STRING",
+    short_name: "TRAY_CREATE_TOOLTIP_STRING",
+    value: crate::tray::SDL_PROP_TRAY_CREATE_TOOLTIP_STRING,
+    ty: PropertyType::STRING,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_TRAY_CREATE_USERDATA_POINTER: Property = Property {
+    module: "tray",
+    name: "SDL_PROP_TRAY_CREATE_USERDATA_POINTER",
+    short_name: "TRAY_CREATE_USERDATA_POINTER",
+    value: crate::tray::SDL_PROP_TRAY_CREATE_USERDATA_POINTER,
+    ty: PropertyType::POINTER,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_TRAY_CREATE_ACTIVATE_CALLBACK_POINTER: Property = Property {
+    module: "tray",
+    name: "SDL_PROP_TRAY_CREATE_ACTIVATE_CALLBACK_POINTER",
+    short_name: "TRAY_CREATE_ACTIVATE_CALLBACK_POINTER",
+    value: crate::tray::SDL_PROP_TRAY_CREATE_ACTIVATE_CALLBACK_POINTER,
+    ty: PropertyType::POINTER,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_TRAY_CREATE_CONTEXT_MENU_CALLBACK_POINTER: Property = Property {
+    module: "tray",
+    name: "SDL_PROP_TRAY_CREATE_CONTEXT_MENU_CALLBACK_POINTER",
+    short_name: "TRAY_CREATE_CONTEXT_MENU_CALLBACK_POINTER",
+    value: crate::tray::SDL_PROP_TRAY_CREATE_CONTEXT_MENU_CALLBACK_POINTER,
+    ty: PropertyType::POINTER,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_TRAY_CREATE_SECONDARY_ACTIVATE_CALLBACK_POINTER: Property = Property {
+    module: "tray",
+    name: "SDL_PROP_TRAY_CREATE_SECONDARY_ACTIVATE_CALLBACK_POINTER",
+    short_name: "TRAY_CREATE_SECONDARY_ACTIVATE_CALLBACK_POINTER",
+    value: crate::tray::SDL_PROP_TRAY_CREATE_SECONDARY_ACTIVATE_CALLBACK_POINTER,
+    ty: PropertyType::POINTER,
+    doc: None,
+    available_since: None,
+};
 pub const METADATA_SDL_TrayEntryFlags: Group = Group {
     module: "tray",
     kind: GroupKind::Flags,

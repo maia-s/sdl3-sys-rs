@@ -1,7 +1,9 @@
 # Changes
 
-- next-3.4:
-    - ...
+- 0.8.0-pre-0:
+    - Update SDL to 3.5.2
+    - MSRV 1.86
+    - Add optional integration with `openxr-sys`
 
 - 0.7.4:
     - Update SDL to 3.4.22

@@ -17,6 +17,8 @@ use super::stdinc::*;
 
 use super::error::*;
 
+use super::pixels::*;
+
 use super::video::*;
 
 apply_cfg!(#[cfg(any(all(not(target_pointer_width = "32"), target_arch = "x86_64"), all(target_arch = "riscv64", any(target_arch = "riscv32", target_arch = "riscv64")), any(/* always disabled: _M_IA64 */), target_arch = "x86_64", all(windows, target_pointer_width = "64"), all(not(windows), target_pointer_width = "64"), target_arch = "aarch64", any(/* always disabled: __ia64 */), target_arch = "powerpc64"))] => {
@@ -325,6 +327,55 @@ unsafe extern "C" {
         physicalDevice: VkPhysicalDevice,
         queueFamilyIndex: Uint32,
     ) -> ::core::primitive::bool;
+}
+
+unsafe extern "C" {
+    /// Get the Vulkan format corresponding to an SDL pixel format.
+    ///
+    /// Vulkan doesn't have formats with unused color bits, so pixel formats like
+    /// [`SDL_PIXELFORMAT_XRGB8888`] return the corresponding format with an alpha
+    /// channel.
+    ///
+    /// YUV formats map to the multi-planar Vulkan formats with the same layout.
+    ///
+    /// ## Parameters
+    /// - `format`: a pixel format.
+    ///
+    /// ## Return value
+    /// Returns the corresponding VkFormat, or VK_FORMAT_UNDEFINED if there is no
+    ///   corresponding Vulkan format. The return value should be cast to
+    ///   VkFormat if needed.
+    ///
+    /// ## Thread safety
+    /// It is safe to call this function from any thread.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_Vulkan_GetPixelFormatFromVkFormat`]
+    pub fn SDL_Vulkan_GetVkFormatFromPixelFormat(format: SDL_PixelFormat) -> Uint32;
+}
+
+unsafe extern "C" {
+    /// Get the SDL pixel format corresponding to a Vulkan format.
+    ///
+    /// ## Parameters
+    /// - `format`: the VkFormat, cast to Uint32.
+    ///
+    /// ## Return value
+    /// Returns the corresponding pixel format, or [`SDL_PIXELFORMAT_UNKNOWN`] if
+    ///   there is no corresponding pixel format.
+    ///
+    /// ## Thread safety
+    /// It is safe to call this function from any thread.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_Vulkan_GetVkFormatFromPixelFormat`]
+    pub fn SDL_Vulkan_GetPixelFormatFromVkFormat(format: Uint32) -> SDL_PixelFormat;
 }
 
 apply_cfg!(#[cfg(feature = "use-ash-v0-38")] => {

@@ -146,6 +146,96 @@ pub const METADATA_SDL_SystemCursor: Group = Group {
             available_since: None,
         },
         GroupValue {
+            name: "SDL_SYSTEM_CURSOR_CONTEXT_MENU",
+            short_name: "CONTEXT_MENU",
+            doc: Some(
+                "A context menu is available for the object under the cursor. (since SDL 3.6.0)\n",
+            ),
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_SYSTEM_CURSOR_HELP",
+            short_name: "HELP",
+            doc: Some("Help is available for the object under the cursor. (since SDL 3.6.0)\n"),
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_SYSTEM_CURSOR_CELL",
+            short_name: "CELL",
+            doc: Some("A set of cells may be selected. (since SDL 3.6.0)\n"),
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_SYSTEM_CURSOR_VERTICAL_TEXT",
+            short_name: "VERTICAL_TEXT",
+            doc: Some("Text selection. May be TEXT (since SDL 3.6.0)\n"),
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_SYSTEM_CURSOR_ALIAS",
+            short_name: "ALIAS",
+            doc: Some("A shortcut is to be created. (since SDL 3.6.0)\n"),
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_SYSTEM_CURSOR_COPY",
+            short_name: "COPY",
+            doc: Some("Something is to be copied. (since SDL 3.6.0)\n"),
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_SYSTEM_CURSOR_NO_DROP",
+            short_name: "NO_DROP",
+            doc: Some(
+                "The dragged item cannot be dropped at this location. May be NOT_ALLOWED. (since SDL 3.6.0)\n",
+            ),
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_SYSTEM_CURSOR_GRAB",
+            short_name: "GRAB",
+            doc: Some("The object under the cursor can be grabbed (since SDL 3.6.0)\n"),
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_SYSTEM_CURSOR_GRABBING",
+            short_name: "GRABBING",
+            doc: Some("An object is currently being grabbed. (since SDL 3.6.0)\n"),
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_SYSTEM_CURSOR_COL_RESIZE",
+            short_name: "COL_RESIZE",
+            doc: Some("Column resize. May be EW_RESIZE. (since SDL 3.6.0)\n"),
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_SYSTEM_CURSOR_ROW_RESIZE",
+            short_name: "ROW_RESIZE",
+            doc: Some("Row resize. May be NS_RESIZE. (since SDL 3.6.0)\n"),
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_SYSTEM_CURSOR_ALL_SCROLL",
+            short_name: "ALL_SCROLL",
+            doc: Some(
+                "Four pointed arrow pointing north, south, east, and west. (since SDL 3.6.0)\n",
+            ),
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_SYSTEM_CURSOR_ZOOM_IN",
+            short_name: "ZOOM_IN",
+            doc: Some("Zoom in. (since SDL 3.6.0)\n"),
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_SYSTEM_CURSOR_ZOOM_OUT",
+            short_name: "ZOOM_OUT",
+            doc: Some("Zoom out. (since SDL 3.6.0)\n"),
+            available_since: None,
+        },
+        GroupValue {
             name: "SDL_SYSTEM_CURSOR_COUNT",
             short_name: "COUNT",
             doc: None,

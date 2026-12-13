@@ -296,6 +296,20 @@ unsafe extern "C" {
 }
 
 unsafe extern "C" {
+    /// Determine whether the CPU has SVE2 (Scalable Vector Extension 2).
+    ///
+    /// This is only relevant on ARM64 Linux. On other platforms it always returns
+    /// false.
+    ///
+    /// ## Return value
+    /// Returns true if the CPU has SVE2, false otherwise.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    pub fn SDL_HasSVE2() -> ::core::primitive::bool;
+}
+
+unsafe extern "C" {
     /// Determine whether the CPU has LSX (LOONGARCH SIMD) features.
     ///
     /// This always returns false on CPUs that aren't using LOONGARCH instruction

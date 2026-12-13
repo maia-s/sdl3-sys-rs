@@ -132,18 +132,6 @@ apply_cfg!(#[cfg(not(doc))] => {
 
 });
 
-apply_cfg!(#[cfg(doc)] => {
-});
-
-apply_cfg!(#[cfg(not(doc))] => {
-    apply_cfg!(#[cfg(all(not(any(/* always disabled: __clang__ */)), all(windows, target_env = "msvc")))] => {
-    });
-
-    apply_cfg!(#[cfg(not(all(not(any(/* always disabled: __clang__ */)), all(windows, target_env = "msvc"))))] => {
-    });
-
-});
-
 #[cfg(all(not(doc), feature = "assert-level-disabled"))]
 pub const SDL_ASSERT_LEVEL: ::core::primitive::i32 = 0;
 #[cfg(all(

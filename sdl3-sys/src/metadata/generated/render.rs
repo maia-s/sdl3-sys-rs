@@ -65,6 +65,15 @@ pub const METADATA_SDL_PROP_RENDERER_CREATE_GPU_SHADERS_SPIRV_BOOLEAN: Property 
     doc: None,
     available_since: None,
 };
+pub const METADATA_SDL_PROP_RENDERER_CREATE_GPU_SHADERS_DXBC_BOOLEAN: Property = Property {
+    module: "render",
+    name: "SDL_PROP_RENDERER_CREATE_GPU_SHADERS_DXBC_BOOLEAN",
+    short_name: "RENDERER_CREATE_GPU_SHADERS_DXBC_BOOLEAN",
+    value: crate::render::SDL_PROP_RENDERER_CREATE_GPU_SHADERS_DXBC_BOOLEAN,
+    ty: PropertyType::BOOLEAN,
+    doc: None,
+    available_since: None,
+};
 pub const METADATA_SDL_PROP_RENDERER_CREATE_GPU_SHADERS_DXIL_BOOLEAN: Property = Property {
     module: "render",
     name: "SDL_PROP_RENDERER_CREATE_GPU_SHADERS_DXIL_BOOLEAN",
@@ -80,6 +89,42 @@ pub const METADATA_SDL_PROP_RENDERER_CREATE_GPU_SHADERS_MSL_BOOLEAN: Property = 
     short_name: "RENDERER_CREATE_GPU_SHADERS_MSL_BOOLEAN",
     value: crate::render::SDL_PROP_RENDERER_CREATE_GPU_SHADERS_MSL_BOOLEAN,
     ty: PropertyType::BOOLEAN,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_RENDERER_CREATE_GPU_SHADERS_METALLIB_BOOLEAN: Property = Property {
+    module: "render",
+    name: "SDL_PROP_RENDERER_CREATE_GPU_SHADERS_METALLIB_BOOLEAN",
+    short_name: "RENDERER_CREATE_GPU_SHADERS_METALLIB_BOOLEAN",
+    value: crate::render::SDL_PROP_RENDERER_CREATE_GPU_SHADERS_METALLIB_BOOLEAN,
+    ty: PropertyType::BOOLEAN,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_RENDERER_CREATE_GPU_SHADERS_PRIVATE_BOOLEAN: Property = Property {
+    module: "render",
+    name: "SDL_PROP_RENDERER_CREATE_GPU_SHADERS_PRIVATE_BOOLEAN",
+    short_name: "RENDERER_CREATE_GPU_SHADERS_PRIVATE_BOOLEAN",
+    value: crate::render::SDL_PROP_RENDERER_CREATE_GPU_SHADERS_PRIVATE_BOOLEAN,
+    ty: PropertyType::BOOLEAN,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_RENDERER_CREATE_METAL_DEVICE_POINTER: Property = Property {
+    module: "render",
+    name: "SDL_PROP_RENDERER_CREATE_METAL_DEVICE_POINTER",
+    short_name: "RENDERER_CREATE_METAL_DEVICE_POINTER",
+    value: crate::render::SDL_PROP_RENDERER_CREATE_METAL_DEVICE_POINTER,
+    ty: PropertyType::POINTER,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_RENDERER_CREATE_METAL_COMMAND_QUEUE_POINTER: Property = Property {
+    module: "render",
+    name: "SDL_PROP_RENDERER_CREATE_METAL_COMMAND_QUEUE_POINTER",
+    short_name: "RENDERER_CREATE_METAL_COMMAND_QUEUE_POINTER",
+    value: crate::render::SDL_PROP_RENDERER_CREATE_METAL_COMMAND_QUEUE_POINTER,
+    ty: PropertyType::POINTER,
     doc: None,
     available_since: None,
 };
@@ -288,6 +333,24 @@ pub const METADATA_SDL_PROP_RENDERER_D3D12_COMMAND_QUEUE_POINTER: Property = Pro
     name: "SDL_PROP_RENDERER_D3D12_COMMAND_QUEUE_POINTER",
     short_name: "RENDERER_D3D12_COMMAND_QUEUE_POINTER",
     value: crate::render::SDL_PROP_RENDERER_D3D12_COMMAND_QUEUE_POINTER,
+    ty: PropertyType::POINTER,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_RENDERER_METAL_DEVICE_POINTER: Property = Property {
+    module: "render",
+    name: "SDL_PROP_RENDERER_METAL_DEVICE_POINTER",
+    short_name: "RENDERER_METAL_DEVICE_POINTER",
+    value: crate::render::SDL_PROP_RENDERER_METAL_DEVICE_POINTER,
+    ty: PropertyType::POINTER,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_RENDERER_METAL_COMMAND_QUEUE_POINTER: Property = Property {
+    module: "render",
+    name: "SDL_PROP_RENDERER_METAL_COMMAND_QUEUE_POINTER",
+    short_name: "RENDERER_METAL_COMMAND_QUEUE_POINTER",
+    value: crate::render::SDL_PROP_RENDERER_METAL_COMMAND_QUEUE_POINTER,
     ty: PropertyType::POINTER,
     doc: None,
     available_since: None,
@@ -501,6 +564,51 @@ pub const METADATA_SDL_PROP_TEXTURE_CREATE_METAL_PIXELBUFFER_POINTER: Property =
     doc: None,
     available_since: None,
 };
+pub const METADATA_SDL_PROP_TEXTURE_CREATE_METAL_TEXTURE_POINTER: Property = Property {
+    module: "render",
+    name: "SDL_PROP_TEXTURE_CREATE_METAL_TEXTURE_POINTER",
+    short_name: "TEXTURE_CREATE_METAL_TEXTURE_POINTER",
+    value: crate::render::SDL_PROP_TEXTURE_CREATE_METAL_TEXTURE_POINTER,
+    ty: PropertyType::POINTER,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_TEXTURE_CREATE_METAL_TEXTURE_UV_POINTER: Property = Property {
+    module: "render",
+    name: "SDL_PROP_TEXTURE_CREATE_METAL_TEXTURE_UV_POINTER",
+    short_name: "TEXTURE_CREATE_METAL_TEXTURE_UV_POINTER",
+    value: crate::render::SDL_PROP_TEXTURE_CREATE_METAL_TEXTURE_UV_POINTER,
+    ty: PropertyType::POINTER,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_TEXTURE_CREATE_METAL_TEXTURE_U_POINTER: Property = Property {
+    module: "render",
+    name: "SDL_PROP_TEXTURE_CREATE_METAL_TEXTURE_U_POINTER",
+    short_name: "TEXTURE_CREATE_METAL_TEXTURE_U_POINTER",
+    value: crate::render::SDL_PROP_TEXTURE_CREATE_METAL_TEXTURE_U_POINTER,
+    ty: PropertyType::POINTER,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_TEXTURE_CREATE_METAL_TEXTURE_V_POINTER: Property = Property {
+    module: "render",
+    name: "SDL_PROP_TEXTURE_CREATE_METAL_TEXTURE_V_POINTER",
+    short_name: "TEXTURE_CREATE_METAL_TEXTURE_V_POINTER",
+    value: crate::render::SDL_PROP_TEXTURE_CREATE_METAL_TEXTURE_V_POINTER,
+    ty: PropertyType::POINTER,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_TEXTURE_CREATE_METAL_TEXTURE_USAGE_NUMBER: Property = Property {
+    module: "render",
+    name: "SDL_PROP_TEXTURE_CREATE_METAL_TEXTURE_USAGE_NUMBER",
+    short_name: "TEXTURE_CREATE_METAL_TEXTURE_USAGE_NUMBER",
+    value: crate::render::SDL_PROP_TEXTURE_CREATE_METAL_TEXTURE_USAGE_NUMBER,
+    ty: PropertyType::NUMBER,
+    doc: None,
+    available_since: None,
+};
 pub const METADATA_SDL_PROP_TEXTURE_CREATE_OPENGL_TEXTURE_NUMBER: Property = Property {
     module: "render",
     name: "SDL_PROP_TEXTURE_CREATE_OPENGL_TEXTURE_NUMBER",
@@ -582,6 +690,33 @@ pub const METADATA_SDL_PROP_TEXTURE_CREATE_VULKAN_TEXTURE_NUMBER: Property = Pro
     doc: None,
     available_since: None,
 };
+pub const METADATA_SDL_PROP_TEXTURE_CREATE_VULKAN_TEXTURE_U_NUMBER: Property = Property {
+    module: "render",
+    name: "SDL_PROP_TEXTURE_CREATE_VULKAN_TEXTURE_U_NUMBER",
+    short_name: "TEXTURE_CREATE_VULKAN_TEXTURE_U_NUMBER",
+    value: crate::render::SDL_PROP_TEXTURE_CREATE_VULKAN_TEXTURE_U_NUMBER,
+    ty: PropertyType::NUMBER,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_TEXTURE_CREATE_VULKAN_TEXTURE_UV_NUMBER: Property = Property {
+    module: "render",
+    name: "SDL_PROP_TEXTURE_CREATE_VULKAN_TEXTURE_UV_NUMBER",
+    short_name: "TEXTURE_CREATE_VULKAN_TEXTURE_UV_NUMBER",
+    value: crate::render::SDL_PROP_TEXTURE_CREATE_VULKAN_TEXTURE_UV_NUMBER,
+    ty: PropertyType::NUMBER,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_TEXTURE_CREATE_VULKAN_TEXTURE_V_NUMBER: Property = Property {
+    module: "render",
+    name: "SDL_PROP_TEXTURE_CREATE_VULKAN_TEXTURE_V_NUMBER",
+    short_name: "TEXTURE_CREATE_VULKAN_TEXTURE_V_NUMBER",
+    value: crate::render::SDL_PROP_TEXTURE_CREATE_VULKAN_TEXTURE_V_NUMBER,
+    ty: PropertyType::NUMBER,
+    doc: None,
+    available_since: None,
+};
 pub const METADATA_SDL_PROP_TEXTURE_CREATE_VULKAN_LAYOUT_NUMBER: Property = Property {
     module: "render",
     name: "SDL_PROP_TEXTURE_CREATE_VULKAN_LAYOUT_NUMBER",
@@ -591,6 +726,25 @@ pub const METADATA_SDL_PROP_TEXTURE_CREATE_VULKAN_LAYOUT_NUMBER: Property = Prop
     doc: None,
     available_since: None,
 };
+pub const METADATA_SDL_PROP_TEXTURE_CREATE_VULKAN_USAGE_NUMBER: Property = Property {
+    module: "render",
+    name: "SDL_PROP_TEXTURE_CREATE_VULKAN_USAGE_NUMBER",
+    short_name: "TEXTURE_CREATE_VULKAN_USAGE_NUMBER",
+    value: crate::render::SDL_PROP_TEXTURE_CREATE_VULKAN_USAGE_NUMBER,
+    ty: PropertyType::NUMBER,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_TEXTURE_CREATE_VULKAN_ANDROID_HARDWARE_BUFFER_POINTER: Property =
+    Property {
+        module: "render",
+        name: "SDL_PROP_TEXTURE_CREATE_VULKAN_ANDROID_HARDWARE_BUFFER_POINTER",
+        short_name: "TEXTURE_CREATE_VULKAN_ANDROID_HARDWARE_BUFFER_POINTER",
+        value: crate::render::SDL_PROP_TEXTURE_CREATE_VULKAN_ANDROID_HARDWARE_BUFFER_POINTER,
+        ty: PropertyType::POINTER,
+        doc: None,
+        available_since: None,
+    };
 pub const METADATA_SDL_PROP_TEXTURE_CREATE_GPU_TEXTURE_POINTER: Property = Property {
     module: "render",
     name: "SDL_PROP_TEXTURE_CREATE_GPU_TEXTURE_POINTER",
@@ -744,6 +898,42 @@ pub const METADATA_SDL_PROP_TEXTURE_D3D12_TEXTURE_V_POINTER: Property = Property
     doc: None,
     available_since: None,
 };
+pub const METADATA_SDL_PROP_TEXTURE_METAL_TEXTURE_POINTER: Property = Property {
+    module: "render",
+    name: "SDL_PROP_TEXTURE_METAL_TEXTURE_POINTER",
+    short_name: "TEXTURE_METAL_TEXTURE_POINTER",
+    value: crate::render::SDL_PROP_TEXTURE_METAL_TEXTURE_POINTER,
+    ty: PropertyType::POINTER,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_TEXTURE_METAL_TEXTURE_UV_POINTER: Property = Property {
+    module: "render",
+    name: "SDL_PROP_TEXTURE_METAL_TEXTURE_UV_POINTER",
+    short_name: "TEXTURE_METAL_TEXTURE_UV_POINTER",
+    value: crate::render::SDL_PROP_TEXTURE_METAL_TEXTURE_UV_POINTER,
+    ty: PropertyType::POINTER,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_TEXTURE_METAL_TEXTURE_U_POINTER: Property = Property {
+    module: "render",
+    name: "SDL_PROP_TEXTURE_METAL_TEXTURE_U_POINTER",
+    short_name: "TEXTURE_METAL_TEXTURE_U_POINTER",
+    value: crate::render::SDL_PROP_TEXTURE_METAL_TEXTURE_U_POINTER,
+    ty: PropertyType::POINTER,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_TEXTURE_METAL_TEXTURE_V_POINTER: Property = Property {
+    module: "render",
+    name: "SDL_PROP_TEXTURE_METAL_TEXTURE_V_POINTER",
+    short_name: "TEXTURE_METAL_TEXTURE_V_POINTER",
+    value: crate::render::SDL_PROP_TEXTURE_METAL_TEXTURE_V_POINTER,
+    ty: PropertyType::POINTER,
+    doc: None,
+    available_since: None,
+};
 pub const METADATA_SDL_PROP_TEXTURE_OPENGL_TEXTURE_NUMBER: Property = Property {
     module: "render",
     name: "SDL_PROP_TEXTURE_OPENGL_TEXTURE_NUMBER",
@@ -857,6 +1047,33 @@ pub const METADATA_SDL_PROP_TEXTURE_VULKAN_TEXTURE_NUMBER: Property = Property {
     name: "SDL_PROP_TEXTURE_VULKAN_TEXTURE_NUMBER",
     short_name: "TEXTURE_VULKAN_TEXTURE_NUMBER",
     value: crate::render::SDL_PROP_TEXTURE_VULKAN_TEXTURE_NUMBER,
+    ty: PropertyType::NUMBER,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_TEXTURE_VULKAN_TEXTURE_UV_NUMBER: Property = Property {
+    module: "render",
+    name: "SDL_PROP_TEXTURE_VULKAN_TEXTURE_UV_NUMBER",
+    short_name: "TEXTURE_VULKAN_TEXTURE_UV_NUMBER",
+    value: crate::render::SDL_PROP_TEXTURE_VULKAN_TEXTURE_UV_NUMBER,
+    ty: PropertyType::NUMBER,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_TEXTURE_VULKAN_TEXTURE_U_NUMBER: Property = Property {
+    module: "render",
+    name: "SDL_PROP_TEXTURE_VULKAN_TEXTURE_U_NUMBER",
+    short_name: "TEXTURE_VULKAN_TEXTURE_U_NUMBER",
+    value: crate::render::SDL_PROP_TEXTURE_VULKAN_TEXTURE_U_NUMBER,
+    ty: PropertyType::NUMBER,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_TEXTURE_VULKAN_TEXTURE_V_NUMBER: Property = Property {
+    module: "render",
+    name: "SDL_PROP_TEXTURE_VULKAN_TEXTURE_V_NUMBER",
+    short_name: "TEXTURE_VULKAN_TEXTURE_V_NUMBER",
+    value: crate::render::SDL_PROP_TEXTURE_VULKAN_TEXTURE_V_NUMBER,
     ty: PropertyType::NUMBER,
     doc: None,
     available_since: None,
@@ -1008,6 +1225,14 @@ pub const METADATA_SDL_RendererLogicalPresentation: Group = Group {
             short_name: "INTEGER_SCALE",
             doc: Some(
                 "The rendered content is scaled up by integer multiples to fit the output resolution\n",
+            ),
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_LOGICAL_PRESENTATION_CUSTOM",
+            short_name: "CUSTOM",
+            doc: Some(
+                "The rendered content is stretched to a rectangle set with [`SDL_SetRenderLogicalPresentationRect()`] (since SDL 3.6.0)\n",
             ),
             available_since: None,
         },

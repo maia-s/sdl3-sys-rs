@@ -38,6 +38,15 @@ pub const METADATA_SDL_PROP_IOSTREAM_ANDROID_AASSET_POINTER: Property = Property
     doc: None,
     available_since: None,
 };
+pub const METADATA_SDL_PROP_IOSTREAM_OPENHARMONY_RAWFILE64_POINTER: Property = Property {
+    module: "iostream",
+    name: "SDL_PROP_IOSTREAM_OPENHARMONY_RAWFILE64_POINTER",
+    short_name: "IOSTREAM_OPENHARMONY_RAWFILE64_POINTER",
+    value: crate::iostream::SDL_PROP_IOSTREAM_OPENHARMONY_RAWFILE64_POINTER,
+    ty: PropertyType::POINTER,
+    doc: None,
+    available_since: None,
+};
 pub const METADATA_SDL_PROP_IOSTREAM_MEMORY_POINTER: Property = Property {
     module: "iostream",
     name: "SDL_PROP_IOSTREAM_MEMORY_POINTER",

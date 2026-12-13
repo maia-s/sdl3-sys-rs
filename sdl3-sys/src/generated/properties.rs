@@ -772,6 +772,26 @@ unsafe extern "C" {
     ) -> ::core::primitive::bool;
 }
 
+unsafe extern "C" {
+    /// Get the current number of items in a group of properties.
+    ///
+    /// For an invalid [`SDL_PropertiesID`], this returns zero and does not set an
+    /// error message.
+    ///
+    /// ## Parameters
+    /// - `props`: the properties to query.
+    ///
+    /// ## Return value
+    /// Returns the number of property items available.
+    ///
+    /// ## Thread safety
+    /// It is safe to call this function from any thread.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    pub fn SDL_GetNumProperties(props: SDL_PropertiesID) -> ::core::ffi::c_int;
+}
+
 /// A callback used to enumerate all the properties in a group of properties.
 ///
 /// This callback is called from [`SDL_EnumerateProperties()`], and is called once

@@ -43,8 +43,8 @@ provides some helper types and functions to alleviate this.
 
 ## Recent changes
 
-- next-3.4:
-    - ...
+- 0.8.0-pre-0:
+    - Update sdl3-sys to 0.8.0-pre-0
 
 - 0.7.0
     - Update sdl3-sys to 0.7.0

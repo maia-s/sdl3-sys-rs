@@ -8,6 +8,10 @@ use super::stdinc::*;
 
 use super::error::*;
 
+use super::properties::*;
+
+use super::rect::*;
+
 use super::surface::*;
 
 use super::video::*;
@@ -235,6 +239,49 @@ pub type SDL_TrayCallback = ::core::option::Option<
     unsafe extern "C" fn(userdata: *mut ::core::ffi::c_void, entry: *mut SDL_TrayEntry),
 >;
 
+/// A callback that is invoked when a tray menu is opened or closed.
+///
+/// ## Parameters
+/// - `userdata`: an optional pointer to pass extra data to the callback when
+///   it will be invoked.
+/// - `menu`: the tray menu that was opened or closed.
+/// - `open`: true if the menu is opening, false if it has closed.
+///
+/// ## Availability
+/// This datatype is available since SDL 3.6.0.
+///
+/// ## See also
+/// - [`SDL_SetTrayMenuOpenCallback`]
+pub type SDL_TrayMenuOpenCallback = ::core::option::Option<
+    unsafe extern "C" fn(
+        userdata: *mut ::core::ffi::c_void,
+        menu: *mut SDL_TrayMenu,
+        open: ::core::primitive::bool,
+    ),
+>;
+
+/// A callback that is invoked when the tray icon is activated.
+///
+/// ## Parameters
+/// - `userdata`: an optional pointer to pass extra data to the callback when
+///   it will be invoked. May be NULL.
+/// - `tray`: the tray that was activated.
+/// - `position`: the position of the activation in global screen
+///   coordinates, or NULL if the position isn't available.
+///
+/// ## Availability
+/// This datatype is available since SDL 3.6.0.
+///
+/// ## See also
+/// - [`SDL_CreateTrayWithProperties`]
+pub type SDL_TrayActivateCallback = ::core::option::Option<
+    unsafe extern "C" fn(
+        userdata: *mut ::core::ffi::c_void,
+        tray: *mut SDL_Tray,
+        position: *const SDL_FPoint,
+    ),
+>;
+
 unsafe extern "C" {
     /// Create an icon to be placed in the operating system's tray, or equivalent.
     ///
@@ -242,7 +289,14 @@ unsafe extern "C" {
     /// necessary feature. Avoid needlessly creating a tray icon, as the user may
     /// feel like it clutters their interface.
     ///
-    /// Using tray icons require the video subsystem.
+    /// You should set the [`SDL_PROP_APP_METADATA_IDENTIFIER_STRING`] property to
+    /// ensure correct behaviour on some platforms like Linux. Some desktop
+    /// environments also show [`SDL_PROP_APP_METADATA_NAME_STRING`] as the name of the
+    /// tray icon.
+    ///
+    /// If you add alternate images to the icon with
+    /// [`SDL_AddSurfaceAlternateImage()`], SDL will use the size closest to the one
+    /// requested by the system.
     ///
     /// ## Parameters
     /// - `icon`: a surface to be used as icon. May be NULL.
@@ -259,6 +313,8 @@ unsafe extern "C" {
     /// This function is available since SDL 3.2.0.
     ///
     /// ## See also
+    /// - [`SDL_AddSurfaceAlternateImage`]
+    /// - [`SDL_CreateTrayWithProperties`]
     /// - [`SDL_CreateTrayMenu`]
     /// - [`SDL_GetTrayMenu`]
     /// - [`SDL_DestroyTray`]
@@ -269,7 +325,90 @@ unsafe extern "C" {
 }
 
 unsafe extern "C" {
+    /// Create an icon to be placed in the operating system's tray, or equivalent.
+    ///
+    /// Many platforms advise not using a system tray unless persistence is a
+    /// necessary feature. Avoid needlessly creating a tray icon, as the user may
+    /// feel like it clutters their interface.
+    ///
+    /// You should set the [`SDL_PROP_APP_METADATA_IDENTIFIER_STRING`] property to
+    /// ensure correct behaviour on some platforms like Linux. Some desktop
+    /// environments also show [`SDL_PROP_APP_METADATA_NAME_STRING`] as the name of the
+    /// tray icon.
+    ///
+    /// These are the supported properties:
+    ///
+    /// - [`SDL_PROP_TRAY_CREATE_ICON_POINTER`]\: an [`SDL_Surface`] to be used as the
+    ///   tray icon. May be NULL. If you add alternate images to the icon with
+    ///   [`SDL_AddSurfaceAlternateImage()`], SDL will use the size closest to the one
+    ///   requested by the system.
+    /// - [`SDL_PROP_TRAY_CREATE_TOOLTIP_STRING`]\: a tooltip to be displayed when the
+    ///   mouse hovers the icon in UTF-8 encoding. Not supported on all platforms.
+    ///   May be NULL.
+    /// - [`SDL_PROP_TRAY_CREATE_USERDATA_POINTER`]\: an optional pointer to associate
+    ///   with the tray, which will be passed to activate callbacks. May be NULL.
+    /// - [`SDL_PROP_TRAY_CREATE_ACTIVATE_CALLBACK_POINTER`]\: an
+    ///   [`SDL_TrayActivateCallback`] to be invoked when the tray icon is activated,
+    ///   usually by a left click or by selecting it with the keyboard. If this is
+    ///   set, the tray menu is not shown on activation. May be NULL.
+    /// - [`SDL_PROP_TRAY_CREATE_CONTEXT_MENU_CALLBACK_POINTER`]\: an
+    ///   [`SDL_TrayActivateCallback`] to be invoked when the context menu for the tray
+    ///   icon is requested, usually by a right click. If this is set, the tray
+    ///   menu is not shown on this request. May be NULL. On Linux, the desktop
+    ///   environment usually shows the tray menu itself and doesn't make this
+    ///   request when a tray menu is set.
+    /// - [`SDL_PROP_TRAY_CREATE_SECONDARY_ACTIVATE_CALLBACK_POINTER`]\: an
+    ///   [`SDL_TrayActivateCallback`] to be invoked when the tray icon gets a
+    ///   secondary activation, usually by a middle click. May be NULL.
+    ///
+    /// When a tray menu is set and there is no callback for an activation or
+    /// context menu request, the tray menu will be shown. You can use
+    /// [`SDL_SetTrayMenuOpenCallback()`] to be notified when a menu is opened.
+    ///
+    /// ## Parameters
+    /// - `props`: the properties to use.
+    ///
+    /// ## Return value
+    /// Returns The newly created system tray icon.
+    ///
+    /// ## Thread safety
+    /// This function should only be called on the main thread.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_CreateTray`]
+    /// - [`SDL_CreateTrayMenu`]
+    /// - [`SDL_GetTrayMenu`]
+    /// - [`SDL_DestroyTray`]
+    pub fn SDL_CreateTrayWithProperties(props: SDL_PropertiesID) -> *mut SDL_Tray;
+}
+
+pub const SDL_PROP_TRAY_CREATE_ICON_POINTER: *const ::core::ffi::c_char =
+    c"SDL.tray.create.icon".as_ptr();
+
+pub const SDL_PROP_TRAY_CREATE_TOOLTIP_STRING: *const ::core::ffi::c_char =
+    c"SDL.tray.create.tooltip".as_ptr();
+
+pub const SDL_PROP_TRAY_CREATE_USERDATA_POINTER: *const ::core::ffi::c_char =
+    c"SDL.tray.create.userdata".as_ptr();
+
+pub const SDL_PROP_TRAY_CREATE_ACTIVATE_CALLBACK_POINTER: *const ::core::ffi::c_char =
+    c"SDL.tray.create.activate_callback".as_ptr();
+
+pub const SDL_PROP_TRAY_CREATE_CONTEXT_MENU_CALLBACK_POINTER: *const ::core::ffi::c_char =
+    c"SDL.tray.create.context_menu_callback".as_ptr();
+
+pub const SDL_PROP_TRAY_CREATE_SECONDARY_ACTIVATE_CALLBACK_POINTER: *const ::core::ffi::c_char =
+    c"SDL.tray.create.secondary_activate_callback".as_ptr();
+
+unsafe extern "C" {
     /// Updates the system tray icon's icon.
+    ///
+    /// If you add alternate images to the icon with
+    /// [`SDL_AddSurfaceAlternateImage()`], SDL will use the size closest to the one
+    /// requested by the system.
     ///
     /// ## Parameters
     /// - `tray`: the tray icon to be updated.
@@ -283,8 +422,36 @@ unsafe extern "C" {
     /// This function is available since SDL 3.2.0.
     ///
     /// ## See also
+    /// - [`SDL_AddSurfaceAlternateImage`]
     /// - [`SDL_CreateTray`]
     pub fn SDL_SetTrayIcon(tray: *mut SDL_Tray, icon: *mut SDL_Surface);
+}
+
+unsafe extern "C" {
+    /// Get the area of a tray icon in global screen coordinates.
+    ///
+    /// This can be used to position a window next to the tray icon.
+    ///
+    /// This is not supported on Linux, where the desktop environment doesn't
+    /// report where the tray icon is. The area may also not be available if the
+    /// tray icon is hidden.
+    ///
+    /// ## Parameters
+    /// - `tray`: the tray icon to query.
+    /// - `rect`: a pointer filled in with the tray icon area.
+    ///
+    /// ## Return value
+    /// Returns true on success or false on failure; call [`SDL_GetError()`] for more
+    ///   information.
+    ///
+    /// ## Thread safety
+    /// This function should be called on the thread that created the
+    ///   tray.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    pub fn SDL_GetTrayIconRect(tray: *mut SDL_Tray, rect: *mut SDL_Rect)
+    -> ::core::primitive::bool;
 }
 
 unsafe extern "C" {
@@ -683,6 +850,43 @@ unsafe extern "C" {
 }
 
 unsafe extern "C" {
+    /// Sets a callback to be invoked when the menu is opened or closed.
+    ///
+    /// The callback is invoked before the menu is displayed, so it can be used to
+    /// update the menu contents, and again after the menu has closed. This works
+    /// for both tray menus and submenus.
+    ///
+    /// This is not supported on Linux, where the desktop environment doesn't
+    /// reliably report when a menu is opened and closed.
+    ///
+    /// ## Parameters
+    /// - `menu`: the menu to be updated.
+    /// - `callback`: a callback to be invoked when the menu is opened or closed.
+    /// - `userdata`: an optional pointer to pass extra data to the callback when
+    ///   it will be invoked.
+    ///
+    /// ## Return value
+    /// Returns true on success or false on failure; call [`SDL_GetError()`] for more
+    ///   information.
+    ///
+    /// ## Thread safety
+    /// This function should be called on the thread that created the
+    ///   tray.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_GetTraySubmenu`]
+    /// - [`SDL_TrayMenuOpenCallback`]
+    pub fn SDL_SetTrayMenuOpenCallback(
+        menu: *mut SDL_TrayMenu,
+        callback: SDL_TrayMenuOpenCallback,
+        userdata: *mut ::core::ffi::c_void,
+    ) -> ::core::primitive::bool;
+}
+
+unsafe extern "C" {
     /// Simulate a click on a tray entry.
     ///
     /// ## Parameters
@@ -788,6 +992,91 @@ unsafe extern "C" {
     /// - [`SDL_CreateTrayMenu`]
     /// - [`SDL_GetTrayMenuParentEntry`]
     pub fn SDL_GetTrayMenuParentTray(menu: *mut SDL_TrayMenu) -> *mut SDL_Tray;
+}
+
+unsafe extern "C" {
+    /// Show or hide a tray icon.
+    ///
+    /// Tray icons are visible when they are created.
+    ///
+    /// ## Parameters
+    /// - `tray`: the tray icon to be updated.
+    /// - `visible`: true to show the tray icon, false to hide it.
+    ///
+    /// ## Return value
+    /// Returns true on success or false on failure; call [`SDL_GetError()`] for more
+    ///   information.
+    ///
+    /// ## Thread safety
+    /// This function should be called on the thread that created the
+    ///   tray.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_GetTrayVisible`]
+    pub fn SDL_SetTrayVisible(
+        tray: *mut SDL_Tray,
+        visible: ::core::primitive::bool,
+    ) -> ::core::primitive::bool;
+}
+
+unsafe extern "C" {
+    /// Get whether a tray icon is visible.
+    ///
+    /// ## Parameters
+    /// - `tray`: the tray icon to query.
+    ///
+    /// ## Return value
+    /// Returns true if the tray icon is visible, false if it is hidden or on
+    ///   failure; call [`SDL_GetError()`] for more information.
+    ///
+    /// ## Thread safety
+    /// This function should be called on the thread that created the
+    ///   tray.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_SetTrayVisible`]
+    pub fn SDL_GetTrayVisible(tray: *mut SDL_Tray) -> ::core::primitive::bool;
+}
+
+unsafe extern "C" {
+    /// Show the tray menu.
+    ///
+    /// This can be used to show the tray menu from an activate callback, for
+    /// example to decide whether to show the menu based on application state.
+    ///
+    /// On Windows, the menu is shown at the given position, or at the mouse
+    /// position if it's NULL. To show the menu where the tray icon was activated,
+    /// pass the position given to the activate callback. On macOS, the menu is
+    /// always shown below the tray icon.
+    ///
+    /// This is not supported on Linux, where the desktop environment decides when
+    /// to show the tray menu.
+    ///
+    /// ## Parameters
+    /// - `tray`: the tray icon whose menu should be shown.
+    /// - `position`: the position to show the menu in global screen coordinates,
+    ///   or NULL to use the default position.
+    ///
+    /// ## Return value
+    /// Returns true on success or false on failure; call [`SDL_GetError()`] for more
+    ///   information.
+    ///
+    /// ## Thread safety
+    /// This function should be called on the thread that created the
+    ///   tray.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    pub fn SDL_ShowTrayMenu(
+        tray: *mut SDL_Tray,
+        position: *const SDL_FPoint,
+    ) -> ::core::primitive::bool;
 }
 
 unsafe extern "C" {

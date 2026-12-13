@@ -130,6 +130,20 @@ impl sdl3_sys::metadata::GroupMetadata for SDL_MouseID {
 /// | [`S_RESIZE`](SDL_SystemCursor::S_RESIZE) | [`SDL_SYSTEM_CURSOR_S_RESIZE`] | Window resize bottom. May be NS_RESIZE. |
 /// | [`SW_RESIZE`](SDL_SystemCursor::SW_RESIZE) | [`SDL_SYSTEM_CURSOR_SW_RESIZE`] | Window resize bottom-left. May be NESW_RESIZE. |
 /// | [`W_RESIZE`](SDL_SystemCursor::W_RESIZE) | [`SDL_SYSTEM_CURSOR_W_RESIZE`] | Window resize left. May be EW_RESIZE. |
+/// | [`CONTEXT_MENU`](SDL_SystemCursor::CONTEXT_MENU) | [`SDL_SYSTEM_CURSOR_CONTEXT_MENU`] | A context menu is available for the object under the cursor. (since SDL 3.6.0) |
+/// | [`HELP`](SDL_SystemCursor::HELP) | [`SDL_SYSTEM_CURSOR_HELP`] | Help is available for the object under the cursor. (since SDL 3.6.0) |
+/// | [`CELL`](SDL_SystemCursor::CELL) | [`SDL_SYSTEM_CURSOR_CELL`] | A set of cells may be selected. (since SDL 3.6.0) |
+/// | [`VERTICAL_TEXT`](SDL_SystemCursor::VERTICAL_TEXT) | [`SDL_SYSTEM_CURSOR_VERTICAL_TEXT`] | Text selection. May be TEXT (since SDL 3.6.0) |
+/// | [`ALIAS`](SDL_SystemCursor::ALIAS) | [`SDL_SYSTEM_CURSOR_ALIAS`] | A shortcut is to be created. (since SDL 3.6.0) |
+/// | [`COPY`](SDL_SystemCursor::COPY) | [`SDL_SYSTEM_CURSOR_COPY`] | Something is to be copied. (since SDL 3.6.0) |
+/// | [`NO_DROP`](SDL_SystemCursor::NO_DROP) | [`SDL_SYSTEM_CURSOR_NO_DROP`] | The dragged item cannot be dropped at this location. May be NOT_ALLOWED. (since SDL 3.6.0) |
+/// | [`GRAB`](SDL_SystemCursor::GRAB) | [`SDL_SYSTEM_CURSOR_GRAB`] | The object under the cursor can be grabbed (since SDL 3.6.0) |
+/// | [`GRABBING`](SDL_SystemCursor::GRABBING) | [`SDL_SYSTEM_CURSOR_GRABBING`] | An object is currently being grabbed. (since SDL 3.6.0) |
+/// | [`COL_RESIZE`](SDL_SystemCursor::COL_RESIZE) | [`SDL_SYSTEM_CURSOR_COL_RESIZE`] | Column resize. May be EW_RESIZE. (since SDL 3.6.0) |
+/// | [`ROW_RESIZE`](SDL_SystemCursor::ROW_RESIZE) | [`SDL_SYSTEM_CURSOR_ROW_RESIZE`] | Row resize. May be NS_RESIZE. (since SDL 3.6.0) |
+/// | [`ALL_SCROLL`](SDL_SystemCursor::ALL_SCROLL) | [`SDL_SYSTEM_CURSOR_ALL_SCROLL`] | Four pointed arrow pointing north, south, east, and west. (since SDL 3.6.0) |
+/// | [`ZOOM_IN`](SDL_SystemCursor::ZOOM_IN) | [`SDL_SYSTEM_CURSOR_ZOOM_IN`] | Zoom in. (since SDL 3.6.0) |
+/// | [`ZOOM_OUT`](SDL_SystemCursor::ZOOM_OUT) | [`SDL_SYSTEM_CURSOR_ZOOM_OUT`] | Zoom out. (since SDL 3.6.0) |
 /// | [`COUNT`](SDL_SystemCursor::COUNT) | [`SDL_SYSTEM_CURSOR_COUNT`] | |
 #[repr(transparent)]
 #[derive(Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -181,6 +195,20 @@ impl ::core::fmt::Debug for SDL_SystemCursor {
             Self::S_RESIZE => "SDL_SYSTEM_CURSOR_S_RESIZE",
             Self::SW_RESIZE => "SDL_SYSTEM_CURSOR_SW_RESIZE",
             Self::W_RESIZE => "SDL_SYSTEM_CURSOR_W_RESIZE",
+            Self::CONTEXT_MENU => "SDL_SYSTEM_CURSOR_CONTEXT_MENU",
+            Self::HELP => "SDL_SYSTEM_CURSOR_HELP",
+            Self::CELL => "SDL_SYSTEM_CURSOR_CELL",
+            Self::VERTICAL_TEXT => "SDL_SYSTEM_CURSOR_VERTICAL_TEXT",
+            Self::ALIAS => "SDL_SYSTEM_CURSOR_ALIAS",
+            Self::COPY => "SDL_SYSTEM_CURSOR_COPY",
+            Self::NO_DROP => "SDL_SYSTEM_CURSOR_NO_DROP",
+            Self::GRAB => "SDL_SYSTEM_CURSOR_GRAB",
+            Self::GRABBING => "SDL_SYSTEM_CURSOR_GRABBING",
+            Self::COL_RESIZE => "SDL_SYSTEM_CURSOR_COL_RESIZE",
+            Self::ROW_RESIZE => "SDL_SYSTEM_CURSOR_ROW_RESIZE",
+            Self::ALL_SCROLL => "SDL_SYSTEM_CURSOR_ALL_SCROLL",
+            Self::ZOOM_IN => "SDL_SYSTEM_CURSOR_ZOOM_IN",
+            Self::ZOOM_OUT => "SDL_SYSTEM_CURSOR_ZOOM_OUT",
             Self::COUNT => "SDL_SYSTEM_CURSOR_COUNT",
 
             _ => return write!(f, "SDL_SystemCursor({})", self.0),
@@ -229,7 +257,35 @@ impl SDL_SystemCursor {
     pub const SW_RESIZE: Self = Self((18 as ::core::ffi::c_int));
     /// Window resize left. May be EW_RESIZE.
     pub const W_RESIZE: Self = Self((19 as ::core::ffi::c_int));
-    pub const COUNT: Self = Self((20 as ::core::ffi::c_int));
+    /// A context menu is available for the object under the cursor. (since SDL 3.6.0)
+    pub const CONTEXT_MENU: Self = Self((20 as ::core::ffi::c_int));
+    /// Help is available for the object under the cursor. (since SDL 3.6.0)
+    pub const HELP: Self = Self((21 as ::core::ffi::c_int));
+    /// A set of cells may be selected. (since SDL 3.6.0)
+    pub const CELL: Self = Self((22 as ::core::ffi::c_int));
+    /// Text selection. May be TEXT (since SDL 3.6.0)
+    pub const VERTICAL_TEXT: Self = Self((23 as ::core::ffi::c_int));
+    /// A shortcut is to be created. (since SDL 3.6.0)
+    pub const ALIAS: Self = Self((24 as ::core::ffi::c_int));
+    /// Something is to be copied. (since SDL 3.6.0)
+    pub const COPY: Self = Self((25 as ::core::ffi::c_int));
+    /// The dragged item cannot be dropped at this location. May be NOT_ALLOWED. (since SDL 3.6.0)
+    pub const NO_DROP: Self = Self((26 as ::core::ffi::c_int));
+    /// The object under the cursor can be grabbed (since SDL 3.6.0)
+    pub const GRAB: Self = Self((27 as ::core::ffi::c_int));
+    /// An object is currently being grabbed. (since SDL 3.6.0)
+    pub const GRABBING: Self = Self((28 as ::core::ffi::c_int));
+    /// Column resize. May be EW_RESIZE. (since SDL 3.6.0)
+    pub const COL_RESIZE: Self = Self((29 as ::core::ffi::c_int));
+    /// Row resize. May be NS_RESIZE. (since SDL 3.6.0)
+    pub const ROW_RESIZE: Self = Self((30 as ::core::ffi::c_int));
+    /// Four pointed arrow pointing north, south, east, and west. (since SDL 3.6.0)
+    pub const ALL_SCROLL: Self = Self((31 as ::core::ffi::c_int));
+    /// Zoom in. (since SDL 3.6.0)
+    pub const ZOOM_IN: Self = Self((32 as ::core::ffi::c_int));
+    /// Zoom out. (since SDL 3.6.0)
+    pub const ZOOM_OUT: Self = Self((33 as ::core::ffi::c_int));
+    pub const COUNT: Self = Self((34 as ::core::ffi::c_int));
 }
 
 /// Default cursor. Usually an arrow.
@@ -272,6 +328,34 @@ pub const SDL_SYSTEM_CURSOR_S_RESIZE: SDL_SystemCursor = SDL_SystemCursor::S_RES
 pub const SDL_SYSTEM_CURSOR_SW_RESIZE: SDL_SystemCursor = SDL_SystemCursor::SW_RESIZE;
 /// Window resize left. May be EW_RESIZE.
 pub const SDL_SYSTEM_CURSOR_W_RESIZE: SDL_SystemCursor = SDL_SystemCursor::W_RESIZE;
+/// A context menu is available for the object under the cursor. (since SDL 3.6.0)
+pub const SDL_SYSTEM_CURSOR_CONTEXT_MENU: SDL_SystemCursor = SDL_SystemCursor::CONTEXT_MENU;
+/// Help is available for the object under the cursor. (since SDL 3.6.0)
+pub const SDL_SYSTEM_CURSOR_HELP: SDL_SystemCursor = SDL_SystemCursor::HELP;
+/// A set of cells may be selected. (since SDL 3.6.0)
+pub const SDL_SYSTEM_CURSOR_CELL: SDL_SystemCursor = SDL_SystemCursor::CELL;
+/// Text selection. May be TEXT (since SDL 3.6.0)
+pub const SDL_SYSTEM_CURSOR_VERTICAL_TEXT: SDL_SystemCursor = SDL_SystemCursor::VERTICAL_TEXT;
+/// A shortcut is to be created. (since SDL 3.6.0)
+pub const SDL_SYSTEM_CURSOR_ALIAS: SDL_SystemCursor = SDL_SystemCursor::ALIAS;
+/// Something is to be copied. (since SDL 3.6.0)
+pub const SDL_SYSTEM_CURSOR_COPY: SDL_SystemCursor = SDL_SystemCursor::COPY;
+/// The dragged item cannot be dropped at this location. May be NOT_ALLOWED. (since SDL 3.6.0)
+pub const SDL_SYSTEM_CURSOR_NO_DROP: SDL_SystemCursor = SDL_SystemCursor::NO_DROP;
+/// The object under the cursor can be grabbed (since SDL 3.6.0)
+pub const SDL_SYSTEM_CURSOR_GRAB: SDL_SystemCursor = SDL_SystemCursor::GRAB;
+/// An object is currently being grabbed. (since SDL 3.6.0)
+pub const SDL_SYSTEM_CURSOR_GRABBING: SDL_SystemCursor = SDL_SystemCursor::GRABBING;
+/// Column resize. May be EW_RESIZE. (since SDL 3.6.0)
+pub const SDL_SYSTEM_CURSOR_COL_RESIZE: SDL_SystemCursor = SDL_SystemCursor::COL_RESIZE;
+/// Row resize. May be NS_RESIZE. (since SDL 3.6.0)
+pub const SDL_SYSTEM_CURSOR_ROW_RESIZE: SDL_SystemCursor = SDL_SystemCursor::ROW_RESIZE;
+/// Four pointed arrow pointing north, south, east, and west. (since SDL 3.6.0)
+pub const SDL_SYSTEM_CURSOR_ALL_SCROLL: SDL_SystemCursor = SDL_SystemCursor::ALL_SCROLL;
+/// Zoom in. (since SDL 3.6.0)
+pub const SDL_SYSTEM_CURSOR_ZOOM_IN: SDL_SystemCursor = SDL_SystemCursor::ZOOM_IN;
+/// Zoom out. (since SDL 3.6.0)
+pub const SDL_SYSTEM_CURSOR_ZOOM_OUT: SDL_SystemCursor = SDL_SystemCursor::ZOOM_OUT;
 pub const SDL_SYSTEM_CURSOR_COUNT: SDL_SystemCursor = SDL_SystemCursor::COUNT;
 
 impl SDL_SystemCursor {

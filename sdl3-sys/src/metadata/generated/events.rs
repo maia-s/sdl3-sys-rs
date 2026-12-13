@@ -245,7 +245,7 @@ pub const METADATA_SDL_EventType: Group = Group {
         GroupValue {
             name: "SDL_EVENT_WINDOW_ICCPROF_CHANGED",
             short_name: "WINDOW_ICCPROF_CHANGED",
-            doc: Some("The ICC profile of the window's display has changed\n"),
+            doc: Some("The window's ICC profile has changed\n"),
             available_since: None,
         },
         GroupValue {
@@ -296,6 +296,12 @@ pub const METADATA_SDL_EventType: Group = Group {
             name: "SDL_EVENT_WINDOW_HDR_STATE_CHANGED",
             short_name: "WINDOW_HDR_STATE_CHANGED",
             doc: Some("Window HDR properties have changed\n"),
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_EVENT_WINDOW_SETTINGS_CHANGED",
+            short_name: "WINDOW_SETTINGS_CHANGED",
+            doc: Some("Window settings have changed (on visionOS) (since SDL 3.6.0)\n"),
             available_since: None,
         },
         GroupValue {
@@ -373,6 +379,18 @@ pub const METADATA_SDL_EventType: Group = Group {
             available_since: None,
         },
         GroupValue {
+            name: "SDL_EVENT_KEYBOARD_FIRST",
+            short_name: "KEYBOARD_FIRST",
+            doc: None,
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_EVENT_KEYBOARD_LAST",
+            short_name: "KEYBOARD_LAST",
+            doc: None,
+            available_since: None,
+        },
+        GroupValue {
             name: "SDL_EVENT_MOUSE_MOTION",
             short_name: "MOUSE_MOTION",
             doc: Some("Mouse moved\n"),
@@ -406,6 +424,18 @@ pub const METADATA_SDL_EventType: Group = Group {
             name: "SDL_EVENT_MOUSE_REMOVED",
             short_name: "MOUSE_REMOVED",
             doc: Some("A mouse has been removed\n"),
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_EVENT_MOUSE_FIRST",
+            short_name: "MOUSE_FIRST",
+            doc: None,
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_EVENT_MOUSE_LAST",
+            short_name: "MOUSE_LAST",
+            doc: None,
             available_since: None,
         },
         GroupValue {
@@ -460,6 +490,18 @@ pub const METADATA_SDL_EventType: Group = Group {
             name: "SDL_EVENT_JOYSTICK_UPDATE_COMPLETE",
             short_name: "JOYSTICK_UPDATE_COMPLETE",
             doc: Some("Joystick update is complete\n"),
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_EVENT_JOYSTICK_FIRST",
+            short_name: "JOYSTICK_FIRST",
+            doc: None,
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_EVENT_JOYSTICK_LAST",
+            short_name: "JOYSTICK_LAST",
+            doc: None,
             available_since: None,
         },
         GroupValue {
@@ -535,6 +577,30 @@ pub const METADATA_SDL_EventType: Group = Group {
             available_since: None,
         },
         GroupValue {
+            name: "SDL_EVENT_GAMEPAD_CAPSENSE_TOUCH",
+            short_name: "GAMEPAD_CAPSENSE_TOUCH",
+            doc: Some("Gamepad capsense was touched (since SDL 3.6.0)\n"),
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_EVENT_GAMEPAD_CAPSENSE_RELEASE",
+            short_name: "GAMEPAD_CAPSENSE_RELEASE",
+            doc: Some("Gamepad capsense was released (since SDL 3.6.0)\n"),
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_EVENT_GAMEPAD_FIRST",
+            short_name: "GAMEPAD_FIRST",
+            doc: None,
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_EVENT_GAMEPAD_LAST",
+            short_name: "GAMEPAD_LAST",
+            doc: None,
+            available_since: None,
+        },
+        GroupValue {
             name: "SDL_EVENT_FINGER_DOWN",
             short_name: "FINGER_DOWN",
             doc: None,
@@ -559,6 +625,18 @@ pub const METADATA_SDL_EventType: Group = Group {
             available_since: None,
         },
         GroupValue {
+            name: "SDL_EVENT_FINGER_FIRST",
+            short_name: "FINGER_FIRST",
+            doc: None,
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_EVENT_FINGER_LAST",
+            short_name: "FINGER_LAST",
+            doc: None,
+            available_since: None,
+        },
+        GroupValue {
             name: "SDL_EVENT_PINCH_BEGIN",
             short_name: "PINCH_BEGIN",
             doc: Some("Pinch gesture started\n"),
@@ -577,9 +655,57 @@ pub const METADATA_SDL_EventType: Group = Group {
             available_since: None,
         },
         GroupValue {
+            name: "SDL_EVENT_PINCH_FIRST",
+            short_name: "PINCH_FIRST",
+            doc: None,
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_EVENT_PINCH_LAST",
+            short_name: "PINCH_LAST",
+            doc: None,
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_EVENT_HOLD_BEGIN",
+            short_name: "HOLD_BEGIN",
+            doc: Some("Hold gesture started\n"),
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_EVENT_HOLD_END",
+            short_name: "HOLD_END",
+            doc: Some("Hold gesture ended\n"),
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_EVENT_HOLD_FIRST",
+            short_name: "HOLD_FIRST",
+            doc: None,
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_EVENT_HOLD_LAST",
+            short_name: "HOLD_LAST",
+            doc: None,
+            available_since: None,
+        },
+        GroupValue {
             name: "SDL_EVENT_CLIPBOARD_UPDATE",
             short_name: "CLIPBOARD_UPDATE",
             doc: Some("The clipboard changed\n"),
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_EVENT_CLIPBOARD_FIRST",
+            short_name: "CLIPBOARD_FIRST",
+            doc: None,
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_EVENT_CLIPBOARD_LAST",
+            short_name: "CLIPBOARD_LAST",
+            doc: None,
             available_since: None,
         },
         GroupValue {
@@ -613,6 +739,18 @@ pub const METADATA_SDL_EventType: Group = Group {
             available_since: None,
         },
         GroupValue {
+            name: "SDL_EVENT_DROP_FIRST",
+            short_name: "DROP_FIRST",
+            doc: None,
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_EVENT_DROP_LAST",
+            short_name: "DROP_LAST",
+            doc: None,
+            available_since: None,
+        },
+        GroupValue {
             name: "SDL_EVENT_AUDIO_DEVICE_ADDED",
             short_name: "AUDIO_DEVICE_ADDED",
             doc: Some("A new audio device is available\n"),
@@ -631,9 +769,33 @@ pub const METADATA_SDL_EventType: Group = Group {
             available_since: None,
         },
         GroupValue {
+            name: "SDL_EVENT_AUDIO_DEVICE_FIRST",
+            short_name: "AUDIO_DEVICE_FIRST",
+            doc: None,
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_EVENT_AUDIO_DEVICE_LAST",
+            short_name: "AUDIO_DEVICE_LAST",
+            doc: None,
+            available_since: None,
+        },
+        GroupValue {
             name: "SDL_EVENT_SENSOR_UPDATE",
             short_name: "SENSOR_UPDATE",
             doc: Some("A sensor was updated\n"),
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_EVENT_SENSOR_FIRST",
+            short_name: "SENSOR_FIRST",
+            doc: None,
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_EVENT_SENSOR_LAST",
+            short_name: "SENSOR_LAST",
+            doc: None,
             available_since: None,
         },
         GroupValue {
@@ -685,6 +847,18 @@ pub const METADATA_SDL_EventType: Group = Group {
             available_since: None,
         },
         GroupValue {
+            name: "SDL_EVENT_PEN_FIRST",
+            short_name: "PEN_FIRST",
+            doc: None,
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_EVENT_PEN_LAST",
+            short_name: "PEN_LAST",
+            doc: None,
+            available_since: None,
+        },
+        GroupValue {
             name: "SDL_EVENT_CAMERA_DEVICE_ADDED",
             short_name: "CAMERA_DEVICE_ADDED",
             doc: Some("A new camera device is available\n"),
@@ -709,6 +883,36 @@ pub const METADATA_SDL_EventType: Group = Group {
             available_since: None,
         },
         GroupValue {
+            name: "SDL_EVENT_CAMERA_DEVICE_FIRST",
+            short_name: "CAMERA_DEVICE_FIRST",
+            doc: None,
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_EVENT_CAMERA_DEVICE_LAST",
+            short_name: "CAMERA_DEVICE_LAST",
+            doc: None,
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_EVENT_NOTIFICATION_ACTION_INVOKED",
+            short_name: "NOTIFICATION_ACTION_INVOKED",
+            doc: Some("A user response to a system notification was received. (since SDL 3.6.0)\n"),
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_EVENT_NOTIFICATION_FIRST",
+            short_name: "NOTIFICATION_FIRST",
+            doc: None,
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_EVENT_NOTIFICATION_LAST",
+            short_name: "NOTIFICATION_LAST",
+            doc: None,
+            available_since: None,
+        },
+        GroupValue {
             name: "SDL_EVENT_RENDER_TARGETS_RESET",
             short_name: "RENDER_TARGETS_RESET",
             doc: Some("The render targets have been reset and their contents need to be updated\n"),
@@ -724,6 +928,18 @@ pub const METADATA_SDL_EventType: Group = Group {
             name: "SDL_EVENT_RENDER_DEVICE_LOST",
             short_name: "RENDER_DEVICE_LOST",
             doc: Some("The device has been lost and can't be recovered.\n"),
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_EVENT_RENDER_FIRST",
+            short_name: "RENDER_FIRST",
+            doc: None,
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_EVENT_RENDER_LAST",
+            short_name: "RENDER_LAST",
+            doc: None,
             available_since: None,
         },
         GroupValue {
@@ -813,7 +1029,7 @@ pub const METADATA_SDL_CommonEvent: Struct = Struct {
     kind: StructKind::Struct,
     name: "SDL_CommonEvent",
     doc: Some(
-        "Fields shared by every event\n\n## Availability\nThis struct is available since SDL 3.2.0.\n\n## Notes for `sdl3-sys`\nThis struct is non-exhaustive. If created manually, it must be initialized with `default()` or equivalent.\n",
+        "Fields shared by every event (event.common.*)\n\nAll the individual structs that comprise the [`SDL_Event`] union start with\nthese same fields, so you can access them from any struct directly.\n\nEvent types that don't have further data in a specific struct will still\nhave valid CommonEvent data, accessible via the event.common field.\n\n## Availability\nThis struct is available since SDL 3.2.0.\n\n## Notes for `sdl3-sys`\nThis struct is non-exhaustive. If created manually, it must be initialized with `default()` or equivalent.\n",
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
     fields: &[
@@ -1408,7 +1624,7 @@ pub const METADATA_SDL_MouseWheelEvent: Struct = Struct {
     kind: StructKind::Struct,
     name: "SDL_MouseWheelEvent",
     doc: Some(
-        "Mouse wheel event structure (event.wheel.*)\n\n## Availability\nThis struct is available since SDL 3.2.0.\n\n## Notes for `sdl3-sys`\nThis struct is non-exhaustive. If created manually, it must be initialized with `default()` or equivalent.\n",
+        "Mouse wheel event structure (event.wheel.*)\n\nAn [`SDL_EVENT_MOUSE_WHEEL`] event with 0.0 for the x and y values indicates a\nstop or \"lift-off\" event (e.g. a scroll ending due to fingers being lifted\nfrom a trackpad), which can be treated as a signal to begin kinetic\nscrolling.\n\n## Availability\nThis struct is available since SDL 3.2.0.\n\n## Notes for `sdl3-sys`\nThis struct is non-exhaustive. If created manually, it must be initialized with `default()` or equivalent.\n",
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
     fields: &[
@@ -2131,6 +2347,67 @@ pub const METADATA_SDL_GamepadSensorEvent: Struct = Struct {
         },
     ],
 };
+pub const METADATA_SDL_GamepadCapSenseEvent: Struct = Struct {
+    module: "events",
+    kind: StructKind::Struct,
+    name: "SDL_GamepadCapSenseEvent",
+    doc: Some(
+        "Gamepad capsense event structure (event.gcapsense.*)\n\n## Availability\nThis struct is available since SDL 3.6.0.\n\n## Notes for `sdl3-sys`\nThis struct is non-exhaustive. If created manually, it must be initialized with `default()` or equivalent.\n",
+    ),
+    available_since: Some(SDL_VERSIONNUM(3, 6, 0)),
+    fields: &[
+        Field {
+            name: "r#type",
+            doc: Some(
+                "[`SDL_EVENT_GAMEPAD_CAPSENSE_TOUCH`] or [`SDL_EVENT_GAMEPAD_CAPSENSE_RELEASE`]\n",
+            ),
+            available_since: None,
+            ty: "SDL_EventType",
+        },
+        Field {
+            name: "reserved",
+            doc: None,
+            available_since: None,
+            ty: "Uint32",
+        },
+        Field {
+            name: "timestamp",
+            doc: Some("In nanoseconds, populated using [`SDL_GetTicksNS()`]\n"),
+            available_since: None,
+            ty: "Uint64",
+        },
+        Field {
+            name: "which",
+            doc: Some("The joystick instance id\n"),
+            available_since: None,
+            ty: "SDL_JoystickID",
+        },
+        Field {
+            name: "capsense",
+            doc: Some("The capsense type ([`SDL_GamepadCapSenseType`])\n"),
+            available_since: None,
+            ty: "Uint8",
+        },
+        Field {
+            name: "down",
+            doc: Some("true if the capsense is touched\n"),
+            available_since: None,
+            ty: "::core::primitive::bool",
+        },
+        Field {
+            name: "padding1",
+            doc: None,
+            available_since: None,
+            ty: "Uint8",
+        },
+        Field {
+            name: "padding2",
+            doc: None,
+            available_since: None,
+            ty: "Uint8",
+        },
+    ],
+};
 pub const METADATA_SDL_AudioDeviceEvent: Struct = Struct {
     module: "events",
     kind: StructKind::Struct,
@@ -2226,6 +2503,47 @@ pub const METADATA_SDL_CameraDeviceEvent: Struct = Struct {
             doc: Some("[`SDL_CameraID`] for the device being added or removed or changing\n"),
             available_since: None,
             ty: "SDL_CameraID",
+        },
+    ],
+};
+pub const METADATA_SDL_NotificationEvent: Struct = Struct {
+    module: "events",
+    kind: StructKind::Struct,
+    name: "SDL_NotificationEvent",
+    doc: Some(
+        "Notification dialog event structure (event.notification.*)\n\nAn `action_id` value of 'default' for an\n[`SDL_EVENT_NOTIFICATION_ACTION_INVOKED`] event indicates that the notification\nwas interacted with without selecting a specific action (e.g. the body of\nthe notification was clicked on).\n\n## Availability\nThis struct is available since SDL 3.6.0.\n\n## Notes for `sdl3-sys`\nThis struct is non-exhaustive. If created manually, it must be initialized with `default()` or equivalent.\n",
+    ),
+    available_since: Some(SDL_VERSIONNUM(3, 6, 0)),
+    fields: &[
+        Field {
+            name: "r#type",
+            doc: Some("[`SDL_EVENT_NOTIFICATION_ACTION_INVOKED`]\n"),
+            available_since: None,
+            ty: "SDL_EventType",
+        },
+        Field {
+            name: "reserved",
+            doc: None,
+            available_since: None,
+            ty: "Uint32",
+        },
+        Field {
+            name: "timestamp",
+            doc: Some("In nanoseconds, populated using [`SDL_GetTicksNS()`]\n"),
+            available_since: None,
+            ty: "Uint64",
+        },
+        Field {
+            name: "which",
+            doc: Some("The ID of the notification that generated this event.\n"),
+            available_since: None,
+            ty: "SDL_NotificationID",
+        },
+        Field {
+            name: "action_id",
+            doc: Some("The identifier string of the action invoked in the notification dialog.\n"),
+            available_since: None,
+            ty: "*const ::core::ffi::c_char",
         },
     ],
 };
@@ -2350,9 +2668,9 @@ pub const METADATA_SDL_PinchFingerEvent: Struct = Struct {
     kind: StructKind::Struct,
     name: "SDL_PinchFingerEvent",
     doc: Some(
-        "* Pinch event structure (event.pinch.*)\n## Notes for `sdl3-sys`\nThis struct is non-exhaustive. If created manually, it must be initialized with `default()` or equivalent.\n",
+        "Pinch event structure (event.pinch.*)\n\nspan_(x/y) and focus_(x/y) are only available for pinch gestures on mobile\ndevices\n\n## Availability\nThis struct is available since SDL 3.4.0.\n\n## Notes for `sdl3-sys`\nThis struct is non-exhaustive. If created manually, it must be initialized with `default()` or equivalent.\n",
     ),
-    available_since: None,
+    available_since: Some(SDL_VERSIONNUM(3, 4, 0)),
     fields: &[
         Field {
             name: "r#type",
@@ -2387,6 +2705,85 @@ pub const METADATA_SDL_PinchFingerEvent: Struct = Struct {
             doc: Some("The window underneath the finger, if any\n"),
             available_since: None,
             ty: "SDL_WindowID",
+        },
+        Field {
+            name: "span_x",
+            doc: Some(
+                "On mobile devices for BEGIN and UPDATE events, the average X distance between each of the pointers forming the pinch in window coordinates.  Otherwise, -1. (since SDL 3.6.0)\n",
+            ),
+            available_since: None,
+            ty: "::core::ffi::c_float",
+        },
+        Field {
+            name: "span_y",
+            doc: Some(
+                "On mobile devices for BEGIN and UPDATE events, the average Y distance between each of the pointers forming the pinch in window coordinates.  Otherwise, -1. (since SDL 3.6.0)\n",
+            ),
+            available_since: None,
+            ty: "::core::ffi::c_float",
+        },
+        Field {
+            name: "focus_x",
+            doc: Some(
+                "On mobile devices for BEGIN and UPDATE events, the X coordinate of the current gesture's focal point in window coordinates.  Otherwise, -1. (since SDL 3.6.0)\n",
+            ),
+            available_since: None,
+            ty: "::core::ffi::c_float",
+        },
+        Field {
+            name: "focus_y",
+            doc: Some(
+                "On mobile devices for BEGIN and UPDATE events, the Y coordinate of the current gesture's focal point in window coordinates.  Otherwise, -1. (since SDL 3.6.0)\n",
+            ),
+            available_since: None,
+            ty: "::core::ffi::c_float",
+        },
+    ],
+};
+pub const METADATA_SDL_HoldFingerEvent: Struct = Struct {
+    module: "events",
+    kind: StructKind::Struct,
+    name: "SDL_HoldFingerEvent",
+    doc: Some(
+        "Hold event structure (event.hold.*)\n\nIndicates fingers being held motionless on a device, such as a trackpad. In\nparticular, this gesture is used to cancel kinetic scrolling.\n\n## Availability\n3.6.0\n\n## Notes for `sdl3-sys`\nThis struct is non-exhaustive. If created manually, it must be initialized with `default()` or equivalent.\n",
+    ),
+    available_since: Some(SDL_VERSIONNUM(3, 6, 0)),
+    fields: &[
+        Field {
+            name: "r#type",
+            doc: Some("::SDL_EVENT_HOLD_BEGIN or ::SDL_EVENT_HOLD_END\n"),
+            available_since: None,
+            ty: "SDL_EventType",
+        },
+        Field {
+            name: "reserved",
+            doc: None,
+            available_since: None,
+            ty: "Uint32",
+        },
+        Field {
+            name: "timestamp",
+            doc: Some("In nanoseconds, populated using [`SDL_GetTicksNS()`]\n"),
+            available_since: None,
+            ty: "Uint64",
+        },
+        Field {
+            name: "which",
+            doc: Some("The ID of the device from which the gesture originates\n"),
+            available_since: None,
+            ty: "Uint64",
+        },
+        Field {
+            name: "windowID",
+            doc: Some("The window underneath the finger, if any\n"),
+            available_since: None,
+            ty: "SDL_WindowID",
+        },
+        Field {
+            name: "fingers",
+            doc: Some("For the BEGIN event, the number of fingers held on the device\n"),
+            available_since: None,
+            ty: "Uint32",
         },
     ],
 };
@@ -3142,6 +3539,12 @@ pub const METADATA_SDL_Event: Struct = Struct {
             ty: "SDL_GamepadSensorEvent",
         },
         Field {
+            name: "gcapsense",
+            doc: Some("Gamepad capsense event data (since SDL 3.6.0)\n"),
+            available_since: None,
+            ty: "SDL_GamepadCapSenseEvent",
+        },
+        Field {
             name: "adevice",
             doc: Some("Audio device event data\n"),
             available_since: None,
@@ -3182,6 +3585,12 @@ pub const METADATA_SDL_Event: Struct = Struct {
             doc: Some("Pinch event data\n"),
             available_since: None,
             ty: "SDL_PinchFingerEvent",
+        },
+        Field {
+            name: "hold",
+            doc: Some("Hold event data\n"),
+            available_since: None,
+            ty: "SDL_HoldFingerEvent",
         },
         Field {
             name: "pproximity",
@@ -3230,6 +3639,12 @@ pub const METADATA_SDL_Event: Struct = Struct {
             doc: Some("Clipboard event data\n"),
             available_since: None,
             ty: "SDL_ClipboardEvent",
+        },
+        Field {
+            name: "notification",
+            doc: Some("Notification event data (since SDL 3.6.0)\n"),
+            available_since: None,
+            ty: "SDL_NotificationEvent",
         },
         Field {
             name: "padding",

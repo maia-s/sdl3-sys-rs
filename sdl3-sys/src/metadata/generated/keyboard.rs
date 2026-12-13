@@ -38,11 +38,65 @@ pub const METADATA_SDL_PROP_TEXTINPUT_MULTILINE_BOOLEAN: Property = Property {
     doc: None,
     available_since: None,
 };
+pub const METADATA_SDL_PROP_TEXTINPUT_TITLE_STRING: Property = Property {
+    module: "keyboard",
+    name: "SDL_PROP_TEXTINPUT_TITLE_STRING",
+    short_name: "TEXTINPUT_TITLE_STRING",
+    value: crate::keyboard::SDL_PROP_TEXTINPUT_TITLE_STRING,
+    ty: PropertyType::STRING,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_TEXTINPUT_PLACEHOLDER_STRING: Property = Property {
+    module: "keyboard",
+    name: "SDL_PROP_TEXTINPUT_PLACEHOLDER_STRING",
+    short_name: "TEXTINPUT_PLACEHOLDER_STRING",
+    value: crate::keyboard::SDL_PROP_TEXTINPUT_PLACEHOLDER_STRING,
+    ty: PropertyType::STRING,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_TEXTINPUT_DEFAULT_TEXT_STRING: Property = Property {
+    module: "keyboard",
+    name: "SDL_PROP_TEXTINPUT_DEFAULT_TEXT_STRING",
+    short_name: "TEXTINPUT_DEFAULT_TEXT_STRING",
+    value: crate::keyboard::SDL_PROP_TEXTINPUT_DEFAULT_TEXT_STRING,
+    ty: PropertyType::STRING,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_TEXTINPUT_MAX_LENGTH_NUMBER: Property = Property {
+    module: "keyboard",
+    name: "SDL_PROP_TEXTINPUT_MAX_LENGTH_NUMBER",
+    short_name: "TEXTINPUT_MAX_LENGTH_NUMBER",
+    value: crate::keyboard::SDL_PROP_TEXTINPUT_MAX_LENGTH_NUMBER,
+    ty: PropertyType::NUMBER,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_TEXTINPUT_KEYBOARD_MARGIN_NUMBER: Property = Property {
+    module: "keyboard",
+    name: "SDL_PROP_TEXTINPUT_KEYBOARD_MARGIN_NUMBER",
+    short_name: "TEXTINPUT_KEYBOARD_MARGIN_NUMBER",
+    value: crate::keyboard::SDL_PROP_TEXTINPUT_KEYBOARD_MARGIN_NUMBER,
+    ty: PropertyType::NUMBER,
+    doc: None,
+    available_since: None,
+};
 pub const METADATA_SDL_PROP_TEXTINPUT_ANDROID_INPUTTYPE_NUMBER: Property = Property {
     module: "keyboard",
     name: "SDL_PROP_TEXTINPUT_ANDROID_INPUTTYPE_NUMBER",
     short_name: "TEXTINPUT_ANDROID_INPUTTYPE_NUMBER",
     value: crate::keyboard::SDL_PROP_TEXTINPUT_ANDROID_INPUTTYPE_NUMBER,
+    ty: PropertyType::NUMBER,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_TEXTINPUT_OPENHARMONY_INPUTTYPE_NUMBER: Property = Property {
+    module: "keyboard",
+    name: "SDL_PROP_TEXTINPUT_OPENHARMONY_INPUTTYPE_NUMBER",
+    short_name: "TEXTINPUT_OPENHARMONY_INPUTTYPE_NUMBER",
+    value: crate::keyboard::SDL_PROP_TEXTINPUT_OPENHARMONY_INPUTTYPE_NUMBER,
     ty: PropertyType::NUMBER,
     doc: None,
     available_since: None,

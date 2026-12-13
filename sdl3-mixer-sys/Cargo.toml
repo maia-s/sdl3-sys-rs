@@ -1,8 +1,8 @@
 [package]
 name = "sdl3-mixer-sys"
-version = "0.7.1+SDL-mixer-3.2.6"
+version = "0.8.0-pre-0+SDL-mixer-3.2.6"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.86"
 authors = ["Maia S Ravn <maia@noreply.ravensisle.com>"]
 license = "Zlib"
 description = "Low level Rust bindings for SDL3_mixer"
@@ -171,10 +171,10 @@ no-sdlmixer-wavpack-dsd = []
 no-sdlmixer-wavpack-shared = []
 
 [dependencies]
-sdl3-sys = { version = "0.7.0", path = "../sdl3-sys", default-features = false }
+sdl3-sys = { version = "0.8.0-pre-0", path = "../sdl3-sys", default-features = false }
 
 [dev-dependencies]
-sdl3-main = { version = "0.7.0", path = "../sdl3-main" }
+sdl3-main = { version = "0.8.0-pre-0", path = "../sdl3-main" }
 
 [build-dependencies.cmake]
 version = "0.1"

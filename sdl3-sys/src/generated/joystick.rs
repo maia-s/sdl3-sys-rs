@@ -22,8 +22,8 @@
 //! and load appropriate drivers.
 //!
 //! If you would like to receive joystick updates while the application is in
-//! the background, you should set the following hint before calling
-//! [`SDL_Init()`]\: [`SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS`]
+//! the background, you should set the
+//! [`SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS`] hint.
 //!
 //! SDL can provide virtual joysticks as well: the app defines an imaginary
 //! controller with [`SDL_AttachVirtualJoystick()`], and then can provide inputs
@@ -363,6 +363,24 @@ unsafe extern "C" {
     /// ## Availability
     /// This function is available since SDL 3.2.0.
     pub fn SDL_LockJoysticks();
+}
+
+unsafe extern "C" {
+    /// Locking for atomic access to the joystick API.
+    ///
+    /// The SDL joystick functions are thread-safe, however you can lock the
+    /// joysticks while processing to guarantee that the joystick list won't change
+    /// and joystick and gamepad events will not be delivered.
+    ///
+    /// ## Return value
+    /// Returns true if the joysticks were successfully locked, false otherwise.
+    ///
+    /// ## Thread safety
+    /// It is safe to call this function from any thread.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    pub fn SDL_TryLockJoysticks() -> ::core::primitive::bool;
 }
 
 unsafe extern "C" {
@@ -1177,6 +1195,8 @@ unsafe extern "C" {
     ///
     /// The following read-only properties are provided by SDL:
     ///
+    /// - [`SDL_PROP_JOYSTICK_CONTAINER_ID_STRING`]\: a string identifying the
+    ///   container for this joystick, if available. (since SDL 3.6.0)
     /// - [`SDL_PROP_JOYSTICK_CAP_MONO_LED_BOOLEAN`]\: true if this joystick has an
     ///   LED that has adjustable brightness
     /// - [`SDL_PROP_JOYSTICK_CAP_RGB_LED_BOOLEAN`]\: true if this joystick has an LED
@@ -1187,6 +1207,10 @@ unsafe extern "C" {
     ///   left/right rumble
     /// - [`SDL_PROP_JOYSTICK_CAP_TRIGGER_RUMBLE_BOOLEAN`]\: true if this joystick has
     ///   simple trigger rumble
+    /// - [`SDL_PROP_JOYSTICK_SYSTEM_GUIDE_BUTTON_BOOLEAN`]\: true if the system can
+    ///   use the guide button on this joystick, for example to open the Xbox Game
+    ///   Bar on Windows or launch Apple Games on macOS. While the system uses it,
+    ///   SDL doesn't report guide button presses. (since SDL 3.6.0)
     ///
     /// ## Parameters
     /// - `joystick`: the [`SDL_Joystick`] obtained from [`SDL_OpenJoystick()`].
@@ -1203,6 +1227,9 @@ unsafe extern "C" {
     pub fn SDL_GetJoystickProperties(joystick: *mut SDL_Joystick) -> SDL_PropertiesID;
 }
 
+pub const SDL_PROP_JOYSTICK_CONTAINER_ID_STRING: *const ::core::ffi::c_char =
+    c"SDL.joystick.container_id".as_ptr();
+
 pub const SDL_PROP_JOYSTICK_CAP_MONO_LED_BOOLEAN: *const ::core::ffi::c_char =
     c"SDL.joystick.cap.mono_led".as_ptr();
 
@@ -1217,6 +1244,9 @@ pub const SDL_PROP_JOYSTICK_CAP_RUMBLE_BOOLEAN: *const ::core::ffi::c_char =
 
 pub const SDL_PROP_JOYSTICK_CAP_TRIGGER_RUMBLE_BOOLEAN: *const ::core::ffi::c_char =
     c"SDL.joystick.cap.trigger_rumble".as_ptr();
+
+pub const SDL_PROP_JOYSTICK_SYSTEM_GUIDE_BUTTON_BOOLEAN: *const ::core::ffi::c_char =
+    c"SDL.joystick.system_guide_button".as_ptr();
 
 unsafe extern "C" {
     /// Get the implementation dependent name of a joystick.
@@ -1679,7 +1709,7 @@ unsafe extern "C" {
     /// Update the current state of the open joysticks.
     ///
     /// This is called automatically by the event loop if any joystick events are
-    /// enabled.
+    /// enabled and [`SDL_HINT_AUTO_UPDATE_JOYSTICKS`] hasn't been set to "0".
     ///
     /// ## Thread safety
     /// It is safe to call this function from any thread.
@@ -1845,6 +1875,139 @@ unsafe extern "C" {
     pub fn SDL_GetJoystickButton(
         joystick: *mut SDL_Joystick,
         button: ::core::ffi::c_int,
+    ) -> ::core::primitive::bool;
+}
+
+unsafe extern "C" {
+    /// Return whether a joystick has a particular sensor.
+    ///
+    /// Sensors are disabled by default and [`SDL_SetJoystickSensorEnabled()`] is used
+    /// to enable them.
+    ///
+    /// ## Parameters
+    /// - `joystick`: the joystick to query.
+    /// - `type`: the type of sensor to query.
+    ///
+    /// ## Return value
+    /// Returns true if the sensor exists, false otherwise.
+    ///
+    /// ## Thread safety
+    /// It is safe to call this function from any thread.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_GetJoystickSensorData`]
+    /// - [`SDL_GetJoystickSensorDataRate`]
+    /// - [`SDL_SetJoystickSensorEnabled`]
+    pub fn SDL_JoystickHasSensor(
+        joystick: *mut SDL_Joystick,
+        r#type: SDL_SensorType,
+    ) -> ::core::primitive::bool;
+}
+
+unsafe extern "C" {
+    /// Set whether data reporting for a joystick sensor is enabled.
+    ///
+    /// Sensors are disabled by default and this function is used to enable them.
+    ///
+    /// ## Parameters
+    /// - `joystick`: the joystick to update.
+    /// - `type`: the type of sensor to enable/disable.
+    /// - `enabled`: whether data reporting should be enabled.
+    ///
+    /// ## Return value
+    /// Returns true on success or false on failure; call [`SDL_GetError()`] for more
+    ///   information.
+    ///
+    /// ## Thread safety
+    /// It is safe to call this function from any thread.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_JoystickHasSensor`]
+    /// - [`SDL_JoystickSensorEnabled`]
+    pub fn SDL_SetJoystickSensorEnabled(
+        joystick: *mut SDL_Joystick,
+        r#type: SDL_SensorType,
+        enabled: ::core::primitive::bool,
+    ) -> ::core::primitive::bool;
+}
+
+unsafe extern "C" {
+    /// Query whether sensor data reporting is enabled for a joystick.
+    ///
+    /// ## Parameters
+    /// - `joystick`: the joystick to query.
+    /// - `type`: the type of sensor to query.
+    ///
+    /// ## Return value
+    /// Returns true if the sensor is enabled, false otherwise.
+    ///
+    /// ## Thread safety
+    /// It is safe to call this function from any thread.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_SetJoystickSensorEnabled`]
+    pub fn SDL_JoystickSensorEnabled(
+        joystick: *mut SDL_Joystick,
+        r#type: SDL_SensorType,
+    ) -> ::core::primitive::bool;
+}
+
+unsafe extern "C" {
+    /// Get the data rate (number of events per second) of a joystick sensor.
+    ///
+    /// ## Parameters
+    /// - `joystick`: the joystick to query.
+    /// - `type`: the type of sensor to query.
+    ///
+    /// ## Return value
+    /// Returns the data rate, or 0.0f if the data rate is not available.
+    ///
+    /// ## Thread safety
+    /// It is safe to call this function from any thread.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    pub fn SDL_GetJoystickSensorDataRate(
+        joystick: *mut SDL_Joystick,
+        r#type: SDL_SensorType,
+    ) -> ::core::ffi::c_float;
+}
+
+unsafe extern "C" {
+    /// Get the current state of a joystick sensor.
+    ///
+    /// The number of values and interpretation of the data is sensor dependent.
+    /// See the remarks in [`SDL_SensorType`] for details for each type of sensor.
+    ///
+    /// ## Parameters
+    /// - `joystick`: the joystick to query.
+    /// - `type`: the type of sensor to query.
+    /// - `data`: a pointer filled with the current sensor state.
+    /// - `num_values`: the number of values to write to data.
+    ///
+    /// ## Return value
+    /// Returns true on success or false on failure; call [`SDL_GetError()`] for more
+    ///   information.
+    ///
+    /// ## Thread safety
+    /// It is safe to call this function from any thread.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    pub fn SDL_GetJoystickSensorData(
+        joystick: *mut SDL_Joystick,
+        r#type: SDL_SensorType,
+        data: *mut ::core::ffi::c_float,
+        num_values: ::core::ffi::c_int,
     ) -> ::core::primitive::bool;
 }
 

@@ -1,8 +1,8 @@
 [package]
 name = "sdl3-main"
-version = "0.7.0"
+version = "0.8.0-pre-0"
 edition = "2021"
-rust-version = "1.85"
+rust-version = "1.86"
 authors = ["Maia S Ravn <maia@noreply.ravensisle.com>"]
 license = "Zlib"
 description = "Tools for using SDL's main and callback APIs"
@@ -33,7 +33,7 @@ libtest-mimic-collect = "0.3"
 
 [dependencies.sdl3-sys]
 path = "../sdl3-sys"
-version = "0.7.0"
+version = "0.8.0-pre-0"
 default-features = false
 
 [dependencies.sdl3-main-macros]

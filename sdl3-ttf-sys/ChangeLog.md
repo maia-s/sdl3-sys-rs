@@ -1,5 +1,8 @@
 # Changes
 
+- 0.8.0-pre-0:
+    - Update sdl3-sys to 0.8.0-pre-0
+
 - 0.7.3:
     - Fix CPU selection on Android (Thanks to Quinn Painter)
 

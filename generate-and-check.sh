@@ -36,13 +36,13 @@ check() {
     for crate in "$@"; do
         case "$crate" in
             *-sys)
-                cargo +1.85.0 check -p $crate --features 'no-link'
-                cargo +1.85.0 check -p $crate --features 'no-link,debug-impls,metadata'
+                cargo +1.86.0 check -p $crate --features 'no-link'
+                cargo +1.86.0 check -p $crate --features 'no-link,debug-impls,metadata'
                 cargo +nightly check -p $crate --all-features
                 ;;
             sdl3-main)
-                cargo +1.85.0 check -p $crate
-                cargo +1.85.0 check -p $crate --features 'std'
+                cargo +1.86.0 check -p $crate
+                cargo +1.86.0 check -p $crate --features 'std'
                 cargo +nightly check -p $crate --all-features
                 ;;
         esac

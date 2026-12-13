@@ -2,6 +2,15 @@
 
 use super::*;
 
+pub const METADATA_SDL_PROP_JOYSTICK_CONTAINER_ID_STRING: Property = Property {
+    module: "joystick",
+    name: "SDL_PROP_JOYSTICK_CONTAINER_ID_STRING",
+    short_name: "JOYSTICK_CONTAINER_ID_STRING",
+    value: crate::joystick::SDL_PROP_JOYSTICK_CONTAINER_ID_STRING,
+    ty: PropertyType::STRING,
+    doc: None,
+    available_since: None,
+};
 pub const METADATA_SDL_PROP_JOYSTICK_CAP_MONO_LED_BOOLEAN: Property = Property {
     module: "joystick",
     name: "SDL_PROP_JOYSTICK_CAP_MONO_LED_BOOLEAN",
@@ -43,6 +52,15 @@ pub const METADATA_SDL_PROP_JOYSTICK_CAP_TRIGGER_RUMBLE_BOOLEAN: Property = Prop
     name: "SDL_PROP_JOYSTICK_CAP_TRIGGER_RUMBLE_BOOLEAN",
     short_name: "JOYSTICK_CAP_TRIGGER_RUMBLE_BOOLEAN",
     value: crate::joystick::SDL_PROP_JOYSTICK_CAP_TRIGGER_RUMBLE_BOOLEAN,
+    ty: PropertyType::BOOLEAN,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_JOYSTICK_SYSTEM_GUIDE_BUTTON_BOOLEAN: Property = Property {
+    module: "joystick",
+    name: "SDL_PROP_JOYSTICK_SYSTEM_GUIDE_BUTTON_BOOLEAN",
+    short_name: "JOYSTICK_SYSTEM_GUIDE_BUTTON_BOOLEAN",
+    value: crate::joystick::SDL_PROP_JOYSTICK_SYSTEM_GUIDE_BUTTON_BOOLEAN,
     ty: PropertyType::BOOLEAN,
     doc: None,
     available_since: None,

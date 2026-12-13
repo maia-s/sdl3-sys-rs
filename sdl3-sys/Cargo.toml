@@ -1,8 +1,8 @@
 [package]
 name = "sdl3-sys"
-version = "0.7.4+SDL-3.4.22"
+version = "0.8.0-pre-0+SDL-3.5.2-preview"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.86"
 authors = ["Maia S Ravn <maia@noreply.ravensisle.com>"]
 license = "Zlib"
 description = "Low level Rust bindings for SDL 3"
@@ -81,6 +81,7 @@ nightly = ["variadic"]
 # Optional integrations
 use-ash-v0-38 = ["dep:ash-v0-38"]
 use-libc-v0-2 = ["dep:libc-v0-2"]
+use-openxr-sys-v0-15 = ["dep:openxr-sys-v0-15"]
 use-windows-sys-v0-59 = ["dep:windows-sys-v0-59"]
 use-x11-v2 = ["dep:x11-v2"]
 use-x11-dl-v2 = ["dep:x11-dl-v2"]
@@ -162,21 +163,30 @@ version = "0.2"
 default-features = false
 optional = true
 
+[dependencies.openxr-sys-v0-15]
+package = "openxr-sys"
+version = "0.15"
+default-features = false
+optional = true
+
 [dependencies.windows-sys-v0-59]
 package = "windows-sys"
-version = ">=0.59, <=0.61"
+version = ">=0.59, <=0.101"
 optional = true
+default-features = false
 features = ["Win32_UI_WindowsAndMessaging"]
 
 [target.'cfg(unix)'.dependencies.x11-v2]
 package = "x11"
 version = "2.21"
 optional = true
+default-features = false
 
 [target.'cfg(unix)'.dependencies.x11-dl-v2]
 package = "x11-dl"
 version = "2.21"
 optional = true
+default-features = false
 
 [build-dependencies.cc]
 version = "1.2"
@@ -195,7 +205,7 @@ version = "0.1.2"
 optional = true
 
 [build-dependencies.sdl3-src]
-version = "=3.4.22"
+version = "=3.5.2-preview"
 path = "../sdl3-src"
 optional = true
 

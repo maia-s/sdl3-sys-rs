@@ -81,6 +81,12 @@ apply_cfg!(#[cfg(doc)] => {
 apply_cfg!(#[cfg(not(doc))] => {
 });
 
+apply_cfg!(#[cfg(doc)] => {
+});
+
+apply_cfg!(#[cfg(not(doc))] => {
+});
+
 /// A signed 8-bit integer type.
 ///
 /// ## Availability
@@ -350,15 +356,36 @@ apply_cfg!(#[cfg(doc)] => {
     /// This macro is available since SDL 3.2.0.
     pub const SDL_PRILLX: *const ::core::ffi::c_char = c"llX".as_ptr();
 
+    /// A printf-formatting string prefix for a `size_t` value.
+    ///
+    /// This is just the prefix! You probably actually want [`SDL_PRISZu`], [`SDL_PRISZx`],
+    /// or [`SDL_PRISZX`] instead.
+    ///
+    /// Use it like this:
+    ///
+    /// ```c
+    /// SDL_Log("There are %" SDL_PRISZ_PREFIX "u bottles of beer on the wall.", bottles);
+    /// ```
+    ///
+    /// ## Availability
+    /// This macro is available since SDL 3.6.0.
+    pub const SDL_PRISZ_PREFIX: *const ::core::ffi::c_char = c"z".as_ptr();
+
+    // [sdl3-sys-gen] skipped constant value define `SDL_PRISZu`
+
+    // [sdl3-sys-gen] skipped constant value define `SDL_PRISZx`
+
+    // [sdl3-sys-gen] skipped constant value define `SDL_PRISZX`
+
 });
 
-apply_cfg!(#[cfg(any(doc, windows))] => {
+apply_cfg!(#[cfg(any(all(not(target_os = "cygwin"), windows), doc))] => {
     #[cfg(not(doc))]
     pub const SDL_PRIs64: *const ::core::ffi::c_char = c"I64d".as_ptr();
 
 });
 
-apply_cfg!(#[cfg(any(not(windows), doc))] => {
+apply_cfg!(#[cfg(any(not(all(not(target_os = "cygwin"), windows)), doc))] => {
     apply_cfg!(#[cfg(all(any(not(target_vendor = "apple"), doc), not(target_os = "emscripten"), all(not(windows), target_pointer_width = "64")))] => {
         #[cfg(not(doc))]
         pub const SDL_PRIs64: *const ::core::ffi::c_char = c"ld".as_ptr();
@@ -373,13 +400,13 @@ apply_cfg!(#[cfg(any(not(windows), doc))] => {
 
 });
 
-apply_cfg!(#[cfg(any(doc, windows))] => {
+apply_cfg!(#[cfg(any(all(not(target_os = "cygwin"), windows), doc))] => {
     #[cfg(not(doc))]
     pub const SDL_PRIu64: *const ::core::ffi::c_char = c"I64u".as_ptr();
 
 });
 
-apply_cfg!(#[cfg(any(not(windows), doc))] => {
+apply_cfg!(#[cfg(any(not(all(not(target_os = "cygwin"), windows)), doc))] => {
     apply_cfg!(#[cfg(all(any(not(target_vendor = "apple"), doc), not(target_os = "emscripten"), all(not(windows), target_pointer_width = "64")))] => {
         #[cfg(not(doc))]
         pub const SDL_PRIu64: *const ::core::ffi::c_char = c"lu".as_ptr();
@@ -394,13 +421,13 @@ apply_cfg!(#[cfg(any(not(windows), doc))] => {
 
 });
 
-apply_cfg!(#[cfg(any(doc, windows))] => {
+apply_cfg!(#[cfg(any(all(not(target_os = "cygwin"), windows), doc))] => {
     #[cfg(not(doc))]
     pub const SDL_PRIx64: *const ::core::ffi::c_char = c"I64x".as_ptr();
 
 });
 
-apply_cfg!(#[cfg(any(not(windows), doc))] => {
+apply_cfg!(#[cfg(any(not(all(not(target_os = "cygwin"), windows)), doc))] => {
     apply_cfg!(#[cfg(all(any(not(target_vendor = "apple"), doc), all(not(windows), target_pointer_width = "64")))] => {
         #[cfg(not(doc))]
         pub const SDL_PRIx64: *const ::core::ffi::c_char = c"lx".as_ptr();
@@ -415,13 +442,13 @@ apply_cfg!(#[cfg(any(not(windows), doc))] => {
 
 });
 
-apply_cfg!(#[cfg(any(doc, windows))] => {
+apply_cfg!(#[cfg(any(all(not(target_os = "cygwin"), windows), doc))] => {
     #[cfg(not(doc))]
     pub const SDL_PRIX64: *const ::core::ffi::c_char = c"I64X".as_ptr();
 
 });
 
-apply_cfg!(#[cfg(any(not(windows), doc))] => {
+apply_cfg!(#[cfg(any(not(all(not(target_os = "cygwin"), windows)), doc))] => {
     apply_cfg!(#[cfg(all(any(not(target_vendor = "apple"), doc), all(not(windows), target_pointer_width = "64")))] => {
         #[cfg(not(doc))]
         pub const SDL_PRIX64: *const ::core::ffi::c_char = c"lX".as_ptr();
@@ -448,7 +475,7 @@ pub const SDL_PRIx32: *const ::core::ffi::c_char = c"x".as_ptr();
 #[cfg(not(doc))]
 pub const SDL_PRIX32: *const ::core::ffi::c_char = c"X".as_ptr();
 
-apply_cfg!(#[cfg(any(doc, windows))] => {
+apply_cfg!(#[cfg(any(all(not(target_os = "cygwin"), windows), doc))] => {
     const _: () = ::core::assert!((::core::mem::size_of::<::core::ffi::c_longlong>() == 8_usize));
 
     #[cfg(not(doc))]
@@ -468,7 +495,7 @@ apply_cfg!(#[cfg(any(doc, windows))] => {
 
 });
 
-apply_cfg!(#[cfg(any(not(windows), doc))] => {
+apply_cfg!(#[cfg(any(not(all(not(target_os = "cygwin"), windows)), doc))] => {
     #[cfg(not(doc))]
     pub const SDL_PRILL_PREFIX: *const ::core::ffi::c_char = c"ll".as_ptr();
 
@@ -485,6 +512,43 @@ apply_cfg!(#[cfg(any(not(windows), doc))] => {
     pub const SDL_PRILLX: *const ::core::ffi::c_char = c"llX".as_ptr();
 
 });
+
+apply_cfg!(#[cfg(any(doc, target_os = "cygwin"))] => {
+    #[cfg(not(doc))]
+    pub const SDL_PRISZ_PREFIX: *const ::core::ffi::c_char = c"z".as_ptr();
+
+});
+
+apply_cfg!(#[cfg(any(not(target_os = "cygwin"), doc))] => {
+    apply_cfg!(#[cfg(all(windows, target_pointer_width = "64"))] => {
+        #[cfg(not(doc))]
+        pub const SDL_PRISZ_PREFIX: *const ::core::ffi::c_char = c"I64".as_ptr();
+
+    });
+
+    apply_cfg!(#[cfg(not(all(windows, target_pointer_width = "64")))] => {
+        apply_cfg!(#[cfg(any(doc, target_os = "windows"))] => {
+            #[cfg(not(doc))]
+            pub const SDL_PRISZ_PREFIX: *const ::core::ffi::c_char = c"I32".as_ptr();
+
+        });
+
+        apply_cfg!(#[cfg(any(not(target_os = "windows"), doc))] => {
+            #[cfg(not(doc))]
+            pub const SDL_PRISZ_PREFIX: *const ::core::ffi::c_char = c"z".as_ptr();
+
+        });
+
+    });
+
+});
+
+#[cfg(not(doc))]
+// [sdl3-sys-gen] skipped constant value define `SDL_PRISZu`
+#[cfg(not(doc))]
+// [sdl3-sys-gen] skipped constant value define `SDL_PRISZx`
+#[cfg(not(doc))]
+// [sdl3-sys-gen] skipped constant value define `SDL_PRISZX`
 
 apply_cfg!(#[cfg(doc)] => {
 });
@@ -743,7 +807,9 @@ unsafe extern "C" {
     ///
     /// If the allocation is successful, the returned pointer is guaranteed to be
     /// aligned to either the *fundamental alignment* (`alignof(max_align_t)` in
-    /// C11 and later) or `2 * sizeof(void *)`, whichever is smaller.
+    /// C11 and later) or `2 * sizeof(void *)`, whichever is smaller. Use
+    /// [`SDL_aligned_alloc_zero()`] if you need to allocate memory aligned to an
+    /// alignment greater than this guarantee.
     ///
     /// ## Parameters
     /// - `nmemb`: the number of elements in the array.
@@ -1012,6 +1078,10 @@ unsafe extern "C" {
     /// If used, usually this needs to be the first call made into the SDL library,
     /// if not the very first thing done at program startup time.
     ///
+    /// It is legal to call this with all 4 parameters set to NULL, which will
+    /// restore the original memory functions without having to query them with
+    /// [`SDL_GetOriginalMemoryFunctions()`] first.
+    ///
     /// ## Parameters
     /// - `malloc_func`: custom malloc function.
     /// - `calloc_func`: custom calloc function.
@@ -1019,8 +1089,10 @@ unsafe extern "C" {
     /// - `free_func`: custom free function.
     ///
     /// ## Return value
-    /// Returns true on success or false on failure; call [`SDL_GetError()`] for more
-    ///   information.
+    /// Returns true on success or false on failure. This only fails if there is a
+    ///   mix of NULL and non-NULL parameters. Failure will not set an error
+    ///   message (which allocates memory) so do _not_ call [`SDL_GetError()`]
+    ///   in response to a failure here.
     ///
     /// ## Thread safety
     /// It is safe to call this function from any thread, but one
@@ -1075,6 +1147,39 @@ unsafe extern "C" {
 }
 
 unsafe extern "C" {
+    /// Allocate zero-initialized memory aligned to a specific alignment.
+    ///
+    /// The memory returned by this function must be freed with [`SDL_aligned_free()`],
+    /// _not_ [`SDL_free()`].
+    ///
+    /// If `alignment` is less than the size of `void *`, it will be increased to
+    /// match that.
+    ///
+    /// The returned memory address will be a multiple of the alignment value, and
+    /// the size of the memory allocated will be a multiple of the alignment value.
+    ///
+    /// ## Parameters
+    /// - `alignment`: the alignment of the memory.
+    /// - `size`: the size to allocate.
+    ///
+    /// ## Return value
+    /// Returns a pointer to the aligned memory, or NULL if allocation failed.
+    ///
+    /// ## Thread safety
+    /// It is safe to call this function from any thread.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_aligned_free`]
+    pub fn SDL_aligned_alloc_zero(
+        alignment: ::core::primitive::usize,
+        size: ::core::primitive::usize,
+    ) -> *mut ::core::ffi::c_void;
+}
+
+unsafe extern "C" {
     /// Free memory allocated by [`SDL_aligned_alloc()`].
     ///
     /// The pointer is no longer valid after this call and cannot be dereferenced
@@ -1120,6 +1225,12 @@ unsafe extern "C" {
     /// [`SDL_setenv_unsafe()`] or [`SDL_unsetenv_unsafe()`] if you want changes to persist
     /// in the C runtime environment after [`SDL_Quit()`].
     ///
+    /// Note that on Windows, the variable names pulled in from the system at
+    /// startup have their ASCII values uppercased, to match what most platforms
+    /// expect even though the Windows system environment table is
+    /// case-insensitive. Once those uppercased variable names are in an
+    /// [`SDL_Environment`], SDL treats them as case-sensitive.
+    ///
     /// ## Return value
     /// Returns a pointer to the environment for the process or NULL on failure;
     ///   call [`SDL_GetError()`] for more information.
@@ -1139,7 +1250,13 @@ unsafe extern "C" {
 }
 
 unsafe extern "C" {
-    /// Create a set of environment variables
+    /// Create a set of environment variables.
+    ///
+    /// Note that on Windows, the variable names pulled in from the system, if
+    /// `populated` is true, have their ASCII values uppercased, to match what most
+    /// platforms expect even though the Windows system environment table is
+    /// case-insensitive. Once those uppercased variable names are in an
+    /// [`SDL_Environment`], SDL treats them as case-sensitive.
     ///
     /// ## Parameters
     /// - `populated`: true to initialize it from the C runtime environment,
@@ -1216,7 +1333,7 @@ unsafe extern "C" {
     /// ## See also
     /// - [`SDL_GetEnvironment`]
     /// - [`SDL_CreateEnvironment`]
-    /// - [`SDL_GetEnvironmentVariables`]
+    /// - [`SDL_GetEnvironmentVariable`]
     /// - [`SDL_SetEnvironmentVariable`]
     /// - [`SDL_UnsetEnvironmentVariable`]
     pub fn SDL_GetEnvironmentVariables(env: *mut SDL_Environment) -> *mut *mut ::core::ffi::c_char;
@@ -2793,6 +2910,119 @@ unsafe extern "C" {
 }
 
 unsafe extern "C" {
+    /// Parse an `unsigned long` from a wide string.
+    ///
+    /// If `str` starts with whitespace, then those whitespace characters are
+    /// skipped before attempting to parse the number.
+    ///
+    /// If the parsed number does not fit inside an `unsigned long`, the result is
+    /// clamped to the minimum and maximum representable `unsigned long` values.
+    ///
+    /// ## Parameters
+    /// - `str`: The null-terminated wide string to read. Must not be NULL.
+    /// - `endp`: If not NULL, the address of the first invalid wide character
+    ///   (i.e. the next character after the parsed number) will be
+    ///   written to this pointer.
+    /// - `base`: The base of the integer to read. Supported values are 0 and 2
+    ///   to 36 inclusive. If 0, the base will be inferred from the
+    ///   number's prefix (0x for hexadecimal, 0 for octal, decimal
+    ///   otherwise).
+    ///
+    /// ## Return value
+    /// Returns the parsed `unsigned long`, or 0 if no number could be parsed.
+    ///
+    /// ## Thread safety
+    /// It is safe to call this function from any thread.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_strtoul`]
+    pub fn SDL_wcstoul(
+        str: *const crate::ffi::c_wchar_t,
+        endp: *mut *mut crate::ffi::c_wchar_t,
+        base: ::core::ffi::c_int,
+    ) -> ::core::ffi::c_ulong;
+}
+
+unsafe extern "C" {
+    /// Parse a `long long` from a wide string.
+    ///
+    /// If `str` starts with whitespace, then those whitespace characters are
+    /// skipped before attempting to parse the number.
+    ///
+    /// If the parsed number does not fit inside a `long long`, the result is
+    /// clamped to the minimum and maximum representable `long long` values.
+    ///
+    /// ## Parameters
+    /// - `str`: The null-terminated wide string to read. Must not be NULL.
+    /// - `endp`: If not NULL, the address of the first invalid wide character
+    ///   (i.e. the next character after the parsed number) will be
+    ///   written to this pointer.
+    /// - `base`: The base of the integer to read. Supported values are 0 and 2
+    ///   to 36 inclusive. If 0, the base will be inferred from the
+    ///   number's prefix (0x for hexadecimal, 0 for octal, decimal
+    ///   otherwise).
+    ///
+    /// ## Return value
+    /// Returns the parsed `long long`, or 0 if no number could be parsed.
+    ///
+    /// ## Thread safety
+    /// It is safe to call this function from any thread.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_strtoll`]
+    pub fn SDL_wcstoll(
+        str: *const crate::ffi::c_wchar_t,
+        endp: *mut *mut crate::ffi::c_wchar_t,
+        base: ::core::ffi::c_int,
+    ) -> ::core::ffi::c_longlong;
+}
+
+unsafe extern "C" {
+    /// Parse an `unsigned long long` from a wide string.
+    ///
+    /// If `str` starts with whitespace, then those whitespace characters are
+    /// skipped before attempting to parse the number.
+    ///
+    /// If the parsed number does not fit inside an `unsigned long long`, the
+    /// result is clamped to the minimum and maximum representable `unsigned long
+    /// long` values.
+    ///
+    /// ## Parameters
+    /// - `str`: The null-terminated wide string to read. Must not be NULL.
+    /// - `endp`: If not NULL, the address of the first invalid wide character
+    ///   (i.e. the next character after the parsed number) will be
+    ///   written to this pointer.
+    /// - `base`: The base of the integer to read. Supported values are 0 and 2
+    ///   to 36 inclusive. If 0, the base will be inferred from the
+    ///   number's prefix (0x for hexadecimal, 0 for octal, decimal
+    ///   otherwise).
+    ///
+    /// ## Return value
+    /// Returns the parsed `unsigned long long`, or 0 if no number could be
+    ///   parsed.
+    ///
+    /// ## Thread safety
+    /// It is safe to call this function from any thread.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_strtoull`]
+    pub fn SDL_wcstoull(
+        str: *const crate::ffi::c_wchar_t,
+        endp: *mut *mut crate::ffi::c_wchar_t,
+        base: ::core::ffi::c_int,
+    ) -> ::core::ffi::c_ulonglong;
+}
+
+unsafe extern "C" {
     /// This works exactly like strlen() but doesn't require access to a C runtime.
     ///
     /// Counts the bytes in `str`, excluding the null terminator.
@@ -2803,7 +3033,7 @@ unsafe extern "C" {
     /// - `str`: The null-terminated string to read. Must not be NULL.
     ///
     /// ## Return value
-    /// Returns the length (in bytes, excluding the null terminator) of `src`.
+    /// Returns the length (in bytes, excluding the null terminator) of `str`.
     ///
     /// ## Thread safety
     /// It is safe to call this function from any thread.
@@ -3052,7 +3282,7 @@ unsafe extern "C" {
     /// Convert a string to uppercase.
     ///
     /// **WARNING**: Regardless of system locale, this will only convert ASCII
-    /// values 'A' through 'Z' to uppercase.
+    /// values 'a' through 'z' to uppercase.
     ///
     /// This function operates on a null-terminated string of bytes--even if it is
     /// malformed UTF-8!--and converts ASCII characters 'a' through 'z' to their
@@ -4069,7 +4299,7 @@ unsafe extern "C" {
     /// NULL-terminated, as the function will blindly read until it sees the NULL
     /// char.
     ///
-    /// if `*pslen` is zero, it assumes the end of string is reached and returns a
+    /// If `*pslen` is zero, it assumes the end of string is reached and returns a
     /// zero codepoint regardless of the contents of the string buffer.
     ///
     /// If the resulting codepoint is zero (a NULL terminator), or `*pslen` is
@@ -4547,7 +4777,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     /// Generate 32 pseudo-random bits.
     ///
-    /// You likely want to use [`SDL_rand()`] to get a psuedo-random number instead.
+    /// You likely want to use [`SDL_rand()`] to get a pseudo-random number instead.
     ///
     /// There are no guarantees as to the quality of the random sequence produced,
     /// and this should not be used for security (cryptography, passwords) or where
@@ -4615,9 +4845,6 @@ unsafe extern "C" {
 unsafe extern "C" {
     /// Generate a uniform pseudo-random floating point number less than 1.0
     ///
-    /// If you want reproducible output, be sure to initialize with [`SDL_srand()`]
-    /// first.
-    ///
     /// There are no guarantees as to the quality of the random sequence produced,
     /// and this should not be used for security (cryptography, passwords) or where
     /// money is on the line (loot-boxes, casinos). There are many random number
@@ -4648,7 +4875,7 @@ unsafe extern "C" {
 unsafe extern "C" {
     /// Generate 32 pseudo-random bits.
     ///
-    /// You likely want to use [`SDL_rand_r()`] to get a psuedo-random number instead.
+    /// You likely want to use [`SDL_rand_r()`] to get a pseudo-random number instead.
     ///
     /// There are no guarantees as to the quality of the random sequence produced,
     /// and this should not be used for security (cryptography, passwords) or where
@@ -4923,7 +5150,7 @@ unsafe extern "C" {
     ///
     /// Domain: `-INF <= x <= INF`, `-INF <= y <= INF`
     ///
-    /// Range: `-Pi <= y <= Pi`
+    /// Range: `-Pi <= z <= Pi`
     ///
     /// This function operates on double-precision floating point values, use
     /// [`SDL_atan2f`] for single-precision floats.
@@ -4940,8 +5167,8 @@ unsafe extern "C" {
     /// - `x`: floating point value of the denominator (x coordinate).
     ///
     /// ## Return value
-    /// Returns arc tangent of of `y / x` in radians, or, if `x = 0`, either
-    ///   `-Pi/2`, `0`, or `Pi/2`, depending on the value of `y`.
+    /// Returns arc tangent of `y / x` in radians, or, if `x = 0`, either `-Pi/2`,
+    ///   `0`, or `Pi/2`, depending on the value of `y`.
     ///
     /// ## Thread safety
     /// It is safe to call this function from any thread.

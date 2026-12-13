@@ -139,8 +139,8 @@ These are enabled with an `sdlimage-` prefix and disabled with a `no-sdlimage-` 
 
 ## Recent changes
 
-- next-3.4:
-    - ...
+- 0.8.0-pre-0:
+    - Update sdl3-sys to 0.8.0-pre-0
 
 - 0.7.2:
     - Update SDL_image to 3.4.10

@@ -187,7 +187,7 @@ pub const METADATA_SDL_PathInfo: Struct = Struct {
     kind: StructKind::Struct,
     name: "SDL_PathInfo",
     doc: Some(
-        "Information about a path on the filesystem.\n\n## Availability\nThis datatype is available since SDL 3.2.0.\n\n## See also\n- [`SDL_GetPathInfo`]\n- [`SDL_GetStoragePathInfo`]\n",
+        "Information about a path on the filesystem.\n\n## Availability\nThis datatype is available since SDL 3.2.0.\n\n## See also\n- [`SDL_PathType`]\n- [`SDL_GetPathInfo`]\n- [`SDL_GetStoragePathInfo`]\n",
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
     fields: &[

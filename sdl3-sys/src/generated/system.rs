@@ -469,6 +469,20 @@ apply_cfg!(#[cfg(any(doc, target_os = "android"))] => {
     }
 
     unsafe extern "C" {
+        /// Query if the application is running on Google Play Games on PC
+        ///
+        /// ## Return value
+        /// Returns true if this is Google Play Games on PC, false otherwise.
+        ///
+        /// ## Thread safety
+        /// It is safe to call this function from any thread.
+        ///
+        /// ## Availability
+        /// This function is available since SDL 3.6.0.
+        pub fn SDL_IsGooglePlayOnPC() -> ::core::primitive::bool;
+    }
+
+    unsafe extern "C" {
         /// Trigger the Android system back button behavior.
         ///
         /// ## Thread safety
@@ -591,7 +605,7 @@ apply_cfg!(#[cfg(any(doc, target_os = "android"))] => {
         pub fn SDL_GetAndroidCachePath() -> *const ::core::ffi::c_char;
     }
 
-    /// Callback that presents a response from a [`SDL_RequestAndroidPermission`] call.
+    /// Callback that presents [`SDL_RequestAndroidPermission()`] results.
     ///
     /// ## Parameters
     /// - `userdata`: an app-controlled pointer that is passed to the callback.
@@ -619,10 +633,10 @@ apply_cfg!(#[cfg(any(doc, target_os = "android"))] => {
         /// specific entitlement, the callback will still fire, probably on the current
         /// thread and before this function returns.
         ///
-        /// If the request submission fails, this function returns -1 and the callback
-        /// will NOT be called, but this should only happen in catastrophic conditions,
-        /// like memory running out. Normally there will be a yes or no to the request
-        /// through the callback.
+        /// If the request submission fails, this function returns false and the
+        /// callback will NOT be called, but this should only happen in catastrophic
+        /// conditions, like memory running out. Normally there will be a yes or no to
+        /// the request through the callback.
         ///
         /// For the `permission` parameter, choose a value from here:
         ///
@@ -702,6 +716,128 @@ apply_cfg!(#[cfg(any(doc, target_os = "android"))] => {
 
 });
 
+apply_cfg!(#[cfg(any(doc, target_env="ohos"))] => {
+    unsafe extern "C" {
+        /// Query OpenHarmony API level of the current device.
+        ///
+        /// - API level 20: OpenHarmony 6.0.0
+        /// - API level 18: OpenHarmony 5.1.0
+        /// - API level 16: OpenHarmony 5.0.4
+        /// - API level 15: OpenHarmony 5.0.3
+        /// - API level 14: OpenHarmony 5.0.2
+        /// - API level 13: OpenHarmony 5.0.1
+        /// - API level 12: OpenHarmony 5.0.0
+        /// - API level 11: OpenHarmony 4.1.0
+        /// - API level 10: OpenHarmony 4.0.0
+        /// - API level 9: OpenHarmony 3.2.0
+        ///
+        /// ## Return value
+        /// Returns the OpenHarmony API level.
+        ///
+        /// ## Thread safety
+        /// It is safe to call this function from any thread.
+        ///
+        /// ## Availability
+        /// This function is available since SDL 3.6.0.
+        pub fn SDL_GetOpenHarmonySDKVersion() -> ::core::ffi::c_int;
+    }
+
+    unsafe extern "C" {
+        /// Get the path used for internal storage for this OpenHarmony application.
+        ///
+        /// This path is unique to your application and cannot be written to by other
+        /// applications.
+        ///
+        /// Your internal storage path is typically: `/data/storage/el2/base/files`.
+        ///
+        /// ## Return value
+        /// Returns the path used for internal storage or NULL on failure; call
+        ///   [`SDL_GetError()`] for more information.
+        ///
+        /// ## Availability
+        /// This function is available since SDL 3.6.0.
+        pub fn SDL_GetOpenHarmonyInternalStoragePath() -> *const ::core::ffi::c_char;
+    }
+
+    /// Callback that presents [`SDL_RequestOpenHarmonyPermission()`] results.
+    ///
+    /// ## Parameters
+    /// - `userdata`: an app-controlled pointer that is passed to the callback.
+    /// - `permission`: the OpenHarmony-specific permission name that was
+    ///   requested.
+    /// - `granted`: true if permission is granted, false if denied.
+    ///
+    /// ## Availability
+    /// This datatype is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_RequestOpenHarmonyPermission`]
+    pub type SDL_RequestOpenHarmonyPermissionCallback = ::core::option::Option<unsafe extern "C" fn(userdata: *mut ::core::ffi::c_void, permission: *const ::core::ffi::c_char, granted: ::core::primitive::bool)>;
+
+    unsafe extern "C" {
+        /// Request permissions at runtime, asynchronously.
+        ///
+        /// You do not need to call this for built-in functionality of SDL; recording
+        /// from a microphone or reading images from a camera, using standard SDL APIs,
+        /// will manage permission requests for you.
+        ///
+        /// This function never blocks. Instead, the app-supplied callback will be
+        /// called when a decision has been made. This callback may happen on a
+        /// different thread, and possibly much later, as it might wait on a user to
+        /// respond to a system dialog. If permission has already been granted for a
+        /// specific entitlement, the callback will still fire, probably on the current
+        /// thread and before this function returns.
+        ///
+        /// If the request submission fails, this function returns false and the
+        /// callback will NOT be called, but this should only happen in catastrophic
+        /// conditions, like memory running out. Normally there will be a yes or no to
+        /// the request through the callback.
+        ///
+        /// For the `permission` parameter, choose a value from here:
+        ///
+        /// <https://developer.huawei.com/consumer/en/doc/harmonyos-guides/app-permissions>
+        ///
+        /// Strings should be in the form of "ohos.permission.PERMISSION_NAME".
+        ///
+        /// ## Parameters
+        /// - `permission`: the permission to request.
+        /// - `cb`: the callback to trigger when the request has a response.
+        /// - `userdata`: an app-controlled pointer that is passed to the callback.
+        ///
+        /// ## Return value
+        /// Returns true if the request was submitted, false if there was an error
+        ///   submitting. The result of the request is only ever reported
+        ///   through the callback, not this return value.
+        ///
+        /// ## Thread safety
+        /// It is safe to call this function from any thread.
+        ///
+        /// ## Availability
+        /// This function is available since SDL 3.6.0.
+        pub fn SDL_RequestOpenHarmonyPermission(permission: *const ::core::ffi::c_char, cb: SDL_RequestOpenHarmonyPermissionCallback, userdata: *mut ::core::ffi::c_void) -> ::core::primitive::bool;
+    }
+
+});
+
+unsafe extern "C" {
+    /// Query if the current device is a phone.
+    ///
+    /// If SDL can't determine this, it will return false.
+    ///
+    /// ## Return value
+    /// Returns true if the device is a phone, false otherwise.
+    ///
+    /// ## Thread safety
+    /// It is safe to call this function from any thread.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_GetDeviceFormFactor`]
+    pub fn SDL_IsPhone() -> ::core::primitive::bool;
+}
+
 unsafe extern "C" {
     /// Query if the current device is a tablet.
     ///
@@ -715,6 +851,9 @@ unsafe extern "C" {
     ///
     /// ## Availability
     /// This function is available since SDL 3.2.0.
+    ///
+    /// ## See also
+    /// - [`SDL_GetDeviceFormFactor`]
     pub fn SDL_IsTablet() -> ::core::primitive::bool;
 }
 
@@ -731,7 +870,173 @@ unsafe extern "C" {
     ///
     /// ## Availability
     /// This function is available since SDL 3.2.0.
+    ///
+    /// ## See also
+    /// - [`SDL_GetDeviceFormFactor`]
     pub fn SDL_IsTV() -> ::core::primitive::bool;
+}
+
+/// The possible form factors for a device.
+///
+/// ## Availability
+/// This enum is available since SDL 3.6.0.
+///
+/// ## See also
+/// - [`SDL_GetDeviceFormFactor`]
+/// - [`SDL_GetDeviceFormFactorName`]
+///
+/// ## Known values (`sdl3-sys`)
+/// | Associated constant | Global constant | Description |
+/// | ------------------- | --------------- | ----------- |
+/// | [`UNKNOWN`](SDL_FormFactor::UNKNOWN) | [`SDL_FORMFACTOR_UNKNOWN`] | |
+/// | [`DESKTOP`](SDL_FormFactor::DESKTOP) | [`SDL_FORMFACTOR_DESKTOP`] | |
+/// | [`LAPTOP`](SDL_FormFactor::LAPTOP) | [`SDL_FORMFACTOR_LAPTOP`] | |
+/// | [`PHONE`](SDL_FormFactor::PHONE) | [`SDL_FORMFACTOR_PHONE`] | |
+/// | [`TABLET`](SDL_FormFactor::TABLET) | [`SDL_FORMFACTOR_TABLET`] | |
+/// | [`CONSOLE`](SDL_FormFactor::CONSOLE) | [`SDL_FORMFACTOR_CONSOLE`] | |
+/// | [`HANDHELD`](SDL_FormFactor::HANDHELD) | [`SDL_FORMFACTOR_HANDHELD`] | |
+/// | [`WATCH`](SDL_FormFactor::WATCH) | [`SDL_FORMFACTOR_WATCH`] | |
+/// | [`TV`](SDL_FormFactor::TV) | [`SDL_FORMFACTOR_TV`] | |
+/// | [`HEADSET`](SDL_FormFactor::HEADSET) | [`SDL_FORMFACTOR_HEADSET`] | |
+/// | [`CAR`](SDL_FormFactor::CAR) | [`SDL_FORMFACTOR_CAR`] | |
+#[repr(transparent)]
+#[derive(Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct SDL_FormFactor(pub ::core::ffi::c_int);
+
+impl ::core::cmp::PartialEq<::core::ffi::c_int> for SDL_FormFactor {
+    #[inline(always)]
+    fn eq(&self, other: &::core::ffi::c_int) -> bool {
+        &self.0 == other
+    }
+}
+
+impl ::core::cmp::PartialEq<SDL_FormFactor> for ::core::ffi::c_int {
+    #[inline(always)]
+    fn eq(&self, other: &SDL_FormFactor) -> bool {
+        self == &other.0
+    }
+}
+
+impl From<SDL_FormFactor> for ::core::ffi::c_int {
+    #[inline(always)]
+    fn from(value: SDL_FormFactor) -> Self {
+        value.0
+    }
+}
+
+#[cfg(feature = "debug-impls")]
+impl ::core::fmt::Debug for SDL_FormFactor {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        #[allow(unreachable_patterns)]
+        f.write_str(match *self {
+            Self::UNKNOWN => "SDL_FORMFACTOR_UNKNOWN",
+            Self::DESKTOP => "SDL_FORMFACTOR_DESKTOP",
+            Self::LAPTOP => "SDL_FORMFACTOR_LAPTOP",
+            Self::PHONE => "SDL_FORMFACTOR_PHONE",
+            Self::TABLET => "SDL_FORMFACTOR_TABLET",
+            Self::CONSOLE => "SDL_FORMFACTOR_CONSOLE",
+            Self::HANDHELD => "SDL_FORMFACTOR_HANDHELD",
+            Self::WATCH => "SDL_FORMFACTOR_WATCH",
+            Self::TV => "SDL_FORMFACTOR_TV",
+            Self::HEADSET => "SDL_FORMFACTOR_HEADSET",
+            Self::CAR => "SDL_FORMFACTOR_CAR",
+
+            _ => return write!(f, "SDL_FormFactor({})", self.0),
+        })
+    }
+}
+
+impl SDL_FormFactor {
+    pub const UNKNOWN: Self = Self((0 as ::core::ffi::c_int));
+    pub const DESKTOP: Self = Self((1 as ::core::ffi::c_int));
+    pub const LAPTOP: Self = Self((2 as ::core::ffi::c_int));
+    pub const PHONE: Self = Self((3 as ::core::ffi::c_int));
+    pub const TABLET: Self = Self((4 as ::core::ffi::c_int));
+    pub const CONSOLE: Self = Self((5 as ::core::ffi::c_int));
+    pub const HANDHELD: Self = Self((6 as ::core::ffi::c_int));
+    pub const WATCH: Self = Self((7 as ::core::ffi::c_int));
+    pub const TV: Self = Self((8 as ::core::ffi::c_int));
+    pub const HEADSET: Self = Self((9 as ::core::ffi::c_int));
+    pub const CAR: Self = Self((10 as ::core::ffi::c_int));
+}
+
+pub const SDL_FORMFACTOR_UNKNOWN: SDL_FormFactor = SDL_FormFactor::UNKNOWN;
+pub const SDL_FORMFACTOR_DESKTOP: SDL_FormFactor = SDL_FormFactor::DESKTOP;
+pub const SDL_FORMFACTOR_LAPTOP: SDL_FormFactor = SDL_FormFactor::LAPTOP;
+pub const SDL_FORMFACTOR_PHONE: SDL_FormFactor = SDL_FormFactor::PHONE;
+pub const SDL_FORMFACTOR_TABLET: SDL_FormFactor = SDL_FormFactor::TABLET;
+pub const SDL_FORMFACTOR_CONSOLE: SDL_FormFactor = SDL_FormFactor::CONSOLE;
+pub const SDL_FORMFACTOR_HANDHELD: SDL_FormFactor = SDL_FormFactor::HANDHELD;
+pub const SDL_FORMFACTOR_WATCH: SDL_FormFactor = SDL_FormFactor::WATCH;
+pub const SDL_FORMFACTOR_TV: SDL_FormFactor = SDL_FormFactor::TV;
+pub const SDL_FORMFACTOR_HEADSET: SDL_FormFactor = SDL_FormFactor::HEADSET;
+pub const SDL_FORMFACTOR_CAR: SDL_FormFactor = SDL_FormFactor::CAR;
+
+impl SDL_FormFactor {
+    /// Initialize a `SDL_FormFactor` from a raw value.
+    #[inline(always)]
+    pub const fn new(value: ::core::ffi::c_int) -> Self {
+        Self(value)
+    }
+}
+
+impl SDL_FormFactor {
+    /// Get a copy of the inner raw value.
+    #[inline(always)]
+    pub const fn value(&self) -> ::core::ffi::c_int {
+        self.0
+    }
+}
+
+#[cfg(feature = "metadata")]
+impl sdl3_sys::metadata::GroupMetadata for SDL_FormFactor {
+    const GROUP_METADATA: &'static sdl3_sys::metadata::Group =
+        &crate::metadata::system::METADATA_SDL_FormFactor;
+}
+
+unsafe extern "C" {
+    /// Get the form factor of the current device.
+    ///
+    /// This function guesses what the device may be, but may report inaccurate or
+    /// outright wrong results. For example, it may report a laptop as a desktop,
+    /// or a car device as a phone.
+    ///
+    /// Depending on the usage, there may be different functions better suited for
+    /// each purpose. For example, activating touch controls can be done by
+    /// detecting the presence of a touchscreen rather than restricting to phones
+    /// and tablets.
+    ///
+    /// ## Return value
+    /// Returns the best guess for the form factor of the current device.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_FormFactor`]
+    /// - [`SDL_GetDeviceFormFactorName`]
+    pub fn SDL_GetDeviceFormFactor() -> SDL_FormFactor;
+}
+
+unsafe extern "C" {
+    /// Get a short name for the current device.
+    ///
+    /// The name will be in English.
+    ///
+    /// ## Parameters
+    /// - `form_factor`: the form factor to query.
+    ///
+    /// ## Return value
+    /// Returns a human-readable name for the given form factor, or
+    ///   "SDL_FORMFACTOR_UNKNOWN" if the form factor isn't recognized.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_FormFactor`]
+    /// - [`SDL_GetDeviceFormFactor`]
+    pub fn SDL_GetDeviceFormFactorName(form_factor: SDL_FormFactor) -> *const ::core::ffi::c_char;
 }
 
 /// Application sandbox environment.
@@ -747,6 +1052,7 @@ unsafe extern "C" {
 /// | [`FLATPAK`](SDL_Sandbox::FLATPAK) | [`SDL_SANDBOX_FLATPAK`] | |
 /// | [`SNAP`](SDL_Sandbox::SNAP) | [`SDL_SANDBOX_SNAP`] | |
 /// | [`MACOS`](SDL_Sandbox::MACOS) | [`SDL_SANDBOX_MACOS`] | |
+/// | [`LOMIRI`](SDL_Sandbox::LOMIRI) | [`SDL_SANDBOX_LOMIRI`] | Available since SDL 3.6.0 |
 #[repr(transparent)]
 #[derive(Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct SDL_Sandbox(pub ::core::ffi::c_int);
@@ -782,6 +1088,7 @@ impl ::core::fmt::Debug for SDL_Sandbox {
             Self::FLATPAK => "SDL_SANDBOX_FLATPAK",
             Self::SNAP => "SDL_SANDBOX_SNAP",
             Self::MACOS => "SDL_SANDBOX_MACOS",
+            Self::LOMIRI => "SDL_SANDBOX_LOMIRI",
 
             _ => return write!(f, "SDL_Sandbox({})", self.0),
         })
@@ -794,6 +1101,8 @@ impl SDL_Sandbox {
     pub const FLATPAK: Self = Self((2 as ::core::ffi::c_int));
     pub const SNAP: Self = Self((3 as ::core::ffi::c_int));
     pub const MACOS: Self = Self((4 as ::core::ffi::c_int));
+    /// Available since SDL 3.6.0
+    pub const LOMIRI: Self = Self((5 as ::core::ffi::c_int));
 }
 
 pub const SDL_SANDBOX_NONE: SDL_Sandbox = SDL_Sandbox::NONE;
@@ -801,6 +1110,8 @@ pub const SDL_SANDBOX_UNKNOWN_CONTAINER: SDL_Sandbox = SDL_Sandbox::UNKNOWN_CONT
 pub const SDL_SANDBOX_FLATPAK: SDL_Sandbox = SDL_Sandbox::FLATPAK;
 pub const SDL_SANDBOX_SNAP: SDL_Sandbox = SDL_Sandbox::SNAP;
 pub const SDL_SANDBOX_MACOS: SDL_Sandbox = SDL_Sandbox::MACOS;
+/// Available since SDL 3.6.0
+pub const SDL_SANDBOX_LOMIRI: SDL_Sandbox = SDL_Sandbox::LOMIRI;
 
 impl SDL_Sandbox {
     /// Initialize a `SDL_Sandbox` from a raw value.
@@ -826,6 +1137,9 @@ impl sdl3_sys::metadata::GroupMetadata for SDL_Sandbox {
 
 unsafe extern "C" {
     /// Get the application sandbox environment, if any.
+    ///
+    /// Note that a sandbox type of [`SDL_SANDBOX_UNKNOWN_CONTAINER`] does not
+    /// necessarily imply that the container acts a security boundry.
     ///
     /// ## Return value
     /// Returns the application sandbox environment or [`SDL_SANDBOX_NONE`] if the
@@ -1021,6 +1335,58 @@ apply_cfg!(#[cfg(any(doc, all(windows, feature = "target-gdk")))] => {
 
     #[repr(C)]
     pub struct XUser { _opaque: [::core::primitive::u8; 0] }
+
+});
+
+apply_cfg!(#[cfg(any(doc, target_os = "linux"))] => {
+    unsafe extern "C" {
+        /// Detect whether the current platform is Ubuntu Touch.
+        ///
+        /// ## Return value
+        /// Returns true if the platform is Ubuntu Touch; false otherwise.
+        ///
+        /// ## Availability
+        /// This function is available since SDL 3.6.0.
+        pub fn SDL_IsUbuntuTouch() -> ::core::primitive::bool;
+    }
+
+    /// The ID of the application on Ubuntu Touch, as reported in the manifest.
+    ///
+    /// This is often called the "App Name"; the human-readable name for an app is
+    /// called the "App Title".
+    ///
+    /// This string is needed by some low-level OS features to operate properly.
+    ///
+    /// ## Availability
+    /// This macro is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_IsUbuntuTouch`]
+    pub const SDL_PROP_GLOBAL_SYSTEM_UBUNTU_TOUCH_APPID_STRING: *const ::core::ffi::c_char = c"SDL.system.ubuntu_touch.appid".as_ptr();
+
+    /// The identifier for the specific hook which launched the current executable,
+    /// as reported in the manifest.
+    ///
+    /// This is relevant for application packages that ship multiple applications
+    /// with their desktop files; they will have the same app ID but will differ by
+    /// their hook.
+    ///
+    /// ## Availability
+    /// This macro is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_IsUbuntuTouch`]
+    pub const SDL_PROP_GLOBAL_SYSTEM_UBUNTU_TOUCH_HOOK_STRING: *const ::core::ffi::c_char = c"SDL.system.ubuntu_touch.hook".as_ptr();
+
+    /// The version of the application on Ubuntu Touch, as reported in the
+    /// manifest.
+    ///
+    /// ## Availability
+    /// This macro is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_IsUbuntuTouch`]
+    pub const SDL_PROP_GLOBAL_SYSTEM_UBUNTU_TOUCH_APP_VERSION_STRING: *const ::core::ffi::c_char = c"SDL.system.ubuntu_touch.app_version".as_ptr();
 
 });
 

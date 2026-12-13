@@ -2,6 +2,15 @@
 
 use super::*;
 
+pub const METADATA_SDL_PROP_GAMEPAD_CONTAINER_ID_STRING: Property = Property {
+    module: "gamepad",
+    name: "SDL_PROP_GAMEPAD_CONTAINER_ID_STRING",
+    short_name: "GAMEPAD_CONTAINER_ID_STRING",
+    value: crate::gamepad::SDL_PROP_GAMEPAD_CONTAINER_ID_STRING,
+    ty: PropertyType::STRING,
+    doc: None,
+    available_since: None,
+};
 pub const METADATA_SDL_PROP_GAMEPAD_CAP_MONO_LED_BOOLEAN: Property = Property {
     module: "gamepad",
     name: "SDL_PROP_GAMEPAD_CAP_MONO_LED_BOOLEAN",
@@ -47,62 +56,83 @@ pub const METADATA_SDL_PROP_GAMEPAD_CAP_TRIGGER_RUMBLE_BOOLEAN: Property = Prope
     doc: None,
     available_since: None,
 };
+pub const METADATA_SDL_PROP_GAMEPAD_SYSTEM_GUIDE_BUTTON_BOOLEAN: Property = Property {
+    module: "gamepad",
+    name: "SDL_PROP_GAMEPAD_SYSTEM_GUIDE_BUTTON_BOOLEAN",
+    short_name: "GAMEPAD_SYSTEM_GUIDE_BUTTON_BOOLEAN",
+    value: crate::gamepad::SDL_PROP_GAMEPAD_SYSTEM_GUIDE_BUTTON_BOOLEAN,
+    ty: PropertyType::BOOLEAN,
+    doc: None,
+    available_since: None,
+};
 pub const METADATA_SDL_GamepadType: Group = Group {
     module: "gamepad",
     kind: GroupKind::Enum,
     name: "SDL_GamepadType",
     short_name: "GamepadType",
     doc: Some(
-        "Standard gamepad types.\n\nThis type does not necessarily map to first-party controllers from\nMicrosoft/Sony/Nintendo; in many cases, third-party controllers can report\nas these, either because they were designed for a specific console, or they\nsimply most closely match that console's controllers (does it have A/B/X/Y\nbuttons or X/O/Square/Triangle? Does it have a touchpad? etc).\n",
+        "Standard gamepad types.\n\nThis type does not necessarily map to first-party controllers from\nMicrosoft/Sony/Nintendo/etc.; in many cases, third-party controllers can\nreport as these, either because they were designed for a specific console,\nor they simply most closely match that console's controllers (does it have\nA/B/X/Y buttons or X/O/Square/Triangle? Does it have a touchpad? etc).\n\nEach gamepad type has a minimum set of features that they're supposed to\noffer, but application developers should note that the gamepad type could\nbe misreported; SDL relies on various heuristics for gamepad type detection\nwhen it's not specified, and not all physical gamepads can be reliably\ndistinguished.\n\nFace buttons are listed in the description comments in\nSouth/East/West/North order where applicable.\n",
     ),
     available_since: None,
     values: &[
         GroupValue {
             name: "SDL_GAMEPAD_TYPE_UNKNOWN",
             short_name: "UNKNOWN",
-            doc: None,
+            doc: Some("Not a gamepad / error / etc.\n"),
             available_since: None,
         },
         GroupValue {
             name: "SDL_GAMEPAD_TYPE_STANDARD",
             short_name: "STANDARD",
-            doc: None,
+            doc: Some("A non-specific gamepad with no particular guarantees\n"),
             available_since: None,
         },
         GroupValue {
             name: "SDL_GAMEPAD_TYPE_XBOX360",
             short_name: "XBOX360",
-            doc: None,
+            doc: Some(
+                "Official XBox 360 gamepad or compatible third-party controller. At least A/B/X/Y, d-pad, two bumpers, two clickable sticks, two analog triggers, back, start, and guide\n",
+            ),
             available_since: None,
         },
         GroupValue {
             name: "SDL_GAMEPAD_TYPE_XBOXONE",
             short_name: "XBOXONE",
-            doc: None,
+            doc: Some(
+                "Official XBox One gamepad or compatible third-party controller. At least A/B/X/Y, d-pad, two bumpers, two clickable sticks, two analog triggers, view, menu, and guide\n",
+            ),
             available_since: None,
         },
         GroupValue {
             name: "SDL_GAMEPAD_TYPE_PS3",
             short_name: "PS3",
-            doc: None,
+            doc: Some(
+                "Official DualShock 3 or compatible third-party controller. At least Cross/Circle/Square/Triangle, d-pad, two bumpers, two clickable sticks, two analog triggers, select, start, guide\n",
+            ),
             available_since: None,
         },
         GroupValue {
             name: "SDL_GAMEPAD_TYPE_PS4",
             short_name: "PS4",
-            doc: None,
+            doc: Some(
+                "Official DualShock 4 or compatible third-party controller. At least Cross/Circle/Square/Triangle, d-pad, two bumpers, two clickable sticks, two analog triggers, share, start, touchpad, guide\n",
+            ),
             available_since: None,
         },
         GroupValue {
             name: "SDL_GAMEPAD_TYPE_PS5",
             short_name: "PS5",
-            doc: None,
+            doc: Some(
+                "Official DualSense or compatible third-party controller. At least Cross/Circle/Square/Triangle, d-pad, two bumpers, two clickable sticks, two adaptive triggers, create, start, touchpad, guide, mic\n",
+            ),
             available_since: None,
         },
         GroupValue {
             name: "SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_PRO",
             short_name: "NINTENDO_SWITCH_PRO",
-            doc: None,
+            doc: Some(
+                "A Nintendo Switch Pro controller or compatible third-party controller. At least B/A/Y/X face buttons, d-pad, two bumpers, two clickable sticks, two triggers (digital or better), -, +, and guide\n",
+            ),
             available_since: None,
         },
         GroupValue {
@@ -126,13 +156,51 @@ pub const METADATA_SDL_GamepadType: Group = Group {
         GroupValue {
             name: "SDL_GAMEPAD_TYPE_GAMECUBE",
             short_name: "GAMECUBE",
-            doc: None,
+            doc: Some(
+                "A Nintendo GameCube or compatible third party controller. This has at least A/X/B/Y, d-pad, one bumper, two sticks, two analog triggers, and start button, but may have more controls mapped.\n",
+            ),
             available_since: None,
         },
         GroupValue {
             name: "SDL_GAMEPAD_TYPE_STEAM",
             short_name: "STEAM",
             doc: None,
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_GAMEPAD_TYPE_NES",
+            short_name: "NES",
+            doc: Some("At least B/A, d-pad, select, start\n"),
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_GAMEPAD_TYPE_SNES",
+            short_name: "SNES",
+            doc: Some("At least B/A/Y/X, two bumpers, d-pad, select, start\n"),
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_GAMEPAD_TYPE_N64",
+            short_name: "N64",
+            doc: Some(
+                "An official N64-style controller (such as N64 NSO gamepad) or third party equivalent, such as via an N64-to-usb adapter.\n",
+            ),
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_GAMEPAD_TYPE_WII",
+            short_name: "WII",
+            doc: Some(
+                "An official Wii Remote or third party equivalent. At least A/B/1/2, d-pad, -/+, and guide. (If a nunchuk is attached, a left stick and \"C\"/\"Z\" buttons, mapped to the left shoulder and left trigger)\n",
+            ),
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_GAMEPAD_TYPE_SEGA_GENESIS",
+            short_name: "SEGA_GENESIS",
+            doc: Some(
+                "An official Sega Genesis-styled or Saturn-styled controller, such as a Sega Nintendo Switch Online controller, or a third-party equivalent, such as via an adapter. At least d-pad, start, A/B face buttons, and a \"C\" button (mapped to the right trigger). The 6-button variant also exposes X/Y face buttons, a \"Z\" button (mapped to the right shoulder), and a \"mode\" aka \"select\" button. Sega Saturn gamepads also have \"L\" and \"R\" buttons (mapped to the left shoulder and left trigger)\n",
+            ),
             available_since: None,
         },
         GroupValue {
@@ -149,7 +217,7 @@ pub const METADATA_SDL_GamepadButton: Group = Group {
     name: "SDL_GamepadButton",
     short_name: "GamepadButton",
     doc: Some(
-        "The list of buttons available on a gamepad\n\nFor controllers that use a diamond pattern for the face buttons, the\nsouth/east/west/north buttons below correspond to the locations in the\ndiamond pattern. For Xbox controllers, this would be A/B/X/Y, for Nintendo\nSwitch controllers, this would be B/A/Y/X, for GameCube controllers this\nwould be A/X/B/Y, for PlayStation controllers this would be\nCross/Circle/Square/Triangle.\n\nFor controllers that don't use a diamond pattern for the face buttons, the\nsouth/east/west/north buttons indicate the buttons labeled A, B, C, D, or\n1, 2, 3, 4, or for controllers that aren't labeled, they are the primary,\nsecondary, etc. buttons.\n\nThe activate action is often the south button and the cancel action is\noften the east button, but in some regions this is reversed, so your game\nshould allow remapping actions based on user preferences.\n\nYou can query the labels for the face buttons using\n[`SDL_GetGamepadButtonLabel()`]\n\n## Availability\nThis enum is available since SDL 3.2.0.\n",
+        "The list of buttons available on a gamepad\n\nFor controllers that use a diamond pattern for the face buttons, the\nsouth/east/west/north buttons below correspond to the locations in the\ndiamond pattern. For Xbox controllers, this would be A/B/X/Y, for Nintendo\nSwitch controllers, this would be B/A/Y/X, for GameCube controllers this\nwould be A/X/B/Y, for PlayStation controllers this would be\nCross/Circle/Square/Triangle.\n\nGamepads which use a Sega Genesis-style layout (3 button or 6-button both)\nshould map the bottom (or only) row to South, East, and Right Trigger, and\nthe top row to West, North, and Right Button. L and R, if present, should\nbe mapped to Left Button and Left Trigger respectively.\n\nFor controllers that don't use a diamond pattern for the face buttons, the\nsouth/east/west/north buttons indicate the buttons labeled A, B, C, D, or\n1, 2, 3, 4, or for controllers that aren't labeled, they are the primary,\nsecondary, etc. buttons.\n\nThe activate action is often the south button and the cancel action is\noften the east button, but in some regions and on some gamepads this is\nreversed, so your game should allow remapping actions based on user\npreferences, and you should check the gamepad type and region for the\ndefault mapping.\n\nOn some controllers, what would conventionally be considered buttons are\ninstead considered axes by SDL, such as the R and C buttons on the genesis\ncontroller, or the ZL and ZR buttons on the Switch Pro controller.\n\nYou can query the labels for the face buttons using\n[`SDL_GetGamepadButtonLabel()`]\n\n## Availability\nThis enum is available since SDL 3.2.0.\n",
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
     values: &[
@@ -453,6 +521,54 @@ pub const METADATA_SDL_GamepadAxis: Group = Group {
         },
         GroupValue {
             name: "SDL_GAMEPAD_AXIS_COUNT",
+            short_name: "COUNT",
+            doc: None,
+            available_since: None,
+        },
+    ],
+};
+pub const METADATA_SDL_GamepadCapSenseType: Group = Group {
+    module: "gamepad",
+    kind: GroupKind::Enum,
+    name: "SDL_GamepadCapSenseType",
+    short_name: "GamepadCapSenseType",
+    doc: Some(
+        "The list of capsense types on a gamepad\n\n## Availability\nThis enum is available since SDL 3.6.0.\n\n## See also\n- [`SDL_GamepadHasCapSense`]\n- [`SDL_GetGamepadCapSense`]\n",
+    ),
+    available_since: Some(SDL_VERSIONNUM(3, 6, 0)),
+    values: &[
+        GroupValue {
+            name: "SDL_GAMEPAD_CAPSENSE_INVALID",
+            short_name: "INVALID",
+            doc: None,
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_GAMEPAD_CAPSENSE_LEFT_STICK",
+            short_name: "LEFT_STICK",
+            doc: Some("Activated by touching the top of the left thumbstick\n"),
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_GAMEPAD_CAPSENSE_RIGHT_STICK",
+            short_name: "RIGHT_STICK",
+            doc: Some("Activated by touching the top of the right thumbstick\n"),
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_GAMEPAD_CAPSENSE_LEFT_GRIP",
+            short_name: "LEFT_GRIP",
+            doc: Some("Activated by gripping the left handle of the controller\n"),
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_GAMEPAD_CAPSENSE_RIGHT_GRIP",
+            short_name: "RIGHT_GRIP",
+            doc: Some("Activated by gripping the right handle of the controller\n"),
+            available_since: None,
+        },
+        GroupValue {
+            name: "SDL_GAMEPAD_CAPSENSE_COUNT",
             short_name: "COUNT",
             doc: None,
             available_since: None,

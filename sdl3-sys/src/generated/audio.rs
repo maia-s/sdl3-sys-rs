@@ -941,6 +941,62 @@ unsafe extern "C" {
 }
 
 unsafe extern "C" {
+    /// Get the properties associated with an audio device.
+    ///
+    /// This can be used with both logical and physical devices. Note that while
+    /// apps can hang any data they want here, physical device IDs are global; it
+    /// would be better to assign data to one's own logical device so it doesn't
+    /// interfere with other parts of the program that might be using the same
+    /// physical device ID.
+    ///
+    /// Properties provided by SDL for physical devices will also be made available
+    /// on their associated logical devices, unless otherwise noted.
+    ///
+    /// The application can hang any data it wants here, but the following
+    /// properties are understood by SDL:
+    ///
+    /// - [`SDL_PROP_AUDIO_DEVICE_CONTAINER_ID_STRING`]\: a string identifying the
+    ///   container for this audio device, if available. This can be compared with
+    ///   [`SDL_PROP_GAMEPAD_CONTAINER_ID_STRING`] to find associated controllers.
+    /// - [`SDL_PROP_AUDIO_DEVICE_UNIQUE_ID_STRING`]\: This identifier can be used to
+    ///   locate a specific device. In optimal conditions, this identifier will not
+    ///   change between runs of an app, hardware disconnection, and system
+    ///   reboots. However, depending on the hardware, operating system, and other
+    ///   circumstances, a device's identifier may change, so if the app cannot
+    ///   find a device with a previously queried identifier, the user should be
+    ///   prompted to choose a new device (possibly the same device, now with a new
+    ///   identifier). Device identifier strings have no specific format, the
+    ///   format may change in the future without warning, and are likely different
+    ///   between different operating systems on the same hardware. If the system
+    ///   cannot reasonably provide a unique identifier, this property will not be
+    ///   set. Note that property is useful for finding specific hardware again on
+    ///   a later run of the app, but often times it's better to just open the
+    ///   default device ([`SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK`] or
+    ///   [`SDL_AUDIO_DEVICE_DEFAULT_RECORDING`]), and let the user set this up
+    ///   globally on their platform.
+    ///
+    /// ## Parameters
+    /// - `devid`: the audio device instance id to query.
+    ///
+    /// ## Return value
+    /// Returns a valid property ID on success or 0 on failure; call
+    ///   [`SDL_GetError()`] for more information.
+    ///
+    /// ## Thread safety
+    /// It is safe to call this function from any thread.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    pub fn SDL_GetAudioDeviceProperties(devid: SDL_AudioDeviceID) -> SDL_PropertiesID;
+}
+
+pub const SDL_PROP_AUDIO_DEVICE_CONTAINER_ID_STRING: *const ::core::ffi::c_char =
+    c"SDL.audio.device.container_id".as_ptr();
+
+pub const SDL_PROP_AUDIO_DEVICE_UNIQUE_ID_STRING: *const ::core::ffi::c_char =
+    c"SDL.audio.device.unique_id".as_ptr();
+
+unsafe extern "C" {
     /// Open a specific audio device.
     ///
     /// You can open both playback and recording devices through this function.
@@ -1429,12 +1485,12 @@ unsafe extern "C" {
 unsafe extern "C" {
     /// Create a new audio stream.
     ///
-    /// Note that `src_spec` or `dst_spec` may be NULL, but any attempts to
-    /// put or get data from an audio stream will fail until it has valid
-    /// specs assigned to both ends of the stream. Specs can be assigned later
-    /// through [`SDL_SetAudioStreamFormat()`], or binding the stream to an audio
-    /// device (which will set the format of only the input or output,
-    /// depending on what kind of device the stream was bound to).
+    /// Note that `src_spec` or `dst_spec` may be NULL, but any attempts to put or
+    /// get data from an audio stream will fail until it has valid specs assigned
+    /// to both ends of the stream. Specs can be assigned later through
+    /// [`SDL_SetAudioStreamFormat()`], or binding the stream to an audio device (which
+    /// will set the format of only the input or output, depending on what kind of
+    /// device the stream was bound to).
     ///
     /// ## Parameters
     /// - `src_spec`: the format details of the input audio. May be NULL.
@@ -3083,8 +3139,8 @@ unsafe extern "C" {
 /// - It can handle incoming data in any variable size.
 /// - It can handle input/output format changes on the fly.
 /// - It can remap audio channels between inputs and outputs.
-/// - You push data as you have it, and pull it when you need it; the
-///   stream will buffer data as needed.
+/// - You push data as you have it, and pull it when you need it; the stream
+///   will buffer data as needed.
 /// - It can also function as a basic audio data queue even if you just have
 ///   sound that needs to pass from one place to another.
 /// - You can hook callbacks up to them when more data is added or requested,

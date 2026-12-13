@@ -53,6 +53,8 @@ pub mod metal;
 pub mod misc;
 pub mod mouse;
 pub mod mutex;
+pub mod notification;
+pub mod openxr;
 pub mod pen;
 pub mod pixels;
 pub mod platform;
@@ -76,6 +78,7 @@ pub mod tray;
 pub mod version;
 pub mod video;
 pub mod vulkan;
+pub mod wgpu;
 
 /// Reexports of everything from the other modules
 pub mod everything {
@@ -146,6 +149,10 @@ pub mod everything {
     #[doc(no_inline)]
     pub use super::mutex::*;
     #[doc(no_inline)]
+    pub use super::notification::*;
+    #[doc(no_inline)]
+    pub use super::openxr::*;
+    #[doc(no_inline)]
     pub use super::pen::*;
     #[doc(no_inline)]
     pub use super::pixels::*;
@@ -191,4 +198,6 @@ pub mod everything {
     pub use super::video::*;
     #[doc(no_inline)]
     pub use super::vulkan::*;
+    #[doc(no_inline)]
+    pub use super::wgpu::*;
 }

@@ -13,6 +13,17 @@ pub const METADATA_SDL_PROP_GLOBAL_VIDEO_WAYLAND_WL_DISPLAY_POINTER: Property = 
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
 };
+pub const METADATA_SDL_PROP_GLOBAL_VIDEO_WAYLAND_SESSION_ID_STRING: Property = Property {
+    module: "video",
+    name: "SDL_PROP_GLOBAL_VIDEO_WAYLAND_SESSION_ID_STRING",
+    short_name: "GLOBAL_VIDEO_WAYLAND_SESSION_ID_STRING",
+    value: crate::video::SDL_PROP_GLOBAL_VIDEO_WAYLAND_SESSION_ID_STRING,
+    ty: PropertyType::STRING,
+    doc: Some(
+        "The session ID string used for saving and restoring window state across\nruns.\n\nThis requires that the compositor supports the `xdg_session_management_v1`\nprotocol.\n\nTo save and restore the current state of Wayland toplevel windows, set this\nto a non-null value before creating a window, and serialize this value\nbefore shutting down. To restore the previous state on subsequent runs, set\nthis property to the previously serialized value before window creation.\n\nThis can be set at any time before the first call to a window creation\nfunction. Reading should be deferred until serialization time, as\ncompositors may not set the session identifier string immediately, and the\nidentifier string may change during runtime, so it should not be cached.\n\nSetting this to an empty string (\"\") before creating a window will cause a\nnew session with an automatically generated identifier string to be\ncreated.\n\nSetting this to null or an empty string before shutting down the video\nsubsystem will cause the existing session to be removed.\n\nNote that for windows to be saved/restored by the session, they also need a\nstable, unique identifier string set via the\n[`SDL_PROP_WINDOW_CREATE_WAYLAND_WINDOW_ID_STRING`] property at creation\ntime.\n\n## Availability\nThis property is available since SDL 3.6.0.\n\n## See also\n- [`SDL_CreateWindowWithProperties`]\n",
+    ),
+    available_since: Some(SDL_VERSIONNUM(3, 6, 0)),
+};
 pub const METADATA_SDL_PROP_DISPLAY_HDR_ENABLED_BOOLEAN: Property = Property {
     module: "video",
     name: "SDL_PROP_DISPLAY_HDR_ENABLED_BOOLEAN",
@@ -193,6 +204,15 @@ pub const METADATA_SDL_PROP_WINDOW_CREATE_MOUSE_GRABBED_BOOLEAN: Property = Prop
     doc: None,
     available_since: None,
 };
+pub const METADATA_SDL_PROP_WINDOW_CREATE_MOUSE_PASSTHROUGH_BOOLEAN: Property = Property {
+    module: "video",
+    name: "SDL_PROP_WINDOW_CREATE_MOUSE_PASSTHROUGH_BOOLEAN",
+    short_name: "WINDOW_CREATE_MOUSE_PASSTHROUGH_BOOLEAN",
+    value: crate::video::SDL_PROP_WINDOW_CREATE_MOUSE_PASSTHROUGH_BOOLEAN,
+    ty: PropertyType::BOOLEAN,
+    doc: None,
+    available_since: None,
+};
 pub const METADATA_SDL_PROP_WINDOW_CREATE_OPENGL_BOOLEAN: Property = Property {
     module: "video",
     name: "SDL_PROP_WINDOW_CREATE_OPENGL_BOOLEAN",
@@ -338,12 +358,30 @@ pub const METADATA_SDL_PROP_WINDOW_CREATE_WAYLAND_CREATE_EGL_WINDOW_BOOLEAN: Pro
     doc: None,
     available_since: None,
 };
+pub const METADATA_SDL_PROP_WINDOW_CREATE_WAYLAND_WINDOW_ID_STRING: Property = Property {
+    module: "video",
+    name: "SDL_PROP_WINDOW_CREATE_WAYLAND_WINDOW_ID_STRING",
+    short_name: "WINDOW_CREATE_WAYLAND_WINDOW_ID_STRING",
+    value: crate::video::SDL_PROP_WINDOW_CREATE_WAYLAND_WINDOW_ID_STRING,
+    ty: PropertyType::STRING,
+    doc: None,
+    available_since: None,
+};
 pub const METADATA_SDL_PROP_WINDOW_CREATE_WAYLAND_WL_SURFACE_POINTER: Property = Property {
     module: "video",
     name: "SDL_PROP_WINDOW_CREATE_WAYLAND_WL_SURFACE_POINTER",
     short_name: "WINDOW_CREATE_WAYLAND_WL_SURFACE_POINTER",
     value: crate::video::SDL_PROP_WINDOW_CREATE_WAYLAND_WL_SURFACE_POINTER,
     ty: PropertyType::POINTER,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_WINDOW_CREATE_WAYLAND_ENABLE_INSETS_BOOLEAN: Property = Property {
+    module: "video",
+    name: "SDL_PROP_WINDOW_CREATE_WAYLAND_ENABLE_INSETS_BOOLEAN",
+    short_name: "WINDOW_CREATE_WAYLAND_ENABLE_INSETS_BOOLEAN",
+    value: crate::video::SDL_PROP_WINDOW_CREATE_WAYLAND_ENABLE_INSETS_BOOLEAN,
+    ty: PropertyType::BOOLEAN,
     doc: None,
     available_since: None,
 };
@@ -362,6 +400,15 @@ pub const METADATA_SDL_PROP_WINDOW_CREATE_WIN32_PIXEL_FORMAT_HWND_POINTER: Prope
     short_name: "WINDOW_CREATE_WIN32_PIXEL_FORMAT_HWND_POINTER",
     value: crate::video::SDL_PROP_WINDOW_CREATE_WIN32_PIXEL_FORMAT_HWND_POINTER,
     ty: PropertyType::POINTER,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_WINDOW_CREATE_WIN32_STYLE_EX_NUMBER: Property = Property {
+    module: "video",
+    name: "SDL_PROP_WINDOW_CREATE_WIN32_STYLE_EX_NUMBER",
+    short_name: "WINDOW_CREATE_WIN32_STYLE_EX_NUMBER",
+    value: crate::video::SDL_PROP_WINDOW_CREATE_WIN32_STYLE_EX_NUMBER,
+    ty: PropertyType::NUMBER,
     doc: None,
     available_since: None,
 };
@@ -388,6 +435,15 @@ pub const METADATA_SDL_PROP_WINDOW_CREATE_EMSCRIPTEN_KEYBOARD_ELEMENT_STRING: Pr
     name: "SDL_PROP_WINDOW_CREATE_EMSCRIPTEN_KEYBOARD_ELEMENT_STRING",
     short_name: "WINDOW_CREATE_EMSCRIPTEN_KEYBOARD_ELEMENT_STRING",
     value: crate::video::SDL_PROP_WINDOW_CREATE_EMSCRIPTEN_KEYBOARD_ELEMENT_STRING,
+    ty: PropertyType::STRING,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_WINDOW_CREATE_VISIONOS_SETTINGS_STRING: Property = Property {
+    module: "video",
+    name: "SDL_PROP_WINDOW_CREATE_VISIONOS_SETTINGS_STRING",
+    short_name: "WINDOW_CREATE_VISIONOS_SETTINGS_STRING",
+    value: crate::video::SDL_PROP_WINDOW_CREATE_VISIONOS_SETTINGS_STRING,
     ty: PropertyType::STRING,
     doc: None,
     available_since: None,
@@ -442,6 +498,33 @@ pub const METADATA_SDL_PROP_WINDOW_ANDROID_SURFACE_POINTER: Property = Property 
     name: "SDL_PROP_WINDOW_ANDROID_SURFACE_POINTER",
     short_name: "WINDOW_ANDROID_SURFACE_POINTER",
     value: crate::video::SDL_PROP_WINDOW_ANDROID_SURFACE_POINTER,
+    ty: PropertyType::POINTER,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_WINDOW_OPENHARMONY_XCOMPONENT_POINTER: Property = Property {
+    module: "video",
+    name: "SDL_PROP_WINDOW_OPENHARMONY_XCOMPONENT_POINTER",
+    short_name: "WINDOW_OPENHARMONY_XCOMPONENT_POINTER",
+    value: crate::video::SDL_PROP_WINDOW_OPENHARMONY_XCOMPONENT_POINTER,
+    ty: PropertyType::POINTER,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_WINDOW_OPENHARMONY_WINDOW_POINTER: Property = Property {
+    module: "video",
+    name: "SDL_PROP_WINDOW_OPENHARMONY_WINDOW_POINTER",
+    short_name: "WINDOW_OPENHARMONY_WINDOW_POINTER",
+    value: crate::video::SDL_PROP_WINDOW_OPENHARMONY_WINDOW_POINTER,
+    ty: PropertyType::POINTER,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_WINDOW_OPENHARMONY_SURFACE_POINTER: Property = Property {
+    module: "video",
+    name: "SDL_PROP_WINDOW_OPENHARMONY_SURFACE_POINTER",
+    short_name: "WINDOW_OPENHARMONY_SURFACE_POINTER",
+    value: crate::video::SDL_PROP_WINDOW_OPENHARMONY_SURFACE_POINTER,
     ty: PropertyType::POINTER,
     doc: None,
     available_since: None,
@@ -536,12 +619,21 @@ pub const METADATA_SDL_PROP_WINDOW_COCOA_METAL_VIEW_TAG_NUMBER: Property = Prope
     doc: None,
     available_since: None,
 };
-pub const METADATA_SDL_PROP_WINDOW_OPENVR_OVERLAY_ID_NUMBER: Property = Property {
+pub const METADATA_SDL_PROP_WINDOW_QNX_WINDOW_POINTER: Property = Property {
     module: "video",
-    name: "SDL_PROP_WINDOW_OPENVR_OVERLAY_ID_NUMBER",
-    short_name: "WINDOW_OPENVR_OVERLAY_ID_NUMBER",
-    value: crate::video::SDL_PROP_WINDOW_OPENVR_OVERLAY_ID_NUMBER,
-    ty: PropertyType::NUMBER,
+    name: "SDL_PROP_WINDOW_QNX_WINDOW_POINTER",
+    short_name: "WINDOW_QNX_WINDOW_POINTER",
+    value: crate::video::SDL_PROP_WINDOW_QNX_WINDOW_POINTER,
+    ty: PropertyType::POINTER,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_WINDOW_QNX_SURFACE_POINTER: Property = Property {
+    module: "video",
+    name: "SDL_PROP_WINDOW_QNX_SURFACE_POINTER",
+    short_name: "WINDOW_QNX_SURFACE_POINTER",
+    value: crate::video::SDL_PROP_WINDOW_QNX_SURFACE_POINTER,
+    ty: PropertyType::POINTER,
     doc: None,
     available_since: None,
 };
@@ -635,6 +727,15 @@ pub const METADATA_SDL_PROP_WINDOW_WAYLAND_EGL_WINDOW_POINTER: Property = Proper
     doc: None,
     available_since: None,
 };
+pub const METADATA_SDL_PROP_WINDOW_WAYLAND_WINDOW_ID_STRING: Property = Property {
+    module: "video",
+    name: "SDL_PROP_WINDOW_WAYLAND_WINDOW_ID_STRING",
+    short_name: "WINDOW_WAYLAND_WINDOW_ID_STRING",
+    value: crate::video::SDL_PROP_WINDOW_WAYLAND_WINDOW_ID_STRING,
+    ty: PropertyType::STRING,
+    doc: None,
+    available_since: None,
+};
 pub const METADATA_SDL_PROP_WINDOW_WAYLAND_XDG_SURFACE_POINTER: Property = Property {
     module: "video",
     name: "SDL_PROP_WINDOW_WAYLAND_XDG_SURFACE_POINTER",
@@ -680,6 +781,42 @@ pub const METADATA_SDL_PROP_WINDOW_WAYLAND_XDG_POSITIONER_POINTER: Property = Pr
     doc: None,
     available_since: None,
 };
+pub const METADATA_SDL_PROP_WINDOW_WAYLAND_BORDER_INSET_LEFT_NUMBER: Property = Property {
+    module: "video",
+    name: "SDL_PROP_WINDOW_WAYLAND_BORDER_INSET_LEFT_NUMBER",
+    short_name: "WINDOW_WAYLAND_BORDER_INSET_LEFT_NUMBER",
+    value: crate::video::SDL_PROP_WINDOW_WAYLAND_BORDER_INSET_LEFT_NUMBER,
+    ty: PropertyType::NUMBER,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_WINDOW_WAYLAND_BORDER_INSET_TOP_NUMBER: Property = Property {
+    module: "video",
+    name: "SDL_PROP_WINDOW_WAYLAND_BORDER_INSET_TOP_NUMBER",
+    short_name: "WINDOW_WAYLAND_BORDER_INSET_TOP_NUMBER",
+    value: crate::video::SDL_PROP_WINDOW_WAYLAND_BORDER_INSET_TOP_NUMBER,
+    ty: PropertyType::NUMBER,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_WINDOW_WAYLAND_BORDER_INSET_RIGHT_NUMBER: Property = Property {
+    module: "video",
+    name: "SDL_PROP_WINDOW_WAYLAND_BORDER_INSET_RIGHT_NUMBER",
+    short_name: "WINDOW_WAYLAND_BORDER_INSET_RIGHT_NUMBER",
+    value: crate::video::SDL_PROP_WINDOW_WAYLAND_BORDER_INSET_RIGHT_NUMBER,
+    ty: PropertyType::NUMBER,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_WINDOW_WAYLAND_BORDER_INSET_BOTTOM_NUMBER: Property = Property {
+    module: "video",
+    name: "SDL_PROP_WINDOW_WAYLAND_BORDER_INSET_BOTTOM_NUMBER",
+    short_name: "WINDOW_WAYLAND_BORDER_INSET_BOTTOM_NUMBER",
+    value: crate::video::SDL_PROP_WINDOW_WAYLAND_BORDER_INSET_BOTTOM_NUMBER,
+    ty: PropertyType::NUMBER,
+    doc: None,
+    available_since: None,
+};
 pub const METADATA_SDL_PROP_WINDOW_X11_DISPLAY_POINTER: Property = Property {
     module: "video",
     name: "SDL_PROP_WINDOW_X11_DISPLAY_POINTER",
@@ -721,6 +858,15 @@ pub const METADATA_SDL_PROP_WINDOW_EMSCRIPTEN_KEYBOARD_ELEMENT_STRING: Property 
     name: "SDL_PROP_WINDOW_EMSCRIPTEN_KEYBOARD_ELEMENT_STRING",
     short_name: "WINDOW_EMSCRIPTEN_KEYBOARD_ELEMENT_STRING",
     value: crate::video::SDL_PROP_WINDOW_EMSCRIPTEN_KEYBOARD_ELEMENT_STRING,
+    ty: PropertyType::STRING,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_WINDOW_VISIONOS_SETTINGS_STRING: Property = Property {
+    module: "video",
+    name: "SDL_PROP_WINDOW_VISIONOS_SETTINGS_STRING",
+    short_name: "WINDOW_VISIONOS_SETTINGS_STRING",
+    value: crate::video::SDL_PROP_WINDOW_VISIONOS_SETTINGS_STRING,
     ty: PropertyType::STRING,
     doc: None,
     available_since: None,
@@ -970,6 +1116,12 @@ pub const METADATA_SDL_WindowFlags: Group = Group {
             available_since: None,
         },
         GroupValue {
+            name: "SDL_WINDOW_MOUSE_PASSTHROUGH",
+            short_name: "MOUSE_PASSTHROUGH",
+            doc: Some("window is transparent to mouse input, since SDL 3.6.0\n"),
+            available_since: None,
+        },
+        GroupValue {
             name: "SDL_WINDOW_VULKAN",
             short_name: "VULKAN",
             doc: Some("window usable for Vulkan surface\n"),
@@ -1081,7 +1233,7 @@ pub const METADATA_SDL_GLAttr: Group = Group {
     name: "SDL_GLAttr",
     short_name: "GLAttr",
     doc: Some(
-        "An enumeration of OpenGL configuration attributes.\n\nWhile you can set most OpenGL attributes normally, the attributes listed\nabove must be known before SDL creates the window that will be used with\nthe OpenGL context. These attributes are set and read with\n[`SDL_GL_SetAttribute()`] and [`SDL_GL_GetAttribute()`].\n\nIn some cases, these attributes are minimum requests; the GL does not\npromise to give you exactly what you asked for. It's possible to ask for a\n16-bit depth buffer and get a 24-bit one instead, for example, or to ask\nfor no stencil buffer and still have one available. Context creation should\nfail if the GL can't provide your requested attributes at a minimum, but\nyou should check to see exactly what you got.\n\n## Availability\nThis enum is available since SDL 3.2.0.\n",
+        "An enumeration of OpenGL configuration attributes.\n\nWhile you can set most OpenGL attributes normally, they must be known\nbefore SDL creates the window that will be used with the OpenGL context.\nThese attributes are set and read with [`SDL_GL_SetAttribute()`] and\n[`SDL_GL_GetAttribute()`].\n\nIn some cases, these attributes are minimum requests; the GL does not\npromise to give you exactly what you asked for. It's possible to ask for a\n16-bit depth buffer and get a 24-bit one instead, for example, or to ask\nfor no stencil buffer and still have one available. Context creation should\nfail if the GL can't provide your requested attributes at a minimum, but\nyou should check to see exactly what you got.\n\n## Availability\nThis enum is available since SDL 3.2.0.\n",
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
     values: &[
@@ -1246,9 +1398,7 @@ pub const METADATA_SDL_GLAttr: Group = Group {
         GroupValue {
             name: "SDL_GL_FRAMEBUFFER_SRGB_CAPABLE",
             short_name: "FRAMEBUFFER_SRGB_CAPABLE",
-            doc: Some(
-                "requests sRGB-capable visual if 1. Defaults to -1 (\"don't care\"). This is a request; GL drivers might not comply!\n",
-            ),
+            doc: Some("requests sRGB capable visual; defaults to 0.\n"),
             available_since: None,
         },
         GroupValue {

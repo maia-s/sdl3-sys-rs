@@ -10,7 +10,7 @@ use core::fmt::Write;
 use std::ffi::CString;
 use str_block::str_block;
 
-const OPENXR_SYS_CRATE_VERSIONS: &[(&str, &[&str])] = &[]; // not supported until SDL 3.6
+const OPENXR_SYS_CRATE_VERSIONS: &[(&str, &[&str])] = &[("openxr-sys", &["0.15"])];
 const VULKAN_CRATE_VERSIONS: &[(&str, &[&str])] = &[("ash", &["0.38"])];
 const WINDOWS_CRATE_VERSIONS: &[(&str, &[&str])] = &[("windows-sys", &["0.59"])];
 const X11_CRATE_VERSIONS: &[(&str, &[&str])] = &[("x11", &["2"]), ("x11-dl", &["2"])];

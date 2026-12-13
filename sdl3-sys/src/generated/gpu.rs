@@ -102,11 +102,14 @@
 //! [blog post](https://moonside.games/posts/layers-all-the-way-down/)
 //! explaining this situation.
 //!
-//! It is optimal for apps to pre-compile the shader formats they might use,
-//! but for ease of use SDL provides a separate project,
+//! Shader binaries can be compiled using standard Vulkan, Direct3D or Metal
+//! tooling, but SDL provides a separate project,
 //! [SDL_shadercross](https://github.com/libsdl-org/SDL_shadercross)
-//! , for performing runtime shader cross-compilation. It also has a CLI
-//! interface for offline precompilation as well.
+//! , as a convenient command-line wrapper for cross-compiling shaders from
+//! HLSL or SPIR-V to any backend format (SPIR-V, DXBC, DXIL, MSL).
+//!
+//! While offline ahead-of-time compilation is preferred, [`SDL_shadercross`] is
+//! also able to operate as a runtime library for advanced usecases.
 //!
 //! This is an extremely quick overview that leaves out several important
 //! details. Already, though, one can see that GPU programming can be quite
@@ -212,6 +215,7 @@
 //! - [`SDL_PROP_GPU_DEVICE_CREATE_FEATURE_DEPTH_CLAMPING_BOOLEAN`]
 //! - [`SDL_PROP_GPU_DEVICE_CREATE_FEATURE_INDIRECT_DRAW_FIRST_INSTANCE_BOOLEAN`]
 //! - [`SDL_PROP_GPU_DEVICE_CREATE_FEATURE_ANISOTROPY_BOOLEAN`]
+//! - [`SDL_PROP_GPU_DEVICE_CREATE_FEATURE_VERTEX_STAGE_STORAGE_WRITE_BOOLEAN`]
 //!
 //! ### D3D12
 //!
@@ -239,6 +243,43 @@
 //!   GPU
 //! - iOS/tvOS requires an A9 GPU or newer
 //! - iOS Simulator and tvOS Simulator are unsupported
+//!
+//! ### WebGPU
+//!
+//! SDL driver name: "webgpu"
+//!
+//! WebGPU support is complicated and rapidly updating, so there's no exact
+//! list. Generally speaking, if you're using a modern browser you can use
+//! WebGPU.
+//!
+//! The backend requires these WebGPU features to run:
+//!
+//! - `BGRA8UnormStorage`
+//! - `CoreFeaturesAndLimits`
+//! - `Depth32FloatStencil8`
+//! - `DepthClipControl`
+//! - `Float32Filterable`
+//! - `IndirectFirstInstance`
+//! - `RG11B10UfloatRenderable`
+//!
+//! The backend also optionally supports some features. These features are not
+//! required for the backend to run, but they are required for specific SDLGPU
+//! functionality:
+//!
+//! - `Float32Blendable` Required for blending Float32 textures. The backend
+//!   will safely disable blending if this is unsupported.
+//! - `TextureCompressionASTC`
+//! - `TextureCompressionASTCSliced3D` Required for ASTC texture format
+//!   support.
+//! - `TextureCompressionBC`
+//! - `TextureCompressionBCSliced3D` Required for BC texture format support
+//! - `TextureFormatsTier1`
+//! - `TextureFormatsTier2` Required for a lot of stuff, mostly related to
+//!   texture sampling & access. It's too much to list here.
+//!
+//! Both all required and optional features will be requested automatically
+//! during device creation. If debug mode is enabled, any unsupported features
+//! will be logged.
 //!
 //! ## Coordinate System
 //!
@@ -342,6 +383,7 @@
 //!   Debug Executable..., select your application, set "GPU Frame Capture" to
 //!   "Metal" in scheme "Options" window, run your app, and click the small
 //!   Metal icon on the bottom to capture a frame)
+//! * For WebGPU, check your browser's developer console.
 //!
 //! Aside from that, you may want to enable additional debug layers to receive
 //! more detailed error messages, based on your GPU backend:
@@ -354,6 +396,9 @@
 //!   that should be installed.
 //! * For Metal, it should be enough just to run the application from XCode to
 //!   receive detailed errors or warnings in the output.
+//! * For WebGPU, you usually don't need to do anything, as the browser will
+//!   report detailed errors. However, some browsers may only provide error
+//!   messages in beta / preview builds, so keep that in mind.
 //!
 //! Don't hesitate to use tools as RenderDoc when encountering runtime issues
 //! or unexpected output on screen, quick GPU frame inspection can usually help
@@ -772,8 +817,16 @@ impl sdl3_sys::metadata::GroupMetadata for SDL_GPUIndexElementSize {
 /// a format is supported before using it. However, there are a few guaranteed
 /// formats.
 ///
-/// FIXME: Check universal support for 32-bit component formats FIXME: Check
-/// universal support for SIMULTANEOUS_READ_WRITE
+/// Format names are described in terms of components in order of increasing
+/// memory address, or for packed formats, starting from the least significant
+/// bit. For packed formats, this is the reverse of the normal SDL and Vulkan
+/// convention. For example, [`SDL_GPU_TEXTUREFORMAT_B4G4R4A4_UNORM`] stores blue
+/// in bits 0-3 and alpha in bits 12-15, which is [`SDL_PIXELFORMAT_ARGB4444`] and
+/// VK_FORMAT_A4R4G4B4_UNORM_PACK16. [`SDL_GetPixelFormatFromGPUTextureFormat()`]
+/// and [`SDL_GetGPUTextureFormatFromPixelFormat()`] can be used to convert between
+/// the two.
+///
+/// FIXME: Check universal support for 32-bit component formats
 ///
 /// For SAMPLER usage, the following formats are universally supported:
 ///
@@ -843,6 +896,13 @@ impl sdl3_sys::metadata::GroupMetadata for SDL_GPUIndexElementSize {
 ///
 /// Unless D16_UNORM is sufficient for your purposes, always check which of
 /// D24/D32 is supported before creating a depth-stencil texture!
+///
+/// For SIMULTANEOUS_READ_WRITE usage, the following formats are universally
+/// supported:
+///
+/// - R32_FLOAT
+/// - R32_UINT
+/// - R32_INT
 ///
 /// ## Availability
 /// This enum is available since SDL 3.2.0.
@@ -1420,8 +1480,8 @@ impl sdl3_sys::metadata::GroupMetadata for SDL_GPUTextureFormat {
 
 /// Specifies how a texture is intended to be used by the client.
 ///
-/// A texture must have at least one usage flag.
-/// Note that combining SAMPLER with STORAGE_READ flags is invalid.
+/// A texture must have at least one usage flag. Note that combining SAMPLER
+/// with STORAGE_READ flags is invalid.
 ///
 /// With regards to compute storage usage, READ | WRITE means that you can have
 /// shader A that only writes into the texture and shader B that only reads
@@ -1432,6 +1492,9 @@ impl sdl3_sys::metadata::GroupMetadata for SDL_GPUTextureFormat {
 /// responsible for avoiding data races, as there is no data synchronization
 /// within a compute pass. Note that SIMULTANEOUS usage is only supported by a
 /// limited number of texture formats.
+///
+/// Note that WebGPU does not distinguish between READ | WRITE and SIMULTANEOUS
+/// read-write.
 ///
 /// ## Availability
 /// This datatype is available since SDL 3.2.0.
@@ -1449,6 +1512,8 @@ impl sdl3_sys::metadata::GroupMetadata for SDL_GPUTextureFormat {
 /// | [`COMPUTE_STORAGE_READ`](SDL_GPUTextureUsageFlags::COMPUTE_STORAGE_READ) | [`SDL_GPU_TEXTUREUSAGE_COMPUTE_STORAGE_READ`] | Texture supports storage reads in the compute stage. |
 /// | [`COMPUTE_STORAGE_WRITE`](SDL_GPUTextureUsageFlags::COMPUTE_STORAGE_WRITE) | [`SDL_GPU_TEXTUREUSAGE_COMPUTE_STORAGE_WRITE`] | Texture supports storage writes in the compute stage. |
 /// | [`COMPUTE_STORAGE_SIMULTANEOUS_READ_WRITE`](SDL_GPUTextureUsageFlags::COMPUTE_STORAGE_SIMULTANEOUS_READ_WRITE) | [`SDL_GPU_TEXTUREUSAGE_COMPUTE_STORAGE_SIMULTANEOUS_READ_WRITE`] | Texture supports reads and writes in the same compute shader. This is NOT equivalent to READ | WRITE. |
+/// | [`GRAPHICS_STORAGE_WRITE`](SDL_GPUTextureUsageFlags::GRAPHICS_STORAGE_WRITE) | [`SDL_GPU_TEXTUREUSAGE_GRAPHICS_STORAGE_WRITE`] | Texture supports storage writes in graphics stages. |
+/// | [`GRAPHICS_STORAGE_SIMULTANEOUS_READ_WRITE`](SDL_GPUTextureUsageFlags::GRAPHICS_STORAGE_SIMULTANEOUS_READ_WRITE) | [`SDL_GPU_TEXTUREUSAGE_GRAPHICS_STORAGE_SIMULTANEOUS_READ_WRITE`] | Texture supports reads and writes in the same vertex or fragment shader. This is NOT equivalent to READ | WRITE. |
 #[repr(transparent)]
 #[derive(Clone, Copy, Default, PartialEq, Eq, Hash)]
 pub struct SDL_GPUTextureUsageFlags(pub Uint32);
@@ -1549,6 +1614,27 @@ impl ::core::fmt::Debug for SDL_GPUTextureUsageFlags {
             first = false;
             write!(f, "COMPUTE_STORAGE_SIMULTANEOUS_READ_WRITE")?;
         }
+        let all_bits = all_bits | Self::GRAPHICS_STORAGE_WRITE.0;
+        if (Self::GRAPHICS_STORAGE_WRITE != 0 || self.0 == 0)
+            && *self & Self::GRAPHICS_STORAGE_WRITE == Self::GRAPHICS_STORAGE_WRITE
+        {
+            if !first {
+                write!(f, " | ")?;
+            }
+            first = false;
+            write!(f, "GRAPHICS_STORAGE_WRITE")?;
+        }
+        let all_bits = all_bits | Self::GRAPHICS_STORAGE_SIMULTANEOUS_READ_WRITE.0;
+        if (Self::GRAPHICS_STORAGE_SIMULTANEOUS_READ_WRITE != 0 || self.0 == 0)
+            && *self & Self::GRAPHICS_STORAGE_SIMULTANEOUS_READ_WRITE
+                == Self::GRAPHICS_STORAGE_SIMULTANEOUS_READ_WRITE
+        {
+            if !first {
+                write!(f, " | ")?;
+            }
+            first = false;
+            write!(f, "GRAPHICS_STORAGE_SIMULTANEOUS_READ_WRITE")?;
+        }
 
         if self.0 & !all_bits != 0 {
             if !first {
@@ -1634,6 +1720,10 @@ impl SDL_GPUTextureUsageFlags {
     pub const COMPUTE_STORAGE_WRITE: Self = Self((32_u32 as Uint32));
     /// Texture supports reads and writes in the same compute shader. This is NOT equivalent to READ | WRITE.
     pub const COMPUTE_STORAGE_SIMULTANEOUS_READ_WRITE: Self = Self((64_u32 as Uint32));
+    /// Texture supports storage writes in graphics stages.
+    pub const GRAPHICS_STORAGE_WRITE: Self = Self((128_u32 as Uint32));
+    /// Texture supports reads and writes in the same vertex or fragment shader. This is NOT equivalent to READ | WRITE.
+    pub const GRAPHICS_STORAGE_SIMULTANEOUS_READ_WRITE: Self = Self((256_u32 as Uint32));
 }
 
 /// Texture supports sampling.
@@ -1657,6 +1747,12 @@ pub const SDL_GPU_TEXTUREUSAGE_COMPUTE_STORAGE_WRITE: SDL_GPUTextureUsageFlags =
 /// Texture supports reads and writes in the same compute shader. This is NOT equivalent to READ | WRITE.
 pub const SDL_GPU_TEXTUREUSAGE_COMPUTE_STORAGE_SIMULTANEOUS_READ_WRITE: SDL_GPUTextureUsageFlags =
     SDL_GPUTextureUsageFlags::COMPUTE_STORAGE_SIMULTANEOUS_READ_WRITE;
+/// Texture supports storage writes in graphics stages.
+pub const SDL_GPU_TEXTUREUSAGE_GRAPHICS_STORAGE_WRITE: SDL_GPUTextureUsageFlags =
+    SDL_GPUTextureUsageFlags::GRAPHICS_STORAGE_WRITE;
+/// Texture supports reads and writes in the same vertex or fragment shader. This is NOT equivalent to READ | WRITE.
+pub const SDL_GPU_TEXTUREUSAGE_GRAPHICS_STORAGE_SIMULTANEOUS_READ_WRITE: SDL_GPUTextureUsageFlags =
+    SDL_GPUTextureUsageFlags::GRAPHICS_STORAGE_SIMULTANEOUS_READ_WRITE;
 
 impl SDL_GPUTextureUsageFlags {
     /// Initialize a `SDL_GPUTextureUsageFlags` from a raw value.
@@ -1984,13 +2080,14 @@ impl sdl3_sys::metadata::GroupMetadata for SDL_GPUCubeMapFace {
 ///
 /// A buffer must have at least one usage flag.
 ///
-/// If a buffer has multiple read usages, this may lead to a performance penalty
-/// due to more conservative memory barriers, but it also may not necessarily affect the performance.
+/// If a buffer has multiple read usages, this may lead to a performance
+/// penalty due to more conservative memory barriers, but it also may not
+/// necessarily affect the performance.
 ///
 /// Unlike textures, READ | WRITE can be used for simultaneous read-write
 /// usage. The same data synchronization concerns as textures apply.
 ///
-/// If you use a STORAGE flag, the data in the buffer must respect std140
+/// If you use a STORAGE flag, the data in the buffer must respect std430
 /// layout conventions. In practical terms this means you must ensure that vec3
 /// and vec4 fields are 16-byte aligned.
 ///
@@ -2009,6 +2106,8 @@ impl sdl3_sys::metadata::GroupMetadata for SDL_GPUCubeMapFace {
 /// | [`GRAPHICS_STORAGE_READ`](SDL_GPUBufferUsageFlags::GRAPHICS_STORAGE_READ) | [`SDL_GPU_BUFFERUSAGE_GRAPHICS_STORAGE_READ`] | Buffer supports storage reads in graphics stages. |
 /// | [`COMPUTE_STORAGE_READ`](SDL_GPUBufferUsageFlags::COMPUTE_STORAGE_READ) | [`SDL_GPU_BUFFERUSAGE_COMPUTE_STORAGE_READ`] | Buffer supports storage reads in the compute stage. |
 /// | [`COMPUTE_STORAGE_WRITE`](SDL_GPUBufferUsageFlags::COMPUTE_STORAGE_WRITE) | [`SDL_GPU_BUFFERUSAGE_COMPUTE_STORAGE_WRITE`] | Buffer supports storage writes in the compute stage. |
+/// | [`GRAPHICS_STORAGE_WRITE`](SDL_GPUBufferUsageFlags::GRAPHICS_STORAGE_WRITE) | [`SDL_GPU_BUFFERUSAGE_GRAPHICS_STORAGE_WRITE`] | Buffer supports storage writes in graphics stages. |
+/// | [`QUERY`](SDL_GPUBufferUsageFlags::QUERY) | [`SDL_GPU_BUFFERUSAGE_QUERY`] | Buffer supports queries. |
 #[repr(transparent)]
 #[derive(Clone, Copy, Default, PartialEq, Eq, Hash)]
 pub struct SDL_GPUBufferUsageFlags(pub Uint32);
@@ -2094,6 +2193,24 @@ impl ::core::fmt::Debug for SDL_GPUBufferUsageFlags {
             first = false;
             write!(f, "COMPUTE_STORAGE_WRITE")?;
         }
+        let all_bits = all_bits | Self::GRAPHICS_STORAGE_WRITE.0;
+        if (Self::GRAPHICS_STORAGE_WRITE != 0 || self.0 == 0)
+            && *self & Self::GRAPHICS_STORAGE_WRITE == Self::GRAPHICS_STORAGE_WRITE
+        {
+            if !first {
+                write!(f, " | ")?;
+            }
+            first = false;
+            write!(f, "GRAPHICS_STORAGE_WRITE")?;
+        }
+        let all_bits = all_bits | Self::QUERY.0;
+        if (Self::QUERY != 0 || self.0 == 0) && *self & Self::QUERY == Self::QUERY {
+            if !first {
+                write!(f, " | ")?;
+            }
+            first = false;
+            write!(f, "QUERY")?;
+        }
 
         if self.0 & !all_bits != 0 {
             if !first {
@@ -2177,6 +2294,10 @@ impl SDL_GPUBufferUsageFlags {
     pub const COMPUTE_STORAGE_READ: Self = Self((16_u32 as Uint32));
     /// Buffer supports storage writes in the compute stage.
     pub const COMPUTE_STORAGE_WRITE: Self = Self((32_u32 as Uint32));
+    /// Buffer supports storage writes in graphics stages.
+    pub const GRAPHICS_STORAGE_WRITE: Self = Self((64_u32 as Uint32));
+    /// Buffer supports queries.
+    pub const QUERY: Self = Self((128_u32 as Uint32));
 }
 
 /// Buffer is a vertex buffer.
@@ -2194,6 +2315,11 @@ pub const SDL_GPU_BUFFERUSAGE_COMPUTE_STORAGE_READ: SDL_GPUBufferUsageFlags =
 /// Buffer supports storage writes in the compute stage.
 pub const SDL_GPU_BUFFERUSAGE_COMPUTE_STORAGE_WRITE: SDL_GPUBufferUsageFlags =
     SDL_GPUBufferUsageFlags::COMPUTE_STORAGE_WRITE;
+/// Buffer supports storage writes in graphics stages.
+pub const SDL_GPU_BUFFERUSAGE_GRAPHICS_STORAGE_WRITE: SDL_GPUBufferUsageFlags =
+    SDL_GPUBufferUsageFlags::GRAPHICS_STORAGE_WRITE;
+/// Buffer supports queries.
+pub const SDL_GPU_BUFFERUSAGE_QUERY: SDL_GPUBufferUsageFlags = SDL_GPUBufferUsageFlags::QUERY;
 
 impl SDL_GPUBufferUsageFlags {
     /// Initialize a `SDL_GPUBufferUsageFlags` from a raw value.
@@ -2404,6 +2530,7 @@ impl sdl3_sys::metadata::GroupMetadata for SDL_GPUShaderStage {
 /// | [`DXIL`](SDL_GPUShaderFormat::DXIL) | [`SDL_GPU_SHADERFORMAT_DXIL`] | DXIL SM6_0 shaders for D3D12. |
 /// | [`MSL`](SDL_GPUShaderFormat::MSL) | [`SDL_GPU_SHADERFORMAT_MSL`] | MSL shaders for Metal. |
 /// | [`METALLIB`](SDL_GPUShaderFormat::METALLIB) | [`SDL_GPU_SHADERFORMAT_METALLIB`] | Precompiled metallib shaders for Metal. |
+/// | [`WGSL`](SDL_GPUShaderFormat::WGSL) | [`SDL_GPU_SHADERFORMAT_WGSL`] | WGSL shaders for WebGPU. (since SDL 3.6.0) |
 #[repr(transparent)]
 #[derive(Clone, Copy, Default, PartialEq, Eq, Hash)]
 pub struct SDL_GPUShaderFormat(pub Uint32);
@@ -2491,6 +2618,14 @@ impl ::core::fmt::Debug for SDL_GPUShaderFormat {
             first = false;
             write!(f, "METALLIB")?;
         }
+        let all_bits = all_bits | Self::WGSL.0;
+        if (Self::WGSL != 0 || self.0 == 0) && *self & Self::WGSL == Self::WGSL {
+            if !first {
+                write!(f, " | ")?;
+            }
+            first = false;
+            write!(f, "WGSL")?;
+        }
 
         if self.0 & !all_bits != 0 {
             if !first {
@@ -2575,6 +2710,8 @@ impl SDL_GPUShaderFormat {
     pub const MSL: Self = Self((16_u32 as Uint32));
     /// Precompiled metallib shaders for Metal.
     pub const METALLIB: Self = Self((32_u32 as Uint32));
+    /// WGSL shaders for WebGPU. (since SDL 3.6.0)
+    pub const WGSL: Self = Self((64_u32 as Uint32));
 }
 
 pub const SDL_GPU_SHADERFORMAT_INVALID: SDL_GPUShaderFormat = SDL_GPUShaderFormat::INVALID;
@@ -2590,6 +2727,8 @@ pub const SDL_GPU_SHADERFORMAT_DXIL: SDL_GPUShaderFormat = SDL_GPUShaderFormat::
 pub const SDL_GPU_SHADERFORMAT_MSL: SDL_GPUShaderFormat = SDL_GPUShaderFormat::MSL;
 /// Precompiled metallib shaders for Metal.
 pub const SDL_GPU_SHADERFORMAT_METALLIB: SDL_GPUShaderFormat = SDL_GPUShaderFormat::METALLIB;
+/// WGSL shaders for WebGPU. (since SDL 3.6.0)
+pub const SDL_GPU_SHADERFORMAT_WGSL: SDL_GPUShaderFormat = SDL_GPUShaderFormat::WGSL;
 
 impl SDL_GPUShaderFormat {
     /// Initialize a `SDL_GPUShaderFormat` from a raw value.
@@ -2655,6 +2794,7 @@ impl sdl3_sys::metadata::GroupMetadata for SDL_GPUShaderFormat {
 /// | [`USHORT4_NORM`](SDL_GPUVertexElementFormat::USHORT4_NORM) | [`SDL_GPU_VERTEXELEMENTFORMAT_USHORT4_NORM`] | |
 /// | [`HALF2`](SDL_GPUVertexElementFormat::HALF2) | [`SDL_GPU_VERTEXELEMENTFORMAT_HALF2`] | |
 /// | [`HALF4`](SDL_GPUVertexElementFormat::HALF4) | [`SDL_GPU_VERTEXELEMENTFORMAT_HALF4`] | |
+/// | [`R10G10B10A2_UNORM`](SDL_GPUVertexElementFormat::R10G10B10A2_UNORM) | [`SDL_GPU_VERTEXELEMENTFORMAT_R10G10B10A2_UNORM`] | Available since SDL 3.6.0 |
 #[repr(transparent)]
 #[derive(Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct SDL_GPUVertexElementFormat(pub ::core::ffi::c_int);
@@ -2716,6 +2856,7 @@ impl ::core::fmt::Debug for SDL_GPUVertexElementFormat {
             Self::USHORT4_NORM => "SDL_GPU_VERTEXELEMENTFORMAT_USHORT4_NORM",
             Self::HALF2 => "SDL_GPU_VERTEXELEMENTFORMAT_HALF2",
             Self::HALF4 => "SDL_GPU_VERTEXELEMENTFORMAT_HALF4",
+            Self::R10G10B10A2_UNORM => "SDL_GPU_VERTEXELEMENTFORMAT_R10G10B10A2_UNORM",
 
             _ => return write!(f, "SDL_GPUVertexElementFormat({})", self.0),
         })
@@ -2754,6 +2895,8 @@ impl SDL_GPUVertexElementFormat {
     pub const USHORT4_NORM: Self = Self((28 as ::core::ffi::c_int));
     pub const HALF2: Self = Self((29 as ::core::ffi::c_int));
     pub const HALF4: Self = Self((30 as ::core::ffi::c_int));
+    /// Available since SDL 3.6.0
+    pub const R10G10B10A2_UNORM: Self = Self((31 as ::core::ffi::c_int));
 }
 
 pub const SDL_GPU_VERTEXELEMENTFORMAT_INVALID: SDL_GPUVertexElementFormat =
@@ -2818,6 +2961,9 @@ pub const SDL_GPU_VERTEXELEMENTFORMAT_HALF2: SDL_GPUVertexElementFormat =
     SDL_GPUVertexElementFormat::HALF2;
 pub const SDL_GPU_VERTEXELEMENTFORMAT_HALF4: SDL_GPUVertexElementFormat =
     SDL_GPUVertexElementFormat::HALF4;
+/// Available since SDL 3.6.0
+pub const SDL_GPU_VERTEXELEMENTFORMAT_R10G10B10A2_UNORM: SDL_GPUVertexElementFormat =
+    SDL_GPUVertexElementFormat::R10G10B10A2_UNORM;
 
 impl SDL_GPUVertexElementFormat {
     /// Initialize a `SDL_GPUVertexElementFormat` from a raw value.
@@ -4179,6 +4325,89 @@ impl sdl3_sys::metadata::GroupMetadata for SDL_GPUSamplerAddressMode {
         &crate::metadata::gpu::METADATA_SDL_GPUSamplerAddressMode;
 }
 
+/// Specifies the kind of occlusion query to perform.
+///
+/// ## Availability
+/// This enum is available since SDL 3.6.0.
+///
+/// ## See also
+/// - [`SDL_BeginGPUOcclusionQuery`]
+///
+/// ## Known values (`sdl3-sys`)
+/// | Associated constant | Global constant | Description |
+/// | ------------------- | --------------- | ----------- |
+/// | [`BINARY`](SDL_GPUOcclusionQueryType::BINARY) | [`SDL_GPU_OCCLUSION_QUERY_BINARY`] | |
+/// | [`PRECISE`](SDL_GPUOcclusionQueryType::PRECISE) | [`SDL_GPU_OCCLUSION_QUERY_PRECISE`] | |
+#[repr(transparent)]
+#[derive(Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct SDL_GPUOcclusionQueryType(pub ::core::ffi::c_int);
+
+impl ::core::cmp::PartialEq<::core::ffi::c_int> for SDL_GPUOcclusionQueryType {
+    #[inline(always)]
+    fn eq(&self, other: &::core::ffi::c_int) -> bool {
+        &self.0 == other
+    }
+}
+
+impl ::core::cmp::PartialEq<SDL_GPUOcclusionQueryType> for ::core::ffi::c_int {
+    #[inline(always)]
+    fn eq(&self, other: &SDL_GPUOcclusionQueryType) -> bool {
+        self == &other.0
+    }
+}
+
+impl From<SDL_GPUOcclusionQueryType> for ::core::ffi::c_int {
+    #[inline(always)]
+    fn from(value: SDL_GPUOcclusionQueryType) -> Self {
+        value.0
+    }
+}
+
+#[cfg(feature = "debug-impls")]
+impl ::core::fmt::Debug for SDL_GPUOcclusionQueryType {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        #[allow(unreachable_patterns)]
+        f.write_str(match *self {
+            Self::BINARY => "SDL_GPU_OCCLUSION_QUERY_BINARY",
+            Self::PRECISE => "SDL_GPU_OCCLUSION_QUERY_PRECISE",
+
+            _ => return write!(f, "SDL_GPUOcclusionQueryType({})", self.0),
+        })
+    }
+}
+
+impl SDL_GPUOcclusionQueryType {
+    pub const BINARY: Self = Self((0 as ::core::ffi::c_int));
+    pub const PRECISE: Self = Self((1 as ::core::ffi::c_int));
+}
+
+pub const SDL_GPU_OCCLUSION_QUERY_BINARY: SDL_GPUOcclusionQueryType =
+    SDL_GPUOcclusionQueryType::BINARY;
+pub const SDL_GPU_OCCLUSION_QUERY_PRECISE: SDL_GPUOcclusionQueryType =
+    SDL_GPUOcclusionQueryType::PRECISE;
+
+impl SDL_GPUOcclusionQueryType {
+    /// Initialize a `SDL_GPUOcclusionQueryType` from a raw value.
+    #[inline(always)]
+    pub const fn new(value: ::core::ffi::c_int) -> Self {
+        Self(value)
+    }
+}
+
+impl SDL_GPUOcclusionQueryType {
+    /// Get a copy of the inner raw value.
+    #[inline(always)]
+    pub const fn value(&self) -> ::core::ffi::c_int {
+        self.0
+    }
+}
+
+#[cfg(feature = "metadata")]
+impl sdl3_sys::metadata::GroupMetadata for SDL_GPUOcclusionQueryType {
+    const GROUP_METADATA: &'static sdl3_sys::metadata::Group =
+        &crate::metadata::gpu::METADATA_SDL_GPUOcclusionQueryType;
+}
+
 /// Specifies the timing that will be used to present swapchain textures to the
 /// OS.
 ///
@@ -4463,6 +4692,47 @@ impl ::core::default::Default for SDL_GPUTextureTransferInfo {
     }
 }
 
+/// A structure specifying parameters related to copying data to or from a
+/// texture.
+///
+/// If either of `pixels_per_row` or `rows_per_layer` is zero, then data is
+/// considered to be tightly packed.
+///
+/// **WARNING**: On some older/integrated hardware, Direct3D 12 requires
+/// texture data row pitch to be 256 byte aligned, and offsets to be aligned to
+/// 512 bytes. If they are not, SDL will make a temporary copy of the data that
+/// is properly aligned, but this adds overhead to the transfer process. Apps
+/// can avoid this by aligning their data appropriately, or using a different
+/// GPU backend than Direct3D 12.
+///
+/// ## Availability
+/// This struct is available since SDL 3.6.0.
+///
+/// ## See also
+/// - [`SDL_CopyGPUTextureToBuffer`]
+/// - [`SDL_CopyGPUBufferToTexture`]
+/// - [`SDL_GPUBuffer`]
+#[repr(C)]
+#[cfg_attr(feature = "debug-impls", derive(Debug))]
+pub struct SDL_GPUTextureCopyInfo {
+    /// The buffer used in the copy operation.
+    pub buffer: *mut SDL_GPUBuffer,
+    /// The starting byte of the image data in the buffer.
+    pub offset: Uint32,
+    /// The number of pixels from one row to the next.
+    pub pixels_per_row: Uint32,
+    /// The number of rows from one layer/depth-slice to the next.
+    pub rows_per_layer: Uint32,
+}
+
+impl ::core::default::Default for SDL_GPUTextureCopyInfo {
+    /// Initialize all fields to zero
+    #[inline(always)]
+    fn default() -> Self {
+        unsafe { ::core::mem::MaybeUninit::<Self>::zeroed().assume_init() }
+    }
+}
+
 /// A structure specifying a location in a transfer buffer.
 ///
 /// Used when transferring buffer data to or from a transfer buffer.
@@ -4695,7 +4965,7 @@ pub struct SDL_GPUIndirectDrawCommand {
 
 /// A structure specifying the parameters of an indexed indirect draw command.
 ///
-/// Note that the `first_vertex` and `first_instance` parameters are NOT
+/// Note that the `first_offset` and `first_instance` parameters are NOT
 /// compatible with built-in vertex/instance ID variables in shaders (for
 /// example, SV_VertexID); GPU APIs and shader languages do not define these
 /// built-in variables consistently, so if your shader depends on them, the
@@ -4894,6 +5164,8 @@ impl ::core::default::Default for SDL_GPUVertexInputState {
 ///
 /// ## See also
 /// - [`SDL_GPUDepthStencilState`]
+/// - [`SDL_GPUStencilOp`]
+/// - [`SDL_GPUCompareOp`]
 #[repr(C)]
 #[derive(Clone, Copy, Default, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "debug-impls", derive(Debug))]
@@ -4959,6 +5231,7 @@ pub struct SDL_GPUColorTargetBlendState {
 /// - [`SDL_CreateGPUShader`]
 /// - [`SDL_GPUShaderFormat`]
 /// - [`SDL_GPUShaderStage`]
+/// - [`SDL_GPUShaderCreateInfo2`]
 #[repr(C)]
 #[derive(Clone, Copy)]
 #[cfg_attr(feature = "debug-impls", derive(Debug))]
@@ -4986,6 +5259,55 @@ pub struct SDL_GPUShaderCreateInfo {
 }
 
 impl ::core::default::Default for SDL_GPUShaderCreateInfo {
+    /// Initialize all fields to zero
+    #[inline(always)]
+    fn default() -> Self {
+        unsafe { ::core::mem::MaybeUninit::<Self>::zeroed().assume_init() }
+    }
+}
+
+/// A structure specifying code and metadata for creating a shader object.
+///
+/// ## Availability
+/// This struct is available since SDL 3.6.0.
+///
+/// ## See also
+/// - [`SDL_CreateGPUShader2`]
+/// - [`SDL_GPUShaderFormat`]
+/// - [`SDL_GPUShaderStage`]
+#[repr(C)]
+#[derive(Clone, Copy)]
+#[cfg_attr(feature = "debug-impls", derive(Debug))]
+pub struct SDL_GPUShaderCreateInfo2 {
+    /// The size in bytes of the code pointed to.
+    pub code_size: ::core::primitive::usize,
+    /// A pointer to shader code.
+    pub code: *const Uint8,
+    /// A pointer to a null-terminated UTF-8 string specifying the entry point function name for the shader.
+    pub entrypoint: *const ::core::ffi::c_char,
+    /// The format of the shader code.
+    pub format: SDL_GPUShaderFormat,
+    /// The stage the shader program corresponds to.
+    pub stage: SDL_GPUShaderStage,
+    /// The number of samplers defined in the shader.
+    pub num_samplers: Uint32,
+    /// The number of storage textures defined in the shader.
+    pub num_readonly_storage_textures: Uint32,
+    /// The number of storage buffers defined in the shader.
+    pub num_readonly_storage_buffers: Uint32,
+    /// The number of read-write storage textures defined in the shader.
+    pub num_readwrite_storage_textures: Uint32,
+    /// The number of read-write storage buffers defined in the shader.
+    pub num_readwrite_storage_buffers: Uint32,
+    /// The number of uniform buffers defined in the shader.
+    pub num_uniform_buffers: Uint32,
+    /// A name for the shader object that can be used for debug and profiling. May be NULL.
+    pub debug_name: *const ::core::ffi::c_char,
+    /// A properties ID for extensions. Should be 0 if no extensions are needed.
+    pub props: SDL_PropertiesID,
+}
+
+impl ::core::default::Default for SDL_GPUShaderCreateInfo2 {
     /// Initialize all fields to zero
     #[inline(always)]
     fn default() -> Self {
@@ -5061,6 +5383,7 @@ pub struct SDL_GPUBufferCreateInfo {
 /// This struct is available since SDL 3.2.0.
 ///
 /// ## See also
+/// - [`SDL_GPUTransferBufferUsage`]
 /// - [`SDL_CreateGPUTransferBuffer`]
 #[repr(C)]
 #[derive(Clone, Copy, Default, PartialEq, Eq, Hash)]
@@ -5090,6 +5413,9 @@ pub struct SDL_GPUTransferBufferCreateInfo {
 ///
 /// ## See also
 /// - [`SDL_GPUGraphicsPipelineCreateInfo`]
+/// - [`SDL_GPUFillMode`]
+/// - [`SDL_GPUCullMode`]
+/// - [`SDL_GPUFrontFace`]
 ///
 /// ## Notes for `sdl3-sys`
 /// This struct has padding fields which shouldn't be accessed directly; use struct update syntax with e.g. `..Default::default()` for manual construction.
@@ -5127,6 +5453,7 @@ pub struct SDL_GPURasterizerState {
 ///
 /// ## See also
 /// - [`SDL_GPUGraphicsPipelineCreateInfo`]
+/// - [`SDL_GPUSampleCount`]
 ///
 /// ## Notes for `sdl3-sys`
 /// This struct has padding fields which shouldn't be accessed directly; use struct update syntax with e.g. `..Default::default()` for manual construction.
@@ -5156,6 +5483,8 @@ pub struct SDL_GPUMultisampleState {
 ///
 /// ## See also
 /// - [`SDL_GPUGraphicsPipelineCreateInfo`]
+/// - [`SDL_GPUCompareOp`]
+/// - [`SDL_GPUStencilOpState`]
 ///
 /// ## Notes for `sdl3-sys`
 /// This struct has padding fields which shouldn't be accessed directly; use struct update syntax with e.g. `..Default::default()` for manual construction.
@@ -5195,6 +5524,8 @@ pub struct SDL_GPUDepthStencilState {
 ///
 /// ## See also
 /// - [`SDL_GPUGraphicsPipelineTargetInfo`]
+/// - [`SDL_GPUTextureFormat`]
+/// - [`SDL_GPUColorTargetBlendState`]
 #[repr(C)]
 #[derive(Clone, Copy, Default, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "debug-impls", derive(Debug))]
@@ -5502,6 +5833,39 @@ impl ::core::default::Default for SDL_GPUDepthStencilTargetInfo {
     }
 }
 
+#[repr(C)]
+#[cfg_attr(feature = "debug-impls", derive(Debug))]
+pub struct SDL_GPUDepthStencilTargetInfo2 {
+    /// The texture that will be used as the depth stencil target by the render pass.
+    pub texture: *mut SDL_GPUTexture,
+    /// The value to clear the depth component to at the beginning of the render pass. Ignored if [`SDL_GPU_LOADOP_CLEAR`] is not used.
+    pub clear_depth: ::core::ffi::c_float,
+    /// What is done with the depth contents at the beginning of the render pass.
+    pub load_op: SDL_GPULoadOp,
+    /// What is done with the depth results of the render pass.
+    pub store_op: SDL_GPUStoreOp,
+    /// What is done with the stencil contents at the beginning of the render pass.
+    pub stencil_load_op: SDL_GPULoadOp,
+    /// What is done with the stencil results of the render pass.
+    pub stencil_store_op: SDL_GPUStoreOp,
+    /// true cycles the texture if the texture is bound and any load ops are not LOAD
+    pub cycle: ::core::primitive::bool,
+    /// The value to clear the stencil component to at the beginning of the render pass. Ignored if [`SDL_GPU_LOADOP_CLEAR`] is not used.
+    pub clear_stencil: Uint8,
+    /// The mip level to use as the depth stencil target.
+    pub mip_level: Uint8,
+    /// The layer index to use as the depth stencil target.
+    pub layer: Uint32,
+}
+
+impl ::core::default::Default for SDL_GPUDepthStencilTargetInfo2 {
+    /// Initialize all fields to zero
+    #[inline(always)]
+    fn default() -> Self {
+        unsafe { ::core::mem::MaybeUninit::<Self>::zeroed().assume_init() }
+    }
+}
+
 /// A structure containing parameters for a blit command.
 ///
 /// ## Availability
@@ -5613,6 +5977,8 @@ impl ::core::default::Default for SDL_GPUTextureSamplerBinding {
 ///
 /// ## See also
 /// - [`SDL_BeginGPUComputePass`]
+/// - [`SDL_BeginGPUComputePass2`]
+/// - [`SDL_BeginGPURenderPass2`]
 ///
 /// ## Notes for `sdl3-sys`
 /// This struct has padding fields which shouldn't be accessed directly; use struct update syntax with e.g. `..Default::default()` for manual construction.
@@ -5648,6 +6014,8 @@ impl ::core::default::Default for SDL_GPUStorageBufferReadWriteBinding {
 ///
 /// ## See also
 /// - [`SDL_BeginGPUComputePass`]
+/// - [`SDL_BeginGPUComputePass2`]
+/// - [`SDL_BeginGPURenderPass2`]
 ///
 /// ## Notes for `sdl3-sys`
 /// This struct has padding fields which shouldn't be accessed directly; use struct update syntax with e.g. `..Default::default()` for manual construction.
@@ -5672,6 +6040,151 @@ pub struct SDL_GPUStorageTextureReadWriteBinding {
 }
 
 impl ::core::default::Default for SDL_GPUStorageTextureReadWriteBinding {
+    /// Initialize all fields to zero
+    #[inline(always)]
+    fn default() -> Self {
+        unsafe { ::core::mem::MaybeUninit::<Self>::zeroed().assume_init() }
+    }
+}
+
+/// A structure specifying parameters related to timestamp queries.
+///
+/// Note that you must be prepared to handle the case where the timestamp
+/// queries return 0.
+///
+/// ## Availability
+/// This struct is available since SDL 3.6.0.
+///
+/// ## See also
+/// - [`SDL_GPURenderPassInfo`]
+#[repr(C)]
+#[cfg_attr(feature = "debug-impls", derive(Debug))]
+pub struct SDL_GPUTimestampInfo {
+    /// The buffer that timestamps will write to.
+    pub timestamp_buffer: *mut SDL_GPUBuffer,
+    /// The offset in the buffer where the render pass start timestamp will be written. Must be a multiple of 8.
+    pub pass_start_timestamp_offset: Uint32,
+    /// The offset in the buffer where the render pass end timestamp will be written. Must be a multiple of 8.
+    pub pass_end_timestamp_offset: Uint32,
+}
+
+impl ::core::default::Default for SDL_GPUTimestampInfo {
+    /// Initialize all fields to zero
+    #[inline(always)]
+    fn default() -> Self {
+        unsafe { ::core::mem::MaybeUninit::<Self>::zeroed().assume_init() }
+    }
+}
+
+/// A structure specifying the parameters of a render pass.
+///
+/// ## Availability
+/// This struct is available since SDL 3.6.0.
+///
+/// ## See also
+/// - [`SDL_GPUColorTargetInfo`]
+/// - [`SDL_GPUDepthStencilTargetInfo2`]
+/// - [`SDL_GPUStorageTextureReadWriteBinding`]
+/// - [`SDL_GPUStorageBufferReadWriteBinding`]
+/// - [`SDL_GPUBuffer`]
+/// - [`SDL_GPUTimestampInfo`]
+/// - [`SDL_BeginGPURenderPass2`]
+#[repr(C)]
+#[cfg_attr(feature = "debug-impls", derive(Debug))]
+pub struct SDL_GPURenderPassInfo {
+    /// An array of texture subresources with corresponding clear values and load/store ops. May be NULL.
+    pub color_target_infos: *const SDL_GPUColorTargetInfo,
+    /// The number of color targets in the color_target_infos array.
+    pub num_color_targets: Uint32,
+    /// A texture subresource with corresponding clear value and load/store ops, may be NULL.
+    pub depth_stencil_target_info: *const SDL_GPUDepthStencilTargetInfo2,
+    /// An array of read-write texture bindings for use in the vertex shader. May be NULL.
+    pub readwrite_vertex_storage_texture_bindings: *const SDL_GPUStorageTextureReadWriteBinding,
+    /// The number of read-write texture bindings in the readwrite_vertex_storage_texture_bindings array.
+    pub num_readwrite_vertex_storage_texture_bindings: Uint32,
+    /// An array of read-write buffer bindings for use in the vertex shader. May be NULL.
+    pub readwrite_vertex_storage_buffer_bindings: *const SDL_GPUStorageBufferReadWriteBinding,
+    /// The number of read-write buffer bindings in the readwrite_vertex_storage_buffer_bindings array.
+    pub num_readwrite_vertex_storage_buffer_bindings: Uint32,
+    /// An array of read-write texture bindings for use in the fragment shader. May be NULL.
+    pub readwrite_fragment_storage_texture_bindings: *const SDL_GPUStorageTextureReadWriteBinding,
+    /// The number of read-write texture bindings in the readwrite_fragment_storage_texture_bindings.
+    pub num_readwrite_fragment_storage_texture_bindings: Uint32,
+    /// An array of read-write buffer bindings for use in the fragment shader. May be NULL.
+    pub readwrite_fragment_storage_buffer_bindings: *const SDL_GPUStorageBufferReadWriteBinding,
+    /// The number of read-write buffer bindings in the readwrite_fragment_storage_buffer_bindings array.
+    pub num_readwrite_fragment_storage_buffer_bindings: Uint32,
+    /// A buffer where occlusion query results can be written. May be NULL.
+    pub occlusion_buffer: *mut SDL_GPUBuffer,
+    /// A buffer and indices where timestamp information can be written. May be NULL.
+    pub timestamp_info: *const SDL_GPUTimestampInfo,
+    /// A properties ID for extensions. Should be 0 if no extensions are needed.
+    pub props: SDL_PropertiesID,
+}
+
+impl ::core::default::Default for SDL_GPURenderPassInfo {
+    /// Initialize all fields to zero
+    #[inline(always)]
+    fn default() -> Self {
+        unsafe { ::core::mem::MaybeUninit::<Self>::zeroed().assume_init() }
+    }
+}
+
+/// A structure specifying the parameters of a compute pass.
+///
+/// ## Availability
+/// This struct is available since SDL 3.6.0.
+///
+/// ## See also
+/// - [`SDL_GPUStorageTextureReadWriteBinding`]
+/// - [`SDL_GPUStorageBufferReadWriteBinding`]
+/// - [`SDL_GPUTimestampInfo`]
+/// - [`SDL_BeginGPUComputePass2`]
+#[repr(C)]
+#[derive(Clone, Copy)]
+#[cfg_attr(feature = "debug-impls", derive(Debug))]
+pub struct SDL_GPUComputePassInfo {
+    /// An array of read-write texture bindings. May be NULL.
+    pub readwrite_storage_texture_bindings: *const SDL_GPUStorageTextureReadWriteBinding,
+    /// The number of read-write texture bindings.
+    pub num_readwrite_storage_texture_bindings: Uint32,
+    /// An array of read-write buffer bindings. May be NULL.
+    pub readwrite_storage_buffer_bindings: *const SDL_GPUStorageBufferReadWriteBinding,
+    /// The number of read-write buffer bindings.
+    pub num_readwrite_storage_buffer_bindings: Uint32,
+    /// A buffer and offsets where timestamp information can be written. May be NULL.
+    pub timestamp_info: *const SDL_GPUTimestampInfo,
+    /// A properties ID for extensions. Should be 0 if no extensions are needed.
+    pub props: SDL_PropertiesID,
+}
+
+impl ::core::default::Default for SDL_GPUComputePassInfo {
+    /// Initialize all fields to zero
+    #[inline(always)]
+    fn default() -> Self {
+        unsafe { ::core::mem::MaybeUninit::<Self>::zeroed().assume_init() }
+    }
+}
+
+/// A structure specifying the parameters of a copy pass.
+///
+/// ## Availability
+/// This struct is available since SDL 3.6.0.
+///
+/// ## See also
+/// - [`SDL_GPUTimestampInfo`]
+/// - [`SDL_BeginGPUCopyPass2`]
+#[repr(C)]
+#[derive(Clone, Copy)]
+#[cfg_attr(feature = "debug-impls", derive(Debug))]
+pub struct SDL_GPUCopyPassInfo {
+    /// A buffer and offsets where timestamp information can be written. May be NULL.
+    pub timestamp_info: *const SDL_GPUTimestampInfo,
+    /// A properties ID for extensions. Should be 0 if no extensions are needed.
+    pub props: SDL_PropertiesID,
+}
+
+impl ::core::default::Default for SDL_GPUCopyPassInfo {
     /// Initialize all fields to zero
     #[inline(always)]
     fn default() -> Self {
@@ -5727,6 +6240,7 @@ unsafe extern "C" {
     /// - "vulkan": [Vulkan](CategoryGPU#vulkan)
     /// - "direct3d12": [D3D12](CategoryGPU#d3d12)
     /// - "metal": [Metal](CategoryGPU#metal)
+    /// - "webgpu": [WebGPU](CategoryGPU#webgpu)
     /// - NULL: let SDL pick the optimal driver
     ///
     /// ## Parameters
@@ -5790,6 +6304,11 @@ unsafe extern "C" {
     ///   [`SDL_GPUSamplerCreateInfo`] must be set to false. Disabling optional
     ///   features allows the application to run on some older Android devices.
     ///   Defaults to true.
+    /// - [`SDL_PROP_GPU_DEVICE_CREATE_FEATURE_VERTEX_STAGE_STORAGE_WRITE_BOOLEAN`]\:
+    ///   Enable Vulkan device feature vertexPipelineStoresAndAtomics. If disabled,
+    ///   read-write vertex storage bindings and textures must not be used in
+    ///   [`SDL_BeginGPURenderPass2`]. Disabling optional features allows the
+    ///   application to run on some older Android devices. Defaults to true.
     ///
     /// These are the current shader format properties:
     ///
@@ -5805,6 +6324,8 @@ unsafe extern "C" {
     ///   provide MSL shaders if applicable.
     /// - [`SDL_PROP_GPU_DEVICE_CREATE_SHADERS_METALLIB_BOOLEAN`]\: The app is able to
     ///   provide Metal shader libraries if applicable.
+    /// - [`SDL_PROP_GPU_DEVICE_CREATE_SHADERS_WGSL_BOOLEAN`]\: The app is able to
+    ///   provide WGSL shaders if applicable.
     ///
     /// With the D3D12 backend:
     ///
@@ -5848,14 +6369,15 @@ unsafe extern "C" {
     ///   increasing the API version and opting into extensions aside from the
     ///   minimal set SDL requires.
     ///
-    /// With the Metal backend: -
-    /// [`SDL_PROP_GPU_DEVICE_CREATE_METAL_ALLOW_MACFAMILY1_BOOLEAN`]\: By default,
-    /// macOS support requires what Apple calls "MTLGPUFamilyMac2" hardware or
-    /// newer. However, an application can set this property to true to enable
-    /// support for "MTLGPUFamilyMac1" hardware, if (and only if) the application
-    /// does not write to sRGB textures. (For history's sake: MacFamily1 also does
-    /// not support indirect command buffers, MSAA depth resolve, and stencil
-    /// resolve/feedback, but these are not exposed features in SDL_GPU.)
+    /// With the Metal backend:
+    ///
+    /// - [`SDL_PROP_GPU_DEVICE_CREATE_METAL_ALLOW_MACFAMILY1_BOOLEAN`]\: By default,
+    ///   macOS support requires what Apple calls "MTLGPUFamilyMac2" hardware or
+    ///   newer. However, an application can set this property to true to enable
+    ///   support for "MTLGPUFamilyMac1" hardware, if (and only if) the application
+    ///   does not write to sRGB textures. (For history's sake: MacFamily1 also
+    ///   does not support indirect command buffers, MSAA depth resolve, and
+    ///   stencil resolve/feedback, but these are not exposed features in SDL_GPU.)
     ///
     /// ## Parameters
     /// - `props`: the properties to use.
@@ -5900,6 +6422,10 @@ pub const SDL_PROP_GPU_DEVICE_CREATE_FEATURE_INDIRECT_DRAW_FIRST_INSTANCE_BOOLEA
 pub const SDL_PROP_GPU_DEVICE_CREATE_FEATURE_ANISOTROPY_BOOLEAN: *const ::core::ffi::c_char =
     c"SDL.gpu.device.create.feature.anisotropy".as_ptr();
 
+pub const SDL_PROP_GPU_DEVICE_CREATE_FEATURE_VERTEX_STAGE_STORAGE_WRITE_BOOLEAN:
+    *const ::core::ffi::c_char =
+    c"SDL.gpu.device.create.feature.vertex_stage_storage_write".as_ptr();
+
 pub const SDL_PROP_GPU_DEVICE_CREATE_SHADERS_PRIVATE_BOOLEAN: *const ::core::ffi::c_char =
     c"SDL.gpu.device.create.shaders.private".as_ptr();
 
@@ -5917,6 +6443,9 @@ pub const SDL_PROP_GPU_DEVICE_CREATE_SHADERS_MSL_BOOLEAN: *const ::core::ffi::c_
 
 pub const SDL_PROP_GPU_DEVICE_CREATE_SHADERS_METALLIB_BOOLEAN: *const ::core::ffi::c_char =
     c"SDL.gpu.device.create.shaders.metallib".as_ptr();
+
+pub const SDL_PROP_GPU_DEVICE_CREATE_SHADERS_WGSL_BOOLEAN: *const ::core::ffi::c_char =
+    c"SDL.gpu.device.create.shaders.wgsl".as_ptr();
 
 pub const SDL_PROP_GPU_DEVICE_CREATE_D3D12_ALLOW_FEWER_RESOURCE_SLOTS_BOOLEAN:
     *const ::core::ffi::c_char = c"SDL.gpu.device.create.d3d12.allowtier1resourcebinding".as_ptr();
@@ -5940,6 +6469,45 @@ pub const SDL_PROP_GPU_DEVICE_CREATE_VULKAN_OPTIONS_POINTER: *const ::core::ffi:
 pub const SDL_PROP_GPU_DEVICE_CREATE_METAL_ALLOW_MACFAMILY1_BOOLEAN: *const ::core::ffi::c_char =
     c"SDL.gpu.device.create.metal.allowmacfamily1".as_ptr();
 
+pub const SDL_PROP_GPU_DEVICE_CREATE_XR_ENABLE_BOOLEAN: *const ::core::ffi::c_char =
+    c"SDL.gpu.device.create.xr.enable".as_ptr();
+
+pub const SDL_PROP_GPU_DEVICE_CREATE_XR_INSTANCE_POINTER: *const ::core::ffi::c_char =
+    c"SDL.gpu.device.create.xr.instance_out".as_ptr();
+
+pub const SDL_PROP_GPU_DEVICE_CREATE_XR_SYSTEM_ID_POINTER: *const ::core::ffi::c_char =
+    c"SDL.gpu.device.create.xr.system_id_out".as_ptr();
+
+pub const SDL_PROP_GPU_DEVICE_CREATE_XR_VERSION_NUMBER: *const ::core::ffi::c_char =
+    c"SDL.gpu.device.create.xr.version".as_ptr();
+
+pub const SDL_PROP_GPU_DEVICE_CREATE_XR_FORM_FACTOR_NUMBER: *const ::core::ffi::c_char =
+    c"SDL.gpu.device.create.xr.form_factor".as_ptr();
+
+pub const SDL_PROP_GPU_DEVICE_CREATE_XR_EXTENSION_COUNT_NUMBER: *const ::core::ffi::c_char =
+    c"SDL.gpu.device.create.xr.extensions.count".as_ptr();
+
+pub const SDL_PROP_GPU_DEVICE_CREATE_XR_EXTENSION_NAMES_POINTER: *const ::core::ffi::c_char =
+    c"SDL.gpu.device.create.xr.extensions.names".as_ptr();
+
+pub const SDL_PROP_GPU_DEVICE_CREATE_XR_LAYER_COUNT_NUMBER: *const ::core::ffi::c_char =
+    c"SDL.gpu.device.create.xr.layers.count".as_ptr();
+
+pub const SDL_PROP_GPU_DEVICE_CREATE_XR_LAYER_NAMES_POINTER: *const ::core::ffi::c_char =
+    c"SDL.gpu.device.create.xr.layers.names".as_ptr();
+
+pub const SDL_PROP_GPU_DEVICE_CREATE_XR_APPLICATION_NAME_STRING: *const ::core::ffi::c_char =
+    c"SDL.gpu.device.create.xr.application.name".as_ptr();
+
+pub const SDL_PROP_GPU_DEVICE_CREATE_XR_APPLICATION_VERSION_NUMBER: *const ::core::ffi::c_char =
+    c"SDL.gpu.device.create.xr.application.version".as_ptr();
+
+pub const SDL_PROP_GPU_DEVICE_CREATE_XR_ENGINE_NAME_STRING: *const ::core::ffi::c_char =
+    c"SDL.gpu.device.create.xr.engine.name".as_ptr();
+
+pub const SDL_PROP_GPU_DEVICE_CREATE_XR_ENGINE_VERSION_NUMBER: *const ::core::ffi::c_char =
+    c"SDL.gpu.device.create.xr.engine.version".as_ptr();
+
 /// A structure specifying additional options when using Vulkan.
 ///
 /// When no such structure is provided, SDL will use Vulkan API version 1.0 and
@@ -5947,10 +6515,11 @@ pub const SDL_PROP_GPU_DEVICE_CREATE_METAL_ALLOW_MACFAMILY1_BOOLEAN: *const ::co
 /// feature_list is processed by SDL. When requesting API version 1.0, the
 /// feature_list is ignored. Only the vulkan_10_physical_device_features and
 /// the extension lists are used. When requesting API version 1.1, the
-/// feature_list is scanned for feature structures introduced in Vulkan 1.1.
-/// When requesting Vulkan 1.2 or higher, the feature_list is additionally
-/// scanned for compound feature structs such as
-/// VkPhysicalDeviceVulkan11Features. The device and instance extension lists,
+/// feature_list is scanned for VkPhysicalDeviceVulkan11Features and feature
+/// structures introduced in Vulkan 1.1. When requesting Vulkan 1.2 or higher,
+/// the feature_list is additionally scanned for
+/// VkPhysicalDeviceVulkan12Features and, for 1.3 or higher,
+/// VkPhysicalDeviceVulkan13Features. The device and instance extension lists,
 /// as well as vulkan_10_physical_device_features, are always processed.
 ///
 /// ## Availability
@@ -6017,14 +6586,16 @@ unsafe extern "C" {
     /// checked during initialization.
     ///
     /// The names of drivers are all simple, low-ASCII identifiers, like "vulkan",
-    /// "metal" or "direct3d12". These never have Unicode characters, and are not
-    /// meant to be proper names.
+    /// "metal", "direct3d12", or "webgpu". These never have Unicode characters,
+    /// and are not meant to be proper names.
     ///
     /// ## Parameters
     /// - `index`: the index of a GPU driver.
     ///
     /// ## Return value
-    /// Returns the name of the GPU driver with the given **index**.
+    /// Returns the name of the GPU driver with the given **index** or NULL when
+    ///   the index is out of bounds; call [`SDL_GetError()`] for more
+    ///   information.
     ///
     /// ## Availability
     /// This function is available since SDL 3.2.0.
@@ -6187,30 +6758,243 @@ pub const SDL_PROP_GPU_DEVICE_DRIVER_INFO_STRING: *const ::core::ffi::c_char =
 unsafe extern "C" {
     /// Creates a pipeline object to be used in a compute workflow.
     ///
-    /// Shader resource bindings must be authored to follow a particular order
-    /// depending on the shader format.
+    /// Shader resource bindings must be authored to follow a particular convention
+    /// depending on the shader format. See below for details.
     ///
-    /// For SPIR-V shaders, use the following resource sets:
+    /// ---
+    ///
+    /// **SPIR-V (GLSL)**
+    ///
+    /// For compute shaders, use:
+    ///
+    /// - Set 0 for samplers, read-only storage textures, and read-only storage
+    ///   buffers
+    /// - Set 1 for read-write storage textures and read-write storage buffers
+    /// - Set 2 for uniform data
+    ///
+    /// The first resource in a given set must have a `binding` of 0. Additional
+    /// resources must appear at consecutive bindings (1, 2, etc), leaving no gaps
+    /// in the set.
+    ///
+    /// All samplers must come first in the binding order of Set 0, in order of how
+    /// they are bound via `SDL_BindGPUComputeSamplers()`.
+    ///
+    /// All read-only storage textures must come after all samplers in the binding
+    /// order, in order of how they are bound via
+    /// `SDL_BindGPUComputeStorageTextures()`.
+    ///
+    /// All read-only storage buffers must come after all read-only storage
+    /// textures in the binding order, in order of how they are bound via
+    /// `SDL_BindGPUComputeStorageBuffers()`.
+    ///
+    /// All read-write storage textures must come first in the binding order of Set
+    /// 1, in order of how they are bound via `SDL_BeginGPUComputePass()`.
+    ///
+    /// All read-write storage buffers must come after all read-write storage
+    /// textures in the binding order, in order of how they are bound via
+    /// `SDL_BeginGPUComputePass()`.
+    ///
+    /// **Example**
+    ///
+    /// If a compute shader binds 2 of each resource type, its binding layout
+    /// should look like this:
+    ///
+    /// ```glsl
+    /// // Any samplers come first in Set 0, in SDL bind slot order
+    /// layout(set = 0, binding = 0) uniform sampler2D samplerBoundToSlot0;
+    /// layout(set = 0, binding = 1) uniform sampler2D samplerBoundToSlot1;
+    /// // Any read-only storage textures come next in Set 0, in SDL bind slot order
+    /// layout(set = 0, binding = 2) uniform image2D storageTextureBoundToSlot0;
+    /// layout(set = 0, binding = 3) uniform image2D storageTextureBoundToSlot1;
+    /// // Any read-only storage buffers come next in Set 0, in SDL bind slot order
+    /// layout(set = 0, binding = 4) buffer storageBufferBoundToSlot0 { ... };
+    /// layout(set = 0, binding = 5) buffer storageBufferBoundToSlot1 { ... };
+    /// // Any read-write storage textures come first in Set 1, in SDL bind slot order
+    /// layout(set = 1, binding = 0) uniform image2D rwStorageTextureBoundToSlot0;
+    /// layout(set = 1, binding = 1) uniform image2D rwStorageTextureBoundToSlot1;
+    /// // Any read-write storage buffers come next in Set 1, in SDL bind slot order
+    /// layout(set = 1, binding = 2) buffer rwStorageBufferBoundToSlot0 { ... };
+    /// layout(set = 1, binding = 3) buffer rwStorageBufferBoundToSlot1 { ... };
+    /// // Any uniform buffers are in Set 2, in SDL slot order
+    /// layout(set = 2, binding = 0) uniform UniformDataBoundToSlot0 { ... };
+    /// layout(set = 2, binding = 1) uniform UniformDataBoundToSlot1 { ... };
+    /// ```
+    ///
+    /// ---
+    ///
+    /// **DXBC / DXIL (HLSL)**
+    ///
+    /// For compute shaders, use:
+    ///
+    /// - `(t[n], space0)` for sampled textures, read-only storage textures, and
+    ///   read-only storage buffers
+    /// - `(s[n], space0)` for samplers
+    /// - `(u[n], space1)` for read-write storage textures and read-write storage
+    ///   buffers
+    /// - `(b[n], space2)` for uniform data
+    ///
+    /// The first resource in a given register set must have a register index of
+    /// `0`. Additional resources must appear at consecutive indices (1, 2, etc),
+    /// leaving no gaps in the register set.
+    ///
+    /// All sampled textures must come first in the `t` register set, in order of
+    /// how they are bound via `SDL_BindGPUComputeSamplers()`.
+    ///
+    /// All sampler objects must be in the `s` register set, in the same order as
+    /// the textures above.
+    ///
+    /// All read-only storage textures must come after all samplers in the `t`
+    /// register set, in order of how they are bound via
+    /// `SDL_BindComputeStorageTextures()`.
+    ///
+    /// All read-only storage buffers must come after all storage textures in the
+    /// `t` register set, in order of how they are bound via
+    /// `SDL_BindComputeStorageBuffers()`.
+    ///
+    /// All read-write storage textures must come first in the `u` register set in
+    /// `space1`, in order of how they are bound via `SDL_BeginGPUComputePass()`.
+    ///
+    /// All read-write storage buffers must come after all read-write storage
+    /// textures in the `u` register set in `space1`, in order of how they are
+    /// bound via `SDL_BeginGPUComputePass()`.
+    ///
+    /// **Example**
+    ///
+    /// If a compute shader binds 2 of each resource type, the layout should look
+    /// like this:
+    ///
+    /// ```c
+    /// // Any samplers and sampled textures come first in their respective register sets, in SDL bind slot order
+    /// SamplerState SamplerBoundToSlot0 : register( s0, space0 );
+    /// SamplerState SamplerBoundToSlot1 : register( s1, space0 );
+    /// Texture2D SampledTextureBoundToSlot0 : register( t0, space0 );
+    /// Texture2D SampledTextureBoundToSlot1 : register( t1, space0 );
+    /// // Any read-only storage textures come next in the `t` register set, in SDL bind slot order
+    /// Texture2D StorageTextureBoundToSlot0 : register( t2, space0 );
+    /// Texture2D StorageTextureBoundToSlot1 : register( t3, space0 );
+    /// // Any read-only storage buffers come next in the `t` register set, in SDL bind slot order
+    /// ByteAddressBuffer StorageBufferBoundToSlot0 : register( t4, space0 );
+    /// ByteAddressBuffer StorageBufferBoundToSlot1 : register( t5, space0 );
+    /// // Any read-write storage textures come first in the `u` register set in space1, in SDL bind slot order
+    /// RWTexture2D RWStorageTextureBoundToSlot0 : register( u0, space1 );
+    /// RWTexture2D RWStorageTextureBoundToSlot1 : register( u1, space1 );
+    /// // Any read-write storage buffers come next in the `u` register set in space1, in SDL bind slot order
+    /// RWByteAddressBuffer RWStorageBufferBoundToSlot0 : register( u2, space1 );
+    /// RWByteAddressBuffer RWStorageBufferBoundToSlot1 : register( u3, space1 );
+    /// // Any uniform buffers are in the `b` register set in space2, in SDL slot order
+    /// cbuffer UniformDataBoundToSlot0 : register( b0, space2 ) { ... };
+    /// cbuffer UniformDataBoundToSlot1 : register( b1, space2 ) { ... };
+    /// ```
+    ///
+    /// ---
+    ///
+    /// **MSL / Metallib (Metal Shading Language)**
+    ///
+    /// The first resource in a given argument table must have an index of `0`.
+    /// Additional resources must appear at consecutive indices (1, 2, etc),
+    /// leaving no gaps in the table.
+    ///
+    /// All sampled textures must come first in the `[[texture]]` argument table,
+    /// in order of how they are bound via `SDL_BindGPUComputeSamplers()`.
+    ///
+    /// All sampler objects must be in the `[[sampler]]` argument table, in the
+    /// same order as the textures above.
+    ///
+    /// All read-only storage textures must come after all sampled textures in the
+    /// `[[texture]]` argument table, in order of how they are bound via
+    /// `SDL_BindGPUComputeStorageTextures()`.
+    ///
+    /// All read-write storage textures must come after all read-only storage
+    /// textures in the `[[texture]]` argument table, in order of how they are
+    /// bound via `SDL_BeginGPUComputePass()`.
+    ///
+    /// All uniform buffers must come first in the `[[buffer]]` argument table, in
+    /// order of their slots in `SDL_PushGPUComputeUniformData()`.
+    ///
+    /// All read-only storage buffers must come after all uniform buffers in the
+    /// `[[buffer]]` argument table, in order of how they are bound via
+    /// `SDL_BindGPUComputeStorageBuffers()`.
+    ///
+    /// All read-write storage buffers must come after all read-only storage
+    /// buffers in the `[[buffer]]` argument table, in order of how they are bound
+    /// via `SDL_BeginGPUComputePass()`.
+    ///
+    /// **Example**
+    ///
+    /// For a compute shader binding 2 of each resource type, the main function
+    /// signature should look like this:
+    ///
+    /// ```c++
+    /// kernel void ExampleComputeShader(
+    ///     // Any samplers go in the `sampler` table, in SDL bind slot order
+    ///     sampler samplerBoundToSlot0 [[sampler(0)]],
+    ///     sampler samplerBoundToSlot1 [[sampler(1)]],
+    ///     // Any sampled textures come first in the `texture` table, in SDL bind slot order
+    ///     texture2d<float> sampledTextureBoundToSlot0 [[texture(0)]],
+    ///     texture2d<float> sampledTextureBoundToSlot1 [[texture(1)]],
+    ///     // Any read-only storage textures come next in the `texture` table, in SDL bind slot order
+    ///     texture2d<float> storageTextureBoundToSlot0 [[texture(2)]],
+    ///     texture2d<float> storageTextureBoundToSlot1 [[texture(3)]],
+    ///     // Any read-write storage textures come next in the `texture` table, in SDL bind slot order
+    ///     texture2d<float, access::write> rwStorageTextureBoundToSlot0 [[texture(4)]];
+    ///     texture2d<float, access::write> rwStorageTextureBoundToSlot1 [[texture(5)]];
+    ///     // Any uniform buffers come first in the `buffer` table, in SDL slot order
+    ///     constant SomeUniformStruct uniformDataBoundToSlot0 [[buffer(0)]],
+    ///     constant SomeUniformStruct uniformDataBoundToSlot1 [[buffer(1)]],
+    ///     // Any read-only storage buffers come next in the `buffer` table, in SDL bind slot order
+    ///     device SomeBufferStruct& storageBufferBoundToSlot0 [[buffer(2)]],
+    ///     device SomeBufferStruct& storageBufferBoundToSlot1 [[buffer(3)]]);
+    ///     // Any read-write storage buffers come next in the `buffer` table, in SDL bind slot order
+    ///     device SomeBufferStruct& rwStorageBufferBoundToSlot0 [[buffer(4)]];
+    ///     device SomeBufferStruct& rwStorageBufferBoundToSlot1 [[buffer(5)]]);
+    /// ```
+    ///
+    /// ---
+    ///
+    /// **WGSL (WebGPU Shading Language)**
+    ///
+    /// For WGSL, use the following order:
     ///
     /// - 0: Sampled textures, followed by read-only storage textures, followed by
     ///   read-only storage buffers
     /// - 1: Read-write storage textures, followed by read-write storage buffers
     /// - 2: Uniform buffers
     ///
-    /// For DXBC and DXIL shaders, use the following register order:
+    /// Note that WebGPU does not differentiate between simultaneous read-write and
+    /// non-simultaneous read-write. This means that any storage bind with both
+    /// READ & WRITE accesses will be treated as if it were simultaneous. If
+    /// simultaneous RW is unsupported, the backend will fall back to write-only.
     ///
-    /// - (t\[n\], space0): Sampled textures, followed by read-only storage textures,
-    ///   followed by read-only storage buffers
-    /// - (u\[n\], space1): Read-write storage textures, followed by read-write
-    ///   storage buffers
-    /// - (b\[n\], space2): Uniform buffers
+    /// **Example**
     ///
-    /// For MSL/metallib, use the following order:
+    /// For a compute shader binding 2 of each resource type, the binds should look
+    /// like this:
     ///
-    /// - \[\[buffer\]\]: Uniform buffers, followed by read-only storage buffers,
-    ///   followed by read-write storage buffers
-    /// - \[\[texture\]\]: Sampled textures, followed by read-only storage textures,
-    ///   followed by read-write storage textures
+    /// ```wgsl
+    ///     // Sampled textures come first, followed by the sampler, in SDL slot order.
+    ///     \@group(0) \@binding(0) var sampledTextureBoundToSlot0: ...
+    ///     \@group(0) \@binding(1) var samplerBoundToSlot0: sampler
+    ///     \@group(0) \@binding(2) var sampledTextureBoundToSlot1: ...
+    ///     \@group(0) \@binding(3) var samplerBoundToSlot1: sampler
+    ///     // Any read-only storage textures come next, in SDL slot order.
+    ///     \@group(0) \@binding(4) var readOnlyStorageTextureBoundToSlot0: ...
+    ///     \@group(0) \@binding(5) var readOnlyStorageTextureBoundToSlot1: ...
+    ///     // Any read-only storage buffers come next, in SDL slot order.
+    ///     \@group(0) \@binding(6) var<storage, ...> readOnlyStorageBufferBoundToSlot0: ...
+    ///     \@group(0) \@binding(7) var<storage, ...> readOnlyStorageBufferBoundToSlot1: ...
+    ///     // Read-write storage textures and buffers have their own bind group.
+    ///     // Read-write storage textures go first, in SDL slot order.
+    ///     \@group(1) \@binding(0) var readWriteStorageTextureBoundToSlot0: ...
+    ///     \@group(1) \@binding(1) var readWriteStorageTextureBoundToSlot1: ...
+    ///     // Any read-write storage textures come next, in SDL slot order.
+    ///     \@group(1) \@binding(2) var<storage, ...> readWriteStorageBufferBoundToSlot0: ...
+    ///     \@group(1) \@binding(3) var<storage, ...> readWriteStorageBufferBoundToSlot1: ...
+    ///     // Any uniform buffers are in their own set, in SDL slot order.
+    ///     \@group(2) \@binding(0) var<uniform> uniformBufferBoundToSlot0: ...
+    ///     \@group(2) \@binding(1) var<uniform> uniformBufferBoundToSlot1: ...
+    /// ```
+    ///
+    /// ---
     ///
     /// There are optional properties that can be provided through `props`. These
     /// are the supported properties:
@@ -6313,57 +7097,226 @@ pub const SDL_PROP_GPU_SAMPLER_CREATE_NAME_STRING: *const ::core::ffi::c_char =
 unsafe extern "C" {
     /// Creates a shader to be used when creating a graphics pipeline.
     ///
-    /// Shader resource bindings must be authored to follow a particular order
-    /// depending on the shader format.
+    /// Shader resource bindings must be authored to follow a particular convention
+    /// depending on the shader format. See below for details.
     ///
-    /// For SPIR-V shaders, use the following resource sets:
+    /// ---
     ///
-    /// For vertex shaders:
+    /// **SPIR-V (GLSL)**
     ///
-    /// - 0: Sampled textures, followed by storage textures, followed by storage
-    ///   buffers
-    /// - 1: Uniform buffers
+    /// For vertex shaders, use: - Set 0 for samplers, storage textures, and
+    /// storage buffers - Set 1 for uniform data
     ///
-    /// For fragment shaders:
+    /// For fragment shaders, use: - Set 2 for samplers, storage textures, and
+    /// storage buffers - Set 3 for uniform data
     ///
-    /// - 2: Sampled textures, followed by storage textures, followed by storage
-    ///   buffers
-    /// - 3: Uniform buffers
+    /// The first resource in a given set must have a `binding` of 0. Additional
+    /// resources must appear at consecutive bindings (1, 2, etc), leaving no gaps
+    /// in the set.
     ///
-    /// For DXBC and DXIL shaders, use the following register order:
+    /// All samplers must come first in the binding order, in order of how they are
+    /// bound via `SDL_BindGPU*Samplers()`.
     ///
-    /// For vertex shaders:
+    /// All storage textures must come after all samplers in the binding order, in
+    /// order of how they are bound via `SDL_Bind*StorageTextures()`.
     ///
-    /// - (t\[n\], space0): Sampled textures, followed by storage textures, followed
-    ///   by storage buffers
-    /// - (s\[n\], space0): Samplers with indices corresponding to the sampled
-    ///   textures
-    /// - (b\[n\], space1): Uniform buffers
+    /// All storage buffers must come after all storage textures in the binding
+    /// order, in order of how they are bound via `SDL_Bind*StorageBuffers()`.
     ///
-    /// For pixel shaders:
+    /// **Example**
     ///
-    /// - (t\[n\], space2): Sampled textures, followed by storage textures, followed
-    ///   by storage buffers
-    /// - (s\[n\], space2): Samplers with indices corresponding to the sampled
-    ///   textures
-    /// - (b\[n\], space3): Uniform buffers
+    /// If a vertex shader binds 2 samplers, 2 storage textures, 2 storage buffers,
+    /// and 2 uniform buffers, its binding layout should look like this:
     ///
-    /// For MSL/metallib, use the following order:
+    /// ```glsl
+    /// // Any samplers come first in the set, in SDL bind slot order
+    /// layout(set = 0, binding = 0) uniform sampler2D samplerBoundToSlot0;
+    /// layout(set = 0, binding = 1) uniform sampler2D samplerBoundToSlot1;
+    /// // Any storage textures come next in the set, in SDL bind slot order
+    /// layout(set = 0, binding = 2) uniform image2D storageTextureBoundToSlot0;
+    /// layout(set = 0, binding = 3) uniform image2D storageTextureBoundToSlot1;
+    /// // Any storage buffers come next in the set, in SDL bind slot order
+    /// layout(set = 0, binding = 4) buffer storageBufferBoundToSlot0 { ... };
+    /// layout(set = 0, binding = 5) buffer storageBufferBoundToSlot1 { ... };
+    /// // Any uniform buffers are in their own set, in SDL slot order
+    /// layout(set = 1, binding = 0) uniform UniformDataBoundToSlot0 { ... };
+    /// layout(set = 1, binding = 1) uniform UniformDataBoundToSlot1 { ... };
+    /// ```
     ///
-    /// - \[\[texture\]\]: Sampled textures, followed by storage textures
-    /// - \[\[sampler\]\]: Samplers with indices corresponding to the sampled textures
-    /// - \[\[buffer\]\]: Uniform buffers, followed by storage buffers. Vertex buffer 0
-    ///   is bound at \[\[buffer(14)\]\], vertex buffer 1 at \[\[buffer(15)\]\], and so on.
-    ///   Rather than manually authoring vertex buffer indices, use the
-    ///   \[\[stage_in\]\] attribute which will automatically use the vertex input
-    ///   information from the [`SDL_GPUGraphicsPipeline`].
+    /// ---
     ///
-    /// Shader semantics other than system-value semantics do not matter in D3D12
-    /// and for ease of use the SDL implementation assumes that non system-value
-    /// semantics will all be TEXCOORD. If you are using HLSL as the shader source
-    /// language, your vertex semantics should start at TEXCOORD0 and increment
-    /// like so: TEXCOORD1, TEXCOORD2, etc. If you wish to change the semantic
-    /// prefix to something other than TEXCOORD you can use
+    /// **DXBC / DXIL (HLSL)**
+    ///
+    /// For vertex shaders, use: - `(t[n], space0)` for sampled textures, storage
+    /// textures, and storage buffers - `(s[n], space0)` for samplers - `(b[n],
+    /// space1)` for uniform data
+    ///
+    /// For fragment (aka "pixel") shaders, use: - `(t[n], space2)` for sampled
+    /// textures, storage textures, and storage buffers - `(s[n], space2)` for
+    /// samplers - `(b[n], space3)` for uniform data
+    ///
+    /// The first resource in a given register set must have a register index of
+    /// `0`. Additional resources must appear at consecutive indices (1, 2, etc),
+    /// leaving no gaps in the register set.
+    ///
+    /// All sampled textures must come first in the `t` register set, in order of
+    /// how they are bound via `SDL_BindGPU*Samplers()`.
+    ///
+    /// All sampler objects must be in the `s` register set, in the same order as
+    /// the textures above.
+    ///
+    /// All storage textures must come after all samplers in the `t` register set,
+    /// in order of how they are bound via `SDL_Bind*StorageTextures()`.
+    ///
+    /// All storage buffers must come after all storage textures in the `t`
+    /// register set, in order of how they are bound via
+    /// `SDL_Bind*StorageBuffers()`.
+    ///
+    /// **Example**
+    ///
+    /// If a pixel shader binds 2 samplers, 2 storage textures, 2 storage buffers,
+    /// and 2 uniform buffers, its binding layout should look like this:
+    ///
+    /// ```c
+    /// // Any samplers and sampled textures come first in their respective register sets, in SDL bind slot order
+    /// SamplerState SamplerBoundToSlot0 : register( s0, space2 );
+    /// SamplerState SamplerBoundToSlot1 : register( s1, space2 );
+    /// Texture2D SampledTextureBoundToSlot0 : register( t0, space2 );
+    /// Texture2D SampledTextureBoundToSlot1 : register( t1, space2 );
+    /// // Any storage textures come next in the `t` register set, in SDL bind slot order
+    /// Texture2D StorageTextureBoundToSlot0 : register( t2, space2 );
+    /// Texture2D StorageTextureBoundToSlot1 : register( t3, space2 );
+    /// // Any storage buffers come next in the `t` register set, in SDL bind slot order
+    /// ByteAddressBuffer StorageBufferBoundToSlot0 : register( t4, space2 );
+    /// ByteAddressBuffer StorageBufferBoundToSlot1 : register( t5, space2 );
+    /// // Any uniform buffers are in the `b` register set *and* in their own space, in SDL slot order
+    /// cbuffer UniformDataBoundToSlot0 : register( b0, space3 ) { ... };
+    /// cbuffer UniformDataBoundToSlot1 : register( b1, space3 ) { ... };
+    /// ```
+    ///
+    /// ---
+    ///
+    /// **MSL / Metallib (Metal Shading Language)**
+    ///
+    /// The first resource in a given argument table must have an index of `0`.
+    /// Additional resources must appear at consecutive indices (1, 2, etc),
+    /// leaving no gaps in the table. (_Except_ in the case of vertex buffers,
+    /// which are mentioned below.)
+    ///
+    /// All sampled textures must come first in the `[[texture]]` argument table,
+    /// in order of how they are bound via `SDL_BindGPU*Samplers()`.
+    ///
+    /// All sampler objects must be in the `[[sampler]]` argument table, in the
+    /// same order as the textures above.
+    ///
+    /// All storage textures must come after all sampled textures in the
+    /// `[[texture]]` argument table, in order of how they are bound via
+    /// `SDL_BindGPU*StorageTextures()`.
+    ///
+    /// All uniform buffers must come first in the `[[buffer]]` argument table, in
+    /// order of their slots in `SDL_PushGPU*UniformData()`.
+    ///
+    /// All storage buffers must come after all uniform buffers in the `[[buffer]]`
+    /// argument table, in order of how they are bound via
+    /// `SDL_BindGPU*StorageBuffers()`.
+    ///
+    /// In Metal, vertex buffers are also included in the `[[buffer]]` argument
+    /// table. To work around this, SDL forces the vertex buffer bound to slot 0 to
+    /// be bound at `[[buffer(14)]]`. The vertex buffer in slot 1 will be bound to
+    /// `[[buffer(15)]]`, and so on. Rather than manually authoring vertex buffer
+    /// indices, use the `[[stage_in]]` attribute which will automatically use the
+    /// vertex input information from the [`SDL_GPUGraphicsPipeline`].
+    ///
+    /// **Example**
+    ///
+    /// For a vertex shader with 1 vertex buffer, 2 samplers, 2 storage textures, 2
+    /// storage buffers, and 2 uniform buffers, the main function signature should
+    /// look something like this:
+    ///
+    /// ```c++
+    /// vertex VertexOutput ExampleVertexShader(
+    ///     // Vertex buffers are their own special thing...
+    ///     SomeVertexInput input [[stage_in]], // alternatively, SomeVertexInput input [[buffer(14)]]
+    ///     // Any samplers go in the `sampler` table, in SDL bind slot order
+    ///     sampler samplerBoundToSlot0 [[sampler(0)]],
+    ///     sampler samplerBoundToSlot1 [[sampler(1)]],
+    ///     // Any sampled textures come first in the `texture` table, in SDL bind slot order
+    ///     texture2d<float> sampledTextureBoundToSlot0 [[texture(0)]],
+    ///     texture2d<float> sampledTextureBoundToSlot1 [[texture(1)]],
+    ///     // Any storage textures come next in the `texture` table, in SDL bind slot order
+    ///     texture2d<float> storageTextureBoundToSlot0 [[texture(2)]],
+    ///     texture2d<float> storageTextureBoundToSlot1 [[texture(3)]],
+    ///     // Any uniform buffers come first in the `buffer` table, in SDL slot order
+    ///     constant SomeUniformStruct uniformDataBoundToSlot0 [[buffer(0)]],
+    ///     constant SomeUniformStruct uniformDataBoundToSlot1 [[buffer(1)]],
+    ///     // Any storage buffers come next in the `buffer` table, in SDL bind slot order
+    ///     device SomeBufferStruct& storageBufferBoundToSlot0 [[buffer(2)]],
+    ///     device SomeBufferStruct& storageBufferBoundToSlot1 [[buffer(3)]]);
+    ///
+    /// ```
+    ///
+    /// ---
+    ///
+    /// **WGSL (WebGPU Shading Language)**
+    ///
+    /// For vertex shaders, use: - Group 0 for samplers, storage textures, and
+    /// storage buffers - Group 1 for uniform data
+    ///
+    /// For fragment shaders, use: - Group 2 for samplers, storage textures, and
+    /// storage buffers - Group 3 for uniform data
+    ///
+    /// The first resource in a given set must have a `binding` of 0. Additional
+    /// resources must appear at consecutive bindings (1, 2, etc), leaving no gaps
+    /// in the set.
+    ///
+    /// All sampled textures must come first in the binding order, followed by
+    /// their associated sampler, in order of how they are bound via
+    /// `SDL_BindGPU*Samplers()`.
+    ///
+    /// All storage textures must come after all samplers and sampled textures in
+    /// the binding order, in order of how they are bound via
+    /// `SDL_Bind*StorageTextures()`.
+    ///
+    /// All storage buffers must come after all storage textures in the binding
+    /// order, in order of how they are bound via `SDL_Bind*StorageBuffers()`.
+    ///
+    /// Note that WebGPU has... odd alignment rules. All types must be aligned to a
+    /// power of two, but can be any size. Consult the
+    /// [WebGPU spec](https://www.w3.org/TR/WGSL/#alignment-and-size)
+    /// for more.
+    ///
+    /// **Example**
+    ///
+    /// If a vertex shader binds 2 samplers, 2 storage textures, 2 storage buffers,
+    /// and 2 uniform buffers, its binding layout should look like this:
+    ///
+    /// ```wgsl
+    ///     // Sampled textures come first, followed by the sampler, in SDL slot order.
+    ///     \@group(0) \@binding(0) var sampledTextureBoundToSlot0: ...
+    ///     \@group(0) \@binding(1) var samplerBoundToSlot0: sampler
+    ///     \@group(0) \@binding(2) var sampledTextureBoundToSlot1: ...
+    ///     \@group(0) \@binding(3) var samplerBoundToSlot1: sampler
+    ///     // Any storage textures come next, in SDL slot order.
+    ///     \@group(0) \@binding(4) var storageTextureBoundToSlot0: ...
+    ///     \@group(0) \@binding(5) var storageTextureBoundToSlot1: ...
+    ///     // Any storage buffers come next, in SDL slot order.
+    ///     \@group(0) \@binding(6) var<storage, ...> storageBufferBoundToSlot0: ...
+    ///     \@group(0) \@binding(7) var<storage, ...> storageBufferBoundToSlot1: ...
+    ///     // Any uniform buffers are in their own set, in SDL slot order.
+    ///     \@group(1) \@binding(0) var<uniform> uniformBufferBoundToSlot0: ...
+    ///     \@group(1) \@binding(1) var<uniform> uniformBufferBoundToSlot1: ...
+    /// ```
+    ///
+    /// ---
+    ///
+    /// Shader semantics other than system-value semantics do not matter in D3D12.
+    /// For ease of use, the SDL implementation assumes that non system-value
+    /// semantics will all be `TEXCOORD`. If you are using HLSL as the shader
+    /// source language, your vertex semantics should start at `TEXCOORD0` and
+    /// increment like so: `TEXCOORD1`, `TEXCOORD2`, etc.
+    ///
+    /// If you wish to change the semantic prefix to something other than
+    /// `TEXCOORD` you can use
     /// [`SDL_PROP_GPU_DEVICE_CREATE_D3D12_SEMANTIC_NAME_STRING`] with
     /// [`SDL_CreateGPUDeviceWithProperties()`].
     ///
@@ -6395,6 +7348,286 @@ unsafe extern "C" {
 
 pub const SDL_PROP_GPU_SHADER_CREATE_NAME_STRING: *const ::core::ffi::c_char =
     c"SDL.gpu.shader.create.name".as_ptr();
+
+unsafe extern "C" {
+    /// Creates a shader to be used when creating a graphics pipeline.
+    ///
+    /// Shader resource bindings must be authored to follow a particular convention
+    /// depending on the shader format. See below for details.
+    ///
+    /// ---
+    ///
+    /// **SPIR-V (GLSL)**
+    ///
+    /// For vertex shaders, use: - Set 0 for samplers, storage textures, and
+    /// storage buffers - Set 1 for uniform data
+    ///
+    /// For fragment shaders, use: - Set 2 for samplers, storage textures, and
+    /// storage buffers - Set 3 for uniform data
+    ///
+    /// The first resource in a given set must have a `binding` of 0. Additional
+    /// resources must appear at consecutive bindings (1, 2, etc), leaving no gaps
+    /// in the set.
+    ///
+    /// All samplers must come first in the binding order, in order of how they are
+    /// bound via `SDL_BindGPU*Samplers()`.
+    ///
+    /// All storage textures must come after all samplers in the binding order, in
+    /// order of how they are bound via `SDL_Bind*StorageTextures()`.
+    ///
+    /// All storage buffers must come after all storage textures in the binding
+    /// order, in order of how they are bound via `SDL_Bind*StorageBuffers()`.
+    ///
+    /// **Example**
+    ///
+    /// If a vertex shader binds 2 samplers, 2 storage textures, 2 storage buffers,
+    /// and 2 uniform buffers, its binding layout should look like this:
+    ///
+    /// ```glsl
+    /// // Any samplers come first in the set, in SDL bind slot order
+    /// layout(set = 0, binding = 0) uniform sampler2D samplerBoundToSlot0;
+    /// layout(set = 0, binding = 1) uniform sampler2D samplerBoundToSlot1;
+    /// // Any readonly storage textures come next in the set, in SDL bind slot order
+    /// layout(set = 0, binding = 2) uniform image2D storageTextureBoundToSlot0;
+    /// layout(set = 0, binding = 3) uniform image2D storageTextureBoundToSlot1;
+    /// // Any readonly storage buffers come next in the set, in SDL bind slot order
+    /// layout(set = 0, binding = 4) buffer storageBufferBoundToSlot0 { ... };
+    /// layout(set = 0, binding = 5) buffer storageBufferBoundToSlot1 { ... };
+    /// // Any read-write storage textures come next in the set, in SDL bind slot order
+    /// layout(set = 0, binding = 6) uniform image2D rwStorageTextureBoundToSlot0;
+    /// layout(set = 0, binding = 7) uniform image2D rwStorageTextureBoundToSlot1;
+    /// // Any read-write storage buffers come next in the set, in SDL bind slot order
+    /// layout(set = 0, binding = 8) buffer rwStorageBufferBoundToSlot0 { ... };
+    /// layout(set = 0, binding = 9) buffer rwStorageBufferBoundToSlot1 { ... };
+    /// // Any uniform buffers are in their own set, in SDL slot order
+    /// layout(set = 1, binding = 0) uniform UniformDataBoundToSlot0 { ... };
+    /// layout(set = 1, binding = 1) uniform UniformDataBoundToSlot1 { ... };
+    /// ```
+    ///
+    /// ---
+    ///
+    /// **DXBC / DXIL (HLSL)**
+    ///
+    /// For vertex shaders, use: - `(t[n], space0)` for sampled textures, storage
+    /// textures, and storage buffers - `(s[n], space0)` for samplers - `(b[n],
+    /// space1)` for uniform data
+    ///
+    /// For fragment (aka "pixel") shaders, use: - `(t[n], space2)` for sampled
+    /// textures, storage textures, and storage buffers - `(s[n], space2)` for
+    /// samplers - `(b[n], space3)` for uniform data
+    ///
+    /// The first resource in a given register set must have a register index of
+    /// `0`. Additional resources must appear at consecutive indices (1, 2, etc),
+    /// leaving no gaps in the register set.
+    ///
+    /// All sampled textures must come first in the `t` register set, in order of
+    /// how they are bound via `SDL_BindGPU*Samplers()`.
+    ///
+    /// All sampler objects must be in the `s` register set, in the same order as
+    /// the textures above.
+    ///
+    /// All storage textures must come after all samplers in the `t` register set,
+    /// in order of how they are bound via `SDL_Bind*StorageTextures()`.
+    ///
+    /// All storage buffers must come after all storage textures in the `t`
+    /// register set, in order of how they are bound via
+    /// `SDL_Bind*StorageBuffers()`.
+    ///
+    /// **Example**
+    ///
+    /// If a pixel shader binds 2 samplers, 2 storage textures, 2 storage buffers,
+    /// and 2 uniform buffers, its binding layout should look like this:
+    ///
+    /// ```c
+    /// // Any samplers and sampled textures come first in their respective register sets, in SDL bind slot order
+    /// SamplerState SamplerBoundToSlot0 : register( s0, space2 );
+    /// SamplerState SamplerBoundToSlot1 : register( s1, space2 );
+    /// Texture2D SampledTextureBoundToSlot0 : register( t0, space2 );
+    /// Texture2D SampledTextureBoundToSlot1 : register( t1, space2 );
+    /// // Any readonly storage textures come next in the `t` register set, in SDL bind slot order
+    /// Texture2D StorageTextureBoundToSlot0 : register( t2, space2 );
+    /// Texture2D StorageTextureBoundToSlot1 : register( t3, space2 );
+    /// // Any readonly storage buffers come next in the `t` register set, in SDL bind slot order
+    /// ByteAddressBuffer StorageBufferBoundToSlot0 : register( t4, space2 );
+    /// ByteAddressBuffer StorageBufferBoundToSlot1 : register( t5, space2 );
+    /// // Any read-write storage textures come next in the 'u' register set, in SDL bind slot order
+    /// RWTexture2D RWStorageTextureBoundToSlot0 : register( u0, space2 );
+    /// RWTexture2D RWStorageTextureBoundToSlot1 : register( u1, space2 );
+    /// // Any read-write storage buffers come next in the 'u' register set, in SDL bind slot order
+    /// RWByteAddressBuffer RWStorageBufferBoundToSlot0 : register( u2, space2);
+    /// RWByteAddressBuffer RWStorageBufferBoundToSlot1 : register( u3, space2);
+    /// // Any uniform buffers are in the `b` register set *and* in their own space, in SDL slot order
+    /// cbuffer UniformDataBoundToSlot0 : register( b0, space3 ) { ... };
+    /// cbuffer UniformDataBoundToSlot1 : register( b1, space3 ) { ... };
+    /// ```
+    ///
+    /// ---
+    ///
+    /// **MSL / Metallib (Metal Shading Language)**
+    ///
+    /// The first resource in a given argument table must have an index of `0`.
+    /// Additional resources must appear at consecutive indices (1, 2, etc),
+    /// leaving no gaps in the table. (_Except_ in the case of vertex buffers,
+    /// which are mentioned below.)
+    ///
+    /// All sampled textures must come first in the `[[texture]]` argument table,
+    /// in order of how they are bound via `SDL_BindGPU*Samplers()`.
+    ///
+    /// All sampler objects must be in the `[[sampler]]` argument table, in the
+    /// same order as the textures above.
+    ///
+    /// All storage textures must come after all sampled textures in the
+    /// `[[texture]]` argument table, in order of how they are bound via
+    /// `SDL_BindGPU*StorageTextures()`.
+    ///
+    /// All uniform buffers must come first in the `[[buffer]]` argument table, in
+    /// order of their slots in `SDL_PushGPU*UniformData()`.
+    ///
+    /// All storage buffers must come after all uniform buffers in the `[[buffer]]`
+    /// argument table, in order of how they are bound via
+    /// `SDL_BindGPU*StorageBuffers()`.
+    ///
+    /// In Metal, vertex buffers are also included in the `[[buffer]]` argument
+    /// table. To work around this, SDL forces the vertex buffer bound to slot 0 to
+    /// be bound at `[[buffer(14)]]`. The vertex buffer in slot 1 will be bound to
+    /// `[[buffer(15)]]`, and so on. Rather than manually authoring vertex buffer
+    /// indices, use the `[[stage_in]]` attribute which will automatically use the
+    /// vertex input information from the [`SDL_GPUGraphicsPipeline`].
+    ///
+    /// **Example**
+    ///
+    /// For a vertex shader with 1 vertex buffer, 2 samplers, 2 storage textures, 2
+    /// storage buffers, and 2 uniform buffers, the main function signature should
+    /// look something like this:
+    ///
+    /// ```c++
+    /// vertex VertexOutput ExampleVertexShader(
+    ///     // Vertex buffers are their own special thing...
+    ///     SomeVertexInput input [[stage_in]], // alternatively, SomeVertexInput input [[buffer(14)]]
+    ///     // Any samplers go in the `sampler` table, in SDL bind slot order
+    ///     sampler samplerBoundToSlot0 [[sampler(0)]],
+    ///     sampler samplerBoundToSlot1 [[sampler(1)]],
+    ///     // Any sampled textures come first in the `texture` table, in SDL bind slot order
+    ///     texture2d<float> sampledTextureBoundToSlot0 [[texture(0)]],
+    ///     texture2d<float> sampledTextureBoundToSlot1 [[texture(1)]],
+    ///     // Any readonly storage textures come next in the `texture` table, in SDL bind slot order
+    ///     texture2d<float> storageTextureBoundToSlot0 [[texture(2)]],
+    ///     texture2d<float> storageTextureBoundToSlot1 [[texture(3)]],
+    ///     // Any read-write storage textures come next in the 'texture' table, in SDL bind slot order
+    ///     texture2d<float, access::write> rwStorageTextureBoundToSlot0 [[texture(4)]]
+    ///     texture2d<float, access::write> rwStorageTextureBoundToSlot1 [[texture(5)]]
+    ///     // Any uniform buffers come first in the `buffer` table, in SDL slot order
+    ///     constant SomeUniformStruct uniformDataBoundToSlot0 [[buffer(0)]],
+    ///     constant SomeUniformStruct uniformDataBoundToSlot1 [[buffer(1)]],
+    ///     // Any readonly storage buffers come next in the `buffer` table, in SDL bind slot order
+    ///     device SomeBufferStruct& storageBufferBoundToSlot0 [[buffer(2)]],
+    ///     device SomeBufferStruct& storageBufferBoundToSlot1 [[buffer(3)]],
+    ///     // Any read-write storage textures come next in the 'buffer' table, in SDL bind slot order
+    ///     device SomeBufferStruct& rwStorageBufferBoundToSlot0 [[buffer(4)]],
+    ///     device SomeBufferStruct& rwStorageBufferBoundToSlot1 [[buffer(5)]]);
+    /// ```
+    ///
+    /// ---
+    ///
+    /// **WGSL (WebGPU Shading Language)**
+    ///
+    /// For vertex shaders, use: - Group 0 for samplers, storage textures, and
+    /// storage buffers - Group 1 for uniform data
+    ///
+    /// For fragment shaders, use: - Group 2 for samplers, storage textures, and
+    /// storage buffers - Group 3 for uniform data
+    ///
+    /// The first resource in a given set must have a `binding` of 0. Additional
+    /// resources must appear at consecutive bindings (1, 2, etc), leaving no gaps
+    /// in the set.
+    ///
+    /// All sampled textures must come first in the binding order, followed by
+    /// their associated sampler, in order of how they are bound via
+    /// `SDL_BindGPU*Samplers()`.
+    ///
+    /// All storage textures must come after all samplers and sampled textures in
+    /// the binding order, in order of how they are bound via
+    /// `SDL_Bind*StorageTextures()`.
+    ///
+    /// All storage buffers must come after all storage textures in the binding
+    /// order, in order of how they are bound via `SDL_Bind*StorageBuffers()`.
+    ///
+    /// Note that WebGPU has... odd alignment rules. All types must be aligned to a
+    /// power of two, but can be any size. Consult the
+    /// [WebGPU spec](https://www.w3.org/TR/WGSL/#alignment-and-size)
+    /// for more.
+    ///
+    /// Also note that WebGPU does not support atomic functions in the vertex
+    /// stage.
+    ///
+    /// **Example**
+    ///
+    /// If a vertex shader binds 2 samplers, 2 readonly storage textures, 2
+    /// readonly storage buffers, 2 read-write storage textures, 2 read-write
+    /// storage buffers, and 2 uniform buffers, its binding layout should look like
+    /// this:
+    ///
+    /// ```wgsl
+    ///     // Sampled textures come first, followed by the sampler, in SDL slot order.
+    ///     \@group(0) \@binding(0) var sampledTextureBoundToSlot0: ...
+    ///     \@group(0) \@binding(1) var samplerBoundToSlot0: sampler
+    ///     \@group(0) \@binding(2) var sampledTextureBoundToSlot1: ...
+    ///     \@group(0) \@binding(3) var samplerBoundToSlot1: sampler
+    ///     // Any readonly storage textures come next, in SDL slot order.
+    ///     \@group(0) \@binding(4) var storageTextureBoundToSlot0: ...
+    ///     \@group(0) \@binding(5) var storageTextureBoundToSlot1: ...
+    ///     // Any readonly storage buffers come next, in SDL slot order.
+    ///     \@group(0) \@binding(6) var<storage, ...> storageBufferBoundToSlot0: ...
+    ///     \@group(0) \@binding(7) var<storage, ...> storageBufferBoundToSlot1: ...
+    ///     // Any read-write storage textures come next, in SDL slot order.
+    ///     \@group(0) \@binding(8) var rwStorageTextureBoundToSlot0: ...
+    ///     \@group(0) \@binding(9) var rwStorageTextureBoundToSlot1: ...
+    ///     // any read-write storage buffers come next, in SDL slot order.
+    ///     \@group(0) \@binding(10) var<storage, ...> rwStorageBufferBoundToSlot0: ...
+    ///     \@group(0) \@binding(11) var<storage, ...> rwStorageBufferBoundToSlot1: ...
+    ///     // Any uniform buffers are in their own set, in SDL slot order.
+    ///     \@group(1) \@binding(0) var<uniform> uniformBufferBoundToSlot0: ...
+    ///     \@group(1) \@binding(1) var<uniform> uniformBufferBoundToSlot1: ...
+    /// ```
+    ///
+    /// ---
+    ///
+    /// Shader semantics other than system-value semantics do not matter in D3D12.
+    /// For ease of use, the SDL implementation assumes that non system-value
+    /// semantics will all be `TEXCOORD`. If you are using HLSL as the shader
+    /// source language, your vertex semantics should start at `TEXCOORD0` and
+    /// increment like so: `TEXCOORD1`, `TEXCOORD2`, etc.
+    ///
+    /// If you wish to change the semantic prefix to something other than
+    /// `TEXCOORD` you can use
+    /// [`SDL_PROP_GPU_DEVICE_CREATE_D3D12_SEMANTIC_NAME_STRING`] with
+    /// [`SDL_CreateGPUDeviceWithProperties()`].
+    ///
+    /// There are optional properties that can be provided through `props`. These
+    /// are the supported properties:
+    ///
+    /// - [`SDL_PROP_GPU_SHADER_CREATE_NAME_STRING`]\: a name that can be displayed in
+    ///   debugging tools.
+    ///
+    /// ## Parameters
+    /// - `device`: a GPU Context.
+    /// - `createinfo`: a struct describing the state of the shader to create.
+    ///
+    /// ## Return value
+    /// Returns a shader object on success, or NULL on failure; call
+    ///   [`SDL_GetError()`] for more information.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_CreateGPUGraphicsPipeline`]
+    /// - [`SDL_ReleaseGPUShader`]
+    pub fn SDL_CreateGPUShader2(
+        device: *mut SDL_GPUDevice,
+        createinfo: *const SDL_GPUShaderCreateInfo2,
+    ) -> *mut SDL_GPUShader;
+}
 
 unsafe extern "C" {
     /// Creates a texture object to be used in graphics or compute workflows.
@@ -6449,7 +7682,9 @@ unsafe extern "C" {
     /// - [`SDL_UploadToGPUTexture`]
     /// - [`SDL_DownloadFromGPUTexture`]
     /// - [`SDL_BeginGPURenderPass`]
+    /// - [`SDL_BeginGPURenderPass2`]
     /// - [`SDL_BeginGPUComputePass`]
+    /// - [`SDL_BeginGPUComputePass2`]
     /// - [`SDL_BindGPUVertexSamplers`]
     /// - [`SDL_BindGPUVertexStorageTextures`]
     /// - [`SDL_BindGPUFragmentSamplers`]
@@ -6494,7 +7729,7 @@ unsafe extern "C" {
     /// Note that certain combinations of usage flags are invalid. For example, a
     /// buffer cannot have both the VERTEX and INDEX flags.
     ///
-    /// If you use a STORAGE flag, the data in the buffer must respect std140
+    /// If you use a STORAGE flag, the data in the buffer must respect std430
     /// layout conventions. In practical terms this means you must ensure that vec3
     /// and vec4 fields are 16-byte aligned.
     ///
@@ -6568,6 +7803,8 @@ unsafe extern "C" {
     /// This function is available since SDL 3.2.0.
     ///
     /// ## See also
+    /// - [`SDL_MapGPUTransferBuffer`]
+    /// - [`SDL_UnmapGPUTransferBuffer`]
     /// - [`SDL_UploadToGPUBuffer`]
     /// - [`SDL_DownloadFromGPUBuffer`]
     /// - [`SDL_UploadToGPUTexture`]
@@ -6718,6 +7955,9 @@ unsafe extern "C" {
     ///
     /// You must not reference the texture after calling this function.
     ///
+    /// It is safe to pass NULL for `texture`, in that case this function is a
+    /// no-op.
+    ///
     /// ## Parameters
     /// - `device`: a GPU context.
     /// - `texture`: a texture to be destroyed.
@@ -6731,6 +7971,9 @@ unsafe extern "C" {
     /// Frees the given sampler as soon as it is safe to do so.
     ///
     /// You must not reference the sampler after calling this function.
+    ///
+    /// It is safe to pass NULL for `sampler`, in that case this function is a
+    /// no-op.
     ///
     /// ## Parameters
     /// - `device`: a GPU context.
@@ -6746,6 +7989,9 @@ unsafe extern "C" {
     ///
     /// You must not reference the buffer after calling this function.
     ///
+    /// It is safe to pass NULL for `buffer`, in that case this function is a
+    /// no-op.
+    ///
     /// ## Parameters
     /// - `device`: a GPU context.
     /// - `buffer`: a buffer to be destroyed.
@@ -6759,6 +8005,9 @@ unsafe extern "C" {
     /// Frees the given transfer buffer as soon as it is safe to do so.
     ///
     /// You must not reference the transfer buffer after calling this function.
+    ///
+    /// It is safe to pass NULL for `transfer_buffer`, in that case this function
+    /// is a no-op.
     ///
     /// ## Parameters
     /// - `device`: a GPU context.
@@ -6777,6 +8026,9 @@ unsafe extern "C" {
     ///
     /// You must not reference the compute pipeline after calling this function.
     ///
+    /// It is safe to pass NULL for `compute_pipeline`, in that case this function
+    /// is a no-op.
+    ///
     /// ## Parameters
     /// - `device`: a GPU context.
     /// - `compute_pipeline`: a compute pipeline to be destroyed.
@@ -6794,6 +8046,9 @@ unsafe extern "C" {
     ///
     /// You must not reference the shader after calling this function.
     ///
+    /// It is safe to pass NULL for `shader`, in that case this function is a
+    /// no-op.
+    ///
     /// ## Parameters
     /// - `device`: a GPU context.
     /// - `shader`: a shader to be destroyed.
@@ -6807,6 +8062,9 @@ unsafe extern "C" {
     /// Frees the given graphics pipeline as soon as it is safe to do so.
     ///
     /// You must not reference the graphics pipeline after calling this function.
+    ///
+    /// It is safe to pass NULL for `graphics_pipeline`, in that case this function
+    /// is a no-op.
     ///
     /// ## Parameters
     /// - `device`: a GPU context.
@@ -6966,11 +8224,60 @@ unsafe extern "C" {
     ///
     /// ## See also
     /// - [`SDL_EndGPURenderPass`]
+    /// - [`SDL_BeginGPURenderPass2`]
     pub fn SDL_BeginGPURenderPass(
         command_buffer: *mut SDL_GPUCommandBuffer,
         color_target_infos: *const SDL_GPUColorTargetInfo,
         num_color_targets: Uint32,
         depth_stencil_target_info: *const SDL_GPUDepthStencilTargetInfo,
+    ) -> *mut SDL_GPURenderPass;
+}
+
+unsafe extern "C" {
+    /// Begins a render pass on a command buffer.
+    ///
+    /// A render pass consists of a set of texture subresources (or depth slices in
+    /// the 3D texture case) which will be rendered to during the render pass,
+    /// along with corresponding clear values and load/store operations. The render
+    /// pass can also define storage resources that may be written to in a shader.
+    /// All operations related to graphics pipelines must take place inside of a
+    /// render pass. A default viewport and scissor state are automatically set
+    /// when this is called. You cannot begin another render pass, or begin a
+    /// compute pass or copy pass until you have ended the render pass.
+    ///
+    /// Using [`SDL_GPU_LOADOP_LOAD`] before any contents have been written to the
+    /// texture subresource will result in undefined behavior. [`SDL_GPU_LOADOP_CLEAR`]
+    /// will set the contents of the texture subresource to a single value before
+    /// any rendering is performed. It's fine to do an empty render pass using
+    /// [`SDL_GPU_STOREOP_STORE`] to clear a texture, but in general it's better to
+    /// think of clearing not as an independent operation but as something that's
+    /// done as the beginning of a render pass.
+    ///
+    /// This function has the following advantages over [`SDL_BeginGPURenderPass`]\: -
+    /// Supports storage buffer and storage texture writes - Allows depth layer
+    /// higher than 255 - Supports occlusion queries - Supports timestamp queries
+    ///
+    /// If you don't need these features, [`SDL_BeginGPURenderPass`] will continue to
+    /// work just fine.
+    ///
+    /// Note that atomic writes to textures in fragment shaders are not supported
+    /// on Apple devices. Use these at your own risk.
+    ///
+    /// ## Parameters
+    /// - `command_buffer`: a command buffer.
+    /// - `render_pass_info`: a struct describing the state of the render pass.
+    ///
+    /// ## Return value
+    /// Returns a render pass handle.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_EndGPURenderPass`]
+    pub fn SDL_BeginGPURenderPass2(
+        command_buffer: *mut SDL_GPUCommandBuffer,
+        render_pass_info: *const SDL_GPURenderPassInfo,
     ) -> *mut SDL_GPURenderPass;
 }
 
@@ -7122,7 +8429,7 @@ unsafe extern "C" {
 }
 
 unsafe extern "C" {
-    /// Binds storage textures for use on the vertex shader.
+    /// Binds readonly storage textures for use on the vertex shader.
     ///
     /// These textures must have been created with
     /// [`SDL_GPU_TEXTUREUSAGE_GRAPHICS_STORAGE_READ`].
@@ -7153,7 +8460,7 @@ unsafe extern "C" {
 }
 
 unsafe extern "C" {
-    /// Binds storage buffers for use on the vertex shader.
+    /// Binds readonly storage buffers for use on the vertex shader.
     ///
     /// These buffers must have been created with
     /// [`SDL_GPU_BUFFERUSAGE_GRAPHICS_STORAGE_READ`].
@@ -7213,7 +8520,7 @@ unsafe extern "C" {
 }
 
 unsafe extern "C" {
-    /// Binds storage textures for use on the fragment shader.
+    /// Binds readonly storage textures for use on the fragment shader.
     ///
     /// These textures must have been created with
     /// [`SDL_GPU_TEXTUREUSAGE_GRAPHICS_STORAGE_READ`].
@@ -7244,7 +8551,7 @@ unsafe extern "C" {
 }
 
 unsafe extern "C" {
-    /// Binds storage buffers for use on the fragment shader.
+    /// Binds readonly storage buffers for use on the fragment shader.
     ///
     /// These buffers must have been created with
     /// [`SDL_GPU_BUFFERUSAGE_GRAPHICS_STORAGE_READ`].
@@ -7277,7 +8584,7 @@ unsafe extern "C" {
     ///
     /// You must not call this function before binding a graphics pipeline.
     ///
-    /// Note that the `first_vertex` and `first_instance` parameters are NOT
+    /// Note that the `first_offset` and `first_instance` parameters are NOT
     /// compatible with built-in vertex/instance ID variables in shaders (for
     /// example, SV_VertexID); GPU APIs and shader languages do not define these
     /// built-in variables consistently, so if your shader depends on them, the
@@ -7386,6 +8693,49 @@ unsafe extern "C" {
 }
 
 unsafe extern "C" {
+    /// Begins an occlusion query during a render pass.
+    ///
+    /// Note that occlusion queries should be considered a legacy feature. There
+    /// are often much more performant ways to accomplish the task of an occlusion
+    /// query, particularly with compute passes.
+    ///
+    /// ## Parameters
+    /// - `render_pass`: a render pass handle.
+    /// - `type`: the type of occlusion query to perform.
+    /// - `offset`: a location in bytes relative to the start of the render
+    ///   pass's occlusion buffer. The result will be stored at this
+    ///   location. Must be a multiple of 8.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_EndGPUOcclusionQuery`]
+    pub fn SDL_BeginGPUOcclusionQuery(
+        render_pass: *mut SDL_GPURenderPass,
+        r#type: SDL_GPUOcclusionQueryType,
+        offset: Uint32,
+    );
+}
+
+unsafe extern "C" {
+    /// Ends an occlusion query.
+    ///
+    /// ## Parameters
+    /// - `render_pass`: a render pass handle.
+    /// - `offset`: a location in bytes relative to the start of the render
+    ///   pass's occlusion buffer. This offset must have been
+    ///   previously provided to [`SDL_BeginGPUOcclusionQuery`].
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_BeginGPUOcclusionQuery`]
+    pub fn SDL_EndGPUOcclusionQuery(render_pass: *mut SDL_GPURenderPass, offset: Uint32);
+}
+
+unsafe extern "C" {
     /// Ends the given render pass.
     ///
     /// All bound graphics state on the render pass command buffer is unset. The
@@ -7446,6 +8796,43 @@ unsafe extern "C" {
         num_storage_texture_bindings: Uint32,
         storage_buffer_bindings: *const SDL_GPUStorageBufferReadWriteBinding,
         num_storage_buffer_bindings: Uint32,
+    ) -> *mut SDL_GPUComputePass;
+}
+
+unsafe extern "C" {
+    /// Begins a compute pass on a command buffer.
+    ///
+    /// A compute pass is defined by a set of texture subresources and buffers that
+    /// may be written to by compute pipelines. These textures and buffers must
+    /// have been created with the COMPUTE_STORAGE_WRITE bit or the
+    /// COMPUTE_STORAGE_SIMULTANEOUS_READ_WRITE bit. If you do not create a texture
+    /// with COMPUTE_STORAGE_SIMULTANEOUS_READ_WRITE, you must not read from the
+    /// texture in the compute pass. All operations related to compute pipelines
+    /// must take place inside of a compute pass. You must not begin another
+    /// compute pass, or a render pass or copy pass before ending the compute pass.
+    ///
+    /// A VERY IMPORTANT NOTE - Reads and writes in compute passes are NOT
+    /// implicitly synchronized. This means you may cause data races by both
+    /// reading and writing a resource region in a compute pass, or by writing
+    /// multiple times to a resource region. If your compute work depends on
+    /// reading the completed output from a previous dispatch, you MUST end the
+    /// current compute pass and begin a new one before you can safely access the
+    /// data. Otherwise you will receive unexpected results. Reading and writing a
+    /// texture in the same compute pass is only supported by specific texture
+    /// formats. Make sure you check the format support!
+    ///
+    /// ## Parameters
+    /// - `command_buffer`: a command buffer.
+    /// - `compute_pass_info`: a struct describing the state of the compute pass.
+    ///
+    /// ## Return value
+    /// Returns a compute pass handle.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    pub fn SDL_BeginGPUComputePass2(
+        command_buffer: *mut SDL_GPUCommandBuffer,
+        compute_pass_info: *const SDL_GPUComputePassInfo,
     ) -> *mut SDL_GPUComputePass;
 }
 
@@ -7627,9 +9014,13 @@ unsafe extern "C" {
 unsafe extern "C" {
     /// Maps a transfer buffer into application address space.
     ///
-    /// You must unmap the transfer buffer before encoding upload commands. The
-    /// memory is owned by the graphics driver - do NOT call [`SDL_free()`] on the
-    /// returned pointer.
+    /// You must unmap the transfer buffer before encoding upload commands using
+    /// [`SDL_UnmapGPUTransferBuffer`]. The memory is owned by the graphics driver - do
+    /// NOT call [`SDL_free()`] on the returned pointer.
+    ///
+    /// Note that for the WebGPU backend, mapping download buffers is a very
+    /// expensive procedure. Mapping download buffers with the WebGPU backend is
+    /// strongly discouraged.
     ///
     /// ## Parameters
     /// - `device`: a GPU context.
@@ -7686,6 +9077,28 @@ unsafe extern "C" {
 }
 
 unsafe extern "C" {
+    /// Begins a copy pass on a command buffer.
+    ///
+    /// All operations related to copying to or from buffers or textures take place
+    /// inside a copy pass. You must not begin another copy pass, or a render pass
+    /// or compute pass before ending the copy pass.
+    ///
+    /// ## Parameters
+    /// - `command_buffer`: a command buffer.
+    /// - `copy_pass_info`: a struct describing the state of the copy pass.
+    ///
+    /// ## Return value
+    /// Returns a copy pass handle.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    pub fn SDL_BeginGPUCopyPass2(
+        command_buffer: *mut SDL_GPUCommandBuffer,
+        copy_pass_info: *const SDL_GPUCopyPassInfo,
+    ) -> *mut SDL_GPUCopyPass;
+}
+
+unsafe extern "C" {
     /// Uploads data from a transfer buffer to a texture.
     ///
     /// The upload occurs on the GPU timeline. You may assume that the upload has
@@ -7693,6 +9106,15 @@ unsafe extern "C" {
     ///
     /// You must align the data in the transfer buffer to a multiple of the texel
     /// size of the texture format.
+    ///
+    /// **WARNING**: On some older/integrated hardware, Direct3D 12 requires
+    /// texture data row pitch to be 256 byte aligned, and offsets to be aligned to
+    /// 512 bytes. If they are not, SDL will make a temporary copy of the data that
+    /// is properly aligned, but this adds overhead to the transfer process. Apps
+    /// can avoid this by aligning their data appropriately, or using a different
+    /// GPU backend than Direct3D 12. Note that the WebGPU backend inherits
+    /// Direct3D's 256-byte BPR alignment rules, and therefore also presents the
+    /// same behaviour.
     ///
     /// ## Parameters
     /// - `copy_pass`: a copy pass handle.
@@ -7768,6 +9190,29 @@ unsafe extern "C" {
 }
 
 unsafe extern "C" {
+    /// Performs a texture-to-buffer copy.
+    ///
+    /// This copy occurs on the GPU timeline. You may assume the copy has finished
+    /// in subsequent commands.
+    ///
+    /// ## Parameters
+    /// - `copy_pass`: a copy pass handle.
+    /// - `source`: a source texture region.
+    /// - `destination`: a destination buffer with image layout information.
+    /// - `cycle`: if true, cycles the destination buffer if the destination
+    ///   buffer is bound, otherwise overwrites the data.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    pub fn SDL_CopyGPUTextureToBuffer(
+        copy_pass: *mut SDL_GPUCopyPass,
+        source: *const SDL_GPUTextureRegion,
+        destination: *const SDL_GPUTextureCopyInfo,
+        cycle: ::core::primitive::bool,
+    );
+}
+
+unsafe extern "C" {
     /// Performs a buffer-to-buffer copy.
     ///
     /// This copy occurs on the GPU timeline. You may assume the copy has finished
@@ -7793,10 +9238,49 @@ unsafe extern "C" {
 }
 
 unsafe extern "C" {
+    /// Performs a buffer-to-texture copy.
+    ///
+    /// This copy occurs on the GPU timeline. You may assume the copy has finished
+    /// in subsequent commands.
+    ///
+    /// **WARNING**: On some older/integrated hardware, Direct3D 12 requires
+    /// texture data row pitch to be 256 byte aligned, and offsets to be aligned to
+    /// 512 bytes. If they are not, SDL will make a temporary copy of the data that
+    /// is properly aligned, but this adds overhead to the transfer process. Apps
+    /// can avoid this by aligning their data appropriately, or using a different
+    /// GPU backend than Direct3D 12. Note that the WebGPU backend inherits
+    /// Direct3D's 256-byte BPR alignment rules, and therefore also presents the
+    /// same behaviour.
+    ///
+    /// ## Parameters
+    /// - `copy_pass`: a copy pass handle.
+    /// - `source`: a source buffer with image layout information.
+    /// - `destination`: a destination texture region.
+    /// - `cycle`: if true, cycles the destination texture if it is already
+    ///   bound, otherwise overwrites the data.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    pub fn SDL_CopyGPUBufferToTexture(
+        copy_pass: *mut SDL_GPUCopyPass,
+        source: *const SDL_GPUTextureCopyInfo,
+        destination: *const SDL_GPUTextureRegion,
+        cycle: ::core::primitive::bool,
+    );
+}
+
+unsafe extern "C" {
     /// Copies data from a texture to a transfer buffer on the GPU timeline.
     ///
     /// This data is not guaranteed to be copied until the command buffer fence is
     /// signaled.
+    ///
+    /// **WARNING**: On some older/integrated hardware, Direct3D 12 requires
+    /// texture data row pitch to be 256 byte aligned, and offsets to be aligned to
+    /// 512 bytes. If they are not, SDL will make a temporary copy of the data that
+    /// is properly aligned, but this adds overhead to the transfer process. Apps
+    /// can avoid this by aligning their data appropriately, or using a different
+    /// GPU backend than Direct3D 12.
     ///
     /// ## Parameters
     /// - `copy_pass`: a copy pass handle.
@@ -8078,10 +9562,13 @@ unsafe extern "C" {
     /// submitted. The swapchain texture should only be referenced by the command
     /// buffer used to acquire it.
     ///
-    /// This function will fill the swapchain texture handle with NULL if too many
-    /// frames are in flight. This is not an error. This NULL pointer should not be
-    /// passed back into SDL. Instead, it should be considered as an indication to
-    /// wait until the swapchain is available.
+    /// If too many frames are in flight, this function will fill the swapchain
+    /// texture handle with NULL and return true. This is not an error. This NULL
+    /// pointer should not be passed back into SDL. Instead, it should be
+    /// considered as an indication to wait.
+    ///
+    /// In VSYNC present mode (which is the default) this function may block on
+    /// vblank.
     ///
     /// If you use this function, it is possible to create a situation where many
     /// command buffers are allocated while the rendering context waits for the GPU
@@ -8092,6 +9579,10 @@ unsafe extern "C" {
     /// The swapchain texture is managed by the implementation and must not be
     /// freed by the user. You MUST NOT call this function from any thread other
     /// than the one that created the window.
+    ///
+    /// **WARNING**: WebGPU has an edge case in which mapping a transfer buffer
+    /// destroys any currently acquired swapchain textures! Always remember to
+    /// acquire your swapchain texture AFTER you've mapped your transfer buffers!
     ///
     /// ## Parameters
     /// - `command_buffer`: a command buffer.
@@ -8133,7 +9624,8 @@ unsafe extern "C" {
 }
 
 unsafe extern "C" {
-    /// Blocks the thread until a swapchain texture is available to be acquired.
+    /// Blocks the thread until all presenting command buffers are finished
+    /// executing.
     ///
     /// ## Parameters
     /// - `device`: a GPU context.
@@ -8181,6 +9673,10 @@ unsafe extern "C" {
     ///
     /// The swapchain texture is write-only and cannot be used as a sampler or for
     /// another reading operation.
+    ///
+    /// **WARNING**: WebGPU has an edge case in which mapping a transfer buffer
+    /// destroys any currently acquired swapchain textures! Always remember to
+    /// acquire your swapchain texture AFTER you've mapped your transfer buffers!
     ///
     /// ## Parameters
     /// - `command_buffer`: a command buffer.
@@ -8382,6 +9878,8 @@ unsafe extern "C" {
     ///
     /// You must not reference the fence after calling this function.
     ///
+    /// It is safe to pass NULL for `fence`, in that case this function is a no-op.
+    ///
     /// ## Parameters
     /// - `device`: a GPU context.
     /// - `fence`: a fence.
@@ -8392,6 +9890,24 @@ unsafe extern "C" {
     /// ## See also
     /// - [`SDL_SubmitGPUCommandBufferAndAcquireFence`]
     pub fn SDL_ReleaseGPUFence(device: *mut SDL_GPUDevice, fence: *mut SDL_GPUFence);
+}
+
+unsafe extern "C" {
+    /// Gets GPU timestamp frequency.
+    ///
+    /// Use this to compute wall clock times from timestamps.
+    ///
+    /// ## Parameters
+    /// - `device`: a GPU context.
+    ///
+    /// ## Return value
+    /// Returns the number of nanoseconds required for a timestamp query to be
+    ///   incremented by 1. In other words, nanoseconds per tick. If
+    ///   timestamps are not supported by the hardware, 0 will be returned.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    pub fn SDL_GetGPUTimestampFrequency(device: *mut SDL_GPUDevice) -> ::core::ffi::c_float;
 }
 
 unsafe extern "C" {
@@ -8513,11 +10029,13 @@ unsafe extern "C" {
 
 apply_cfg!(#[cfg(any(doc, all(windows, feature = "target-gdk")))] => {
     unsafe extern "C" {
-        /// Call this to suspend GPU operation on Xbox when you receive the
+        /// Call this to suspend GPU operation on Xbox after receiving the
         /// [`SDL_EVENT_DID_ENTER_BACKGROUND`] event.
         ///
         /// Do NOT call any SDL_GPU functions after calling this function! This must
         /// also be called before calling [`SDL_GDKSuspendComplete`].
+        ///
+        /// This function MUST be called from the application's render thread.
         ///
         /// ## Parameters
         /// - `device`: a GPU context.
@@ -8531,11 +10049,13 @@ apply_cfg!(#[cfg(any(doc, all(windows, feature = "target-gdk")))] => {
     }
 
     unsafe extern "C" {
-        /// Call this to resume GPU operation on Xbox when you receive the
+        /// Call this to resume GPU operation on Xbox after receiving the
         /// [`SDL_EVENT_WILL_ENTER_FOREGROUND`] event.
         ///
         /// When resuming, this function MUST be called before calling any other
         /// SDL_GPU functions.
+        ///
+        /// This function MUST be called from the application's render thread.
         ///
         /// ## Parameters
         /// - `device`: a GPU context.

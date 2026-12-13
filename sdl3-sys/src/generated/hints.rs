@@ -90,8 +90,8 @@ pub const SDL_HINT_ANDROID_LOW_LATENCY_AUDIO: *const ::core::ffi::c_char =
 ///
 /// Some devices choose the wrong microphone by default (between the one meant
 /// to be spoken in when the phone is held to the user's ear for a phone call,
-/// or an external microphone that's meant to be used when recording video),
-/// or have DSP effects applied to the recorded audio, and changing the input
+/// or an external microphone that's meant to be used when recording video), or
+/// have DSP effects applied to the recorded audio, and changing the input
 /// preset can help control this.
 ///
 /// This can be any number that maps to an `AAUDIO_INPUT_PRESET_*` enum from
@@ -101,8 +101,8 @@ pub const SDL_HINT_ANDROID_LOW_LATENCY_AUDIO: *const ::core::ffi::c_char =
 /// might also be a useful choice.
 ///
 /// If unset (the default), SDL will not specify an input preset at all, which
-/// lets the system choose. This is usually the correct thing to do unless
-/// your app is having problems.
+/// lets the system choose. This is usually the correct thing to do unless your
+/// app is having problems.
 ///
 /// This hint should be set before a recording audio device is opened.
 ///
@@ -133,6 +133,27 @@ pub const SDL_HINT_ANDROID_AAUDIO_INPUT_PRESET: *const ::core::ffi::c_char =
 /// This hint is available since SDL 3.2.0.
 pub const SDL_HINT_ANDROID_TRAP_BACK_BUTTON: *const ::core::ffi::c_char =
     c"SDL_ANDROID_TRAP_BACK_BUTTON".as_ptr();
+
+/// A variable to control whether we allow persistent folder access on Android
+/// when using the SDL select folder dialog.
+///
+/// If set to `1`, the selected folder will be accessible persistently across
+/// app launches. That allows the user to only have to select the directory
+/// once, and then the app can access it again in the future without needing to
+/// ask the user to select it again.
+///
+/// The variable can be set to the following values:
+///
+/// - "0": Persistent folder access is not allowed. (default)
+/// - "1": Persistent folder access is allowed.
+///
+/// This hint should be set before the SDL folder selection dialog is shown,
+/// and can be changed between dialog invocations.
+///
+/// ## Availability
+/// This hint is available since SDL 3.6.0.
+pub const SDL_HINT_ANDROID_ALLOW_PERSISTENT_FOLDER_ACCESS: *const ::core::ffi::c_char =
+    c"SDL_ANDROID_ALLOW_PERSISTENT_FOLDER_ACCESS".as_ptr();
 
 /// A variable setting the app ID string.
 ///
@@ -204,6 +225,28 @@ pub const SDL_HINT_APPLE_TV_CONTROLLER_UI_EVENTS: *const ::core::ffi::c_char =
 pub const SDL_HINT_APPLE_TV_REMOTE_ALLOW_ROTATION: *const ::core::ffi::c_char =
     c"SDL_APPLE_TV_REMOTE_ALLOW_ROTATION".as_ptr();
 
+/// A variable controlling whether the Apple TV remote's touchpad swipe gesture
+/// recognizers are installed.
+///
+/// On tvOS SDL installs UISwipeGestureRecognizers so that swipes on the
+/// remote's touchpad generate arrow-key events, which is convenient for apps
+/// that do not process touch directly. These recognizers cancel the underlying
+/// touches when they fire, which interferes with apps that implement their own
+/// handling of the remote touchpad's touch events.
+///
+/// The variable can be set to the following values:
+///
+/// - "0": The swipe gesture recognizers are not installed; raw touch events
+///   are delivered without being cancelled.
+/// - "1": The swipe gesture recognizers are installed. (default)
+///
+/// This hint should be set before a window is created.
+///
+/// ## Availability
+/// This hint is available since SDL 3.6.0.
+pub const SDL_HINT_APPLE_TV_REMOTE_SWIPE_GESTURES: *const ::core::ffi::c_char =
+    c"SDL_APPLE_TV_REMOTE_SWIPE_GESTURES".as_ptr();
+
 /// Specify the default ALSA audio device name.
 ///
 /// This variable is a specific audio device to open when the "default" audio
@@ -267,9 +310,9 @@ pub const SDL_HINT_AUDIO_ALSA_DEFAULT_RECORDING_DEVICE: *const ::core::ffi::c_ch
 ///
 /// The variable can be set to the following values:
 ///
+/// - "playback": Use the AVAudioSessionCategoryPlayback category. (default)
 /// - "ambient": Use the AVAudioSessionCategoryAmbient audio category, will be
-///   muted by the phone mute switch (default)
-/// - "playback": Use the AVAudioSessionCategoryPlayback category.
+///   muted by the phone mute switch.
 ///
 /// For more information, see Apple's documentation:
 /// <https://developer.apple.com/library/content/documentation/Audio/Conceptual/AudioSessionProgrammingGuide/AudioSessionCategoriesandModes/AudioSessionCategoriesandModes.html>
@@ -284,7 +327,8 @@ pub const SDL_HINT_AUDIO_CATEGORY: *const ::core::ffi::c_char = c"SDL_AUDIO_CATE
 ///
 /// If the application doesn't specify the audio channel count when opening the
 /// device, this hint can be used to specify a default channel count that will
-/// be used. This defaults to "1" for recording and "2" for playback devices.
+/// be used. If the application didn't specify and this hint isn't set, SDL
+/// will choose a reasonable value.
 ///
 /// This hint should be set before an audio device is opened.
 ///
@@ -477,6 +521,23 @@ pub const SDL_HINT_AUDIO_DISK_TIMESCALE: *const ::core::ffi::c_char =
 /// This hint is available since SDL 3.2.0.
 pub const SDL_HINT_AUDIO_DRIVER: *const ::core::ffi::c_char = c"SDL_AUDIO_DRIVER".as_ptr();
 
+/// Specify whether this audio stream should duck other audio.
+///
+/// On Apple platforms, this hint controls whether other audio streams are
+/// ducked (reduced in volume) while your application is in the foreground.
+///
+/// The variable can be set to the following values:
+///
+/// - "0": Other audio will not be ducked. (default)
+/// - "1": Other audio will be ducked.
+///
+/// This hint should be set before an audio device is opened.
+///
+/// ## Availability
+/// This hint is available since SDL 3.6.0.
+pub const SDL_HINT_AUDIO_DUCK_OTHERS: *const ::core::ffi::c_char =
+    c"SDL_AUDIO_DUCK_OTHERS".as_ptr();
+
 /// A variable controlling the audio rate when using the dummy audio driver.
 ///
 /// The dummy audio driver normally simulates real-time for the audio rate that
@@ -494,7 +555,8 @@ pub const SDL_HINT_AUDIO_DUMMY_TIMESCALE: *const ::core::ffi::c_char =
 ///
 /// If the application doesn't specify the audio format when opening the
 /// device, this hint can be used to specify a default format that will be
-/// used.
+/// used. If the application didn't specify and this hint isn't set, SDL will
+/// choose a reasonable value.
 ///
 /// The variable can be set to the following values:
 ///
@@ -520,7 +582,8 @@ pub const SDL_HINT_AUDIO_FORMAT: *const ::core::ffi::c_char = c"SDL_AUDIO_FORMAT
 ///
 /// If the application doesn't specify the audio frequency when opening the
 /// device, this hint can be used to specify a default frequency that will be
-/// used. This defaults to "44100".
+/// used. If the application didn't specify and this hint isn't set, SDL will
+/// choose a reasonable value.
 ///
 /// This hint should be set before an audio device is opened.
 ///
@@ -642,6 +705,7 @@ pub const SDL_HINT_CAMERA_DRIVER: *const ::core::ffi::c_char = c"SDL_CAMERA_DRIV
 /// - "avx512f"
 /// - "arm-simd"
 /// - "neon"
+/// - "sve2"
 /// - "lsx"
 /// - "lasx"
 ///
@@ -694,6 +758,34 @@ pub const SDL_HINT_JOYSTICK_DIRECTINPUT: *const ::core::ffi::c_char =
 pub const SDL_HINT_FILE_DIALOG_DRIVER: *const ::core::ffi::c_char =
     c"SDL_FILE_DIALOG_DRIVER".as_ptr();
 
+/// A variable that controls whether D-Bus portal interfaces are preferred over
+/// non-portal interfaces.
+///
+/// Some functionality in SDL (screensaver inhibition and notifications) uses
+/// D-Bus interfaces that have both a portal, and non-portal interface. When
+/// not running in a secure sandbox, SDL will first attempt to use the
+/// non-portal interface, then fall back to the portal interface if the former
+/// is unavailable. In a known secure sandbox environment, such as Flatpak or
+/// Snap, SDL will first attempt to use the portal interface. When enabled,
+/// this hint forces SDL to attempt using the portal interface first, even when
+/// not running in a known secure sandbox environment.
+///
+/// This is intended for debugging, and should not be enabled by default in
+/// shipping applications and games.
+///
+/// The variable can be set to the following values:
+///
+/// - "0": The appropriate interface will be auto-detected (default)
+/// - "1": Portal interfaces will be preferred, even when not running in a
+///   secure sandbox
+///
+/// This hint should be set before SDL is initialized.
+///
+/// ## Availability
+/// This hint is available since SDL 3.6.0.
+pub const SDL_HINT_DBUS_PREFER_PORTALS: *const ::core::ffi::c_char =
+    c"SDL_DBUS_PREFER_PORTALS".as_ptr();
+
 /// Override for [`SDL_GetDisplayUsableBounds()`].
 ///
 /// If set, this hint will override the expected results for
@@ -711,6 +803,23 @@ pub const SDL_HINT_FILE_DIALOG_DRIVER: *const ::core::ffi::c_char =
 /// This hint is available since SDL 3.2.0.
 pub const SDL_HINT_DISPLAY_USABLE_BOUNDS: *const ::core::ffi::c_char =
     c"SDL_DISPLAY_USABLE_BOUNDS".as_ptr();
+
+/// A variable that enables a fast framebuffer path on DOS.
+///
+/// When set to "1", [`SDL_UpdateWindowSurface()`] copies the system-RAM surface
+/// directly to VRAM and skips software cursor compositing and vsync.
+///
+/// The variable can be set to the following values:
+///
+/// - "0": Use the normal path with cursor compositing and vsync. (default)
+/// - "1": Use the fast direct-to-VRAM path when available.
+///
+/// This hint must be set before the first call to [`SDL_GetWindowSurface()`].
+///
+/// ## Availability
+/// This hint is available since SDL 3.6.0.
+pub const SDL_HINT_DOS_ALLOW_DIRECT_FRAMEBUFFER: *const ::core::ffi::c_char =
+    c"SDL_DOS_ALLOW_DIRECT_FRAMEBUFFER".as_ptr();
 
 /// Set the level of checking for invalid parameters passed to SDL functions.
 ///
@@ -1151,6 +1260,22 @@ pub const SDL_HINT_HIDAPI_UDEV: *const ::core::ffi::c_char = c"SDL_HIDAPI_UDEV".
 /// This hint is available since SDL 3.2.0.
 pub const SDL_HINT_GPU_DRIVER: *const ::core::ffi::c_char = c"SDL_GPU_DRIVER".as_ptr();
 
+/// A variable that specifies the library name to use when loading the OpenXR
+/// loader.
+///
+/// By default, SDL will try the system default name, but on some platforms
+/// like Windows, debug builds of the OpenXR loader have a different name, and
+/// are not always directly compatible with release applications. Setting this
+/// hint allows you to compensate for this difference in your app when
+/// applicable.
+///
+/// This hint should be set before the OpenXR loader is loaded. For example,
+/// creating an OpenXR GPU device will load the OpenXR loader.
+///
+/// ## Availability
+/// This hint is available since SDL 3.6.0.
+pub const SDL_HINT_OPENXR_LIBRARY: *const ::core::ffi::c_char = c"SDL_OPENXR_LIBRARY".as_ptr();
+
 /// A variable to control whether [`SDL_hid_enumerate()`] enumerates all HID
 /// devices or only controllers.
 ///
@@ -1284,6 +1409,47 @@ pub const SDL_HINT_JOYSTICK_ARCADESTICK_DEVICES: *const ::core::ffi::c_char =
 pub const SDL_HINT_JOYSTICK_ARCADESTICK_DEVICES_EXCLUDED: *const ::core::ffi::c_char =
     c"SDL_JOYSTICK_ARCADESTICK_DEVICES_EXCLUDED".as_ptr();
 
+/// A variable controlling whether a separate thread should be used for
+/// joystick detection and updates.
+///
+/// If this is enabled, joystick initialization will return immediately.
+/// Connected joysticks and gamepads will not be immediately visible, they will
+/// come in as hotplug events in the background. [`SDL_UpdateJoysticks()`] will
+/// also return immediately and joystick state will be updated asynchronously
+/// in the background. Joystick and gamepad events are delivered off the main
+/// thread.
+///
+/// If you enable this hint, you should not hold the joystick lock while
+/// quitting the joystick subsystem.
+///
+/// The variable can be set to the following values:
+///
+/// - "0": A separate thread is not used. (default)
+/// - "1": A separate thread is used for joystick updates.
+///
+/// This hint should be set before SDL is initialized.
+///
+/// ## Availability
+/// This hint is available since SDL 3.6.0.
+pub const SDL_HINT_JOYSTICK_ASYNC: *const ::core::ffi::c_char = c"SDL_JOYSTICK_ASYNC".as_ptr();
+
+/// A variable controlling the polling interval for asynchronous joystick
+/// updates.
+///
+/// If this hint is set to "-1" (the default), asynchronous joystick updates
+/// will be triggered when the event loop runs. Otherwise this value is the
+/// polling interval, in milliseconds, for asynchronous joystick updates.
+///
+/// Regardless of the value of this hint, you can trigger an update at a
+/// specific time using [`SDL_UpdateJoysticks()`]
+///
+/// This hint can be set anytime.
+///
+/// ## Availability
+/// This hint is available since SDL 3.6.0.
+pub const SDL_HINT_JOYSTICK_ASYNC_UPDATE_INTERVAL: *const ::core::ffi::c_char =
+    c"SDL_JOYSTICK_ASYNC_UPDATE_INTERVAL".as_ptr();
+
 /// A variable containing a list of devices that should not be considered
 /// joysticks.
 ///
@@ -1331,6 +1497,23 @@ pub const SDL_HINT_JOYSTICK_BLACKLIST_DEVICES_EXCLUDED: *const ::core::ffi::c_ch
 /// ## Availability
 /// This hint is available since SDL 3.2.0.
 pub const SDL_HINT_JOYSTICK_DEVICE: *const ::core::ffi::c_char = c"SDL_JOYSTICK_DEVICE".as_ptr();
+
+/// A variable containing a list of drum style controllers.
+///
+/// The format of the string is a comma separated list of USB VID/PID pairs in
+/// hexadecimal form, e.g.
+///
+/// `0xAAAA/0xBBBB,0xCCCC/0xDDDD`
+///
+/// The variable can also take the form of "@file", in which case the named
+/// file will be loaded and interpreted as the value of the variable.
+///
+/// This hint can be set anytime.
+///
+/// ## Availability
+/// This hint is available since SDL 3.6.0.
+pub const SDL_HINT_JOYSTICK_DRUM_DEVICES: *const ::core::ffi::c_char =
+    c"SDL_JOYSTICK_DRUM_DEVICES".as_ptr();
 
 /// A variable controlling whether enhanced reports should be used for
 /// controllers when using the HIDAPI driver.
@@ -1401,9 +1584,7 @@ pub const SDL_HINT_JOYSTICK_FLIGHTSTICK_DEVICES_EXCLUDED: *const ::core::ffi::c_
 /// The variable can be set to the following values:
 ///
 /// - "0": GameInput is not used.
-/// - "1": GameInput is used.
-///
-/// The default is "1" on GDK platforms, and "0" otherwise.
+/// - "1": GameInput is used. (default)
 ///
 /// This hint should be set before SDL is initialized.
 ///
@@ -1412,18 +1593,16 @@ pub const SDL_HINT_JOYSTICK_FLIGHTSTICK_DEVICES_EXCLUDED: *const ::core::ffi::c_
 pub const SDL_HINT_JOYSTICK_GAMEINPUT: *const ::core::ffi::c_char =
     c"SDL_JOYSTICK_GAMEINPUT".as_ptr();
 
-/// A variable controlling whether GameInput should be used for handling
-/// GIP devices that require raw report processing, but aren't supported
-/// by HIDRAW, such as Xbox One Guitars.
+/// A variable controlling whether GameInput should be used for handling GIP
+/// devices that require raw report processing, but aren't supported by HIDRAW,
+/// such as Xbox One Guitars.
 ///
 /// Note that this is only supported with GameInput 3 or newer.
 ///
 /// The variable can be set to the following values:
 ///
 /// - "0": GameInput is not used to handle raw GIP devices.
-/// - "1": GameInput is used.
-///
-/// The default is "1" when using GameInput 3 or newer, and is "0" otherwise.
+/// - "1": GameInput is used. (default)
 ///
 /// This hint should be set before SDL is initialized.
 ///
@@ -1470,6 +1649,23 @@ pub const SDL_HINT_JOYSTICK_GAMECUBE_DEVICES: *const ::core::ffi::c_char =
 /// This hint is available since SDL 3.2.0.
 pub const SDL_HINT_JOYSTICK_GAMECUBE_DEVICES_EXCLUDED: *const ::core::ffi::c_char =
     c"SDL_JOYSTICK_GAMECUBE_DEVICES_EXCLUDED".as_ptr();
+
+/// A variable containing a list of guitar style controllers.
+///
+/// The format of the string is a comma separated list of USB VID/PID pairs in
+/// hexadecimal form, e.g.
+///
+/// `0xAAAA/0xBBBB,0xCCCC/0xDDDD`
+///
+/// The variable can also take the form of "@file", in which case the named
+/// file will be loaded and interpreted as the value of the variable.
+///
+/// This hint can be set anytime.
+///
+/// ## Availability
+/// This hint is available since SDL 3.6.0.
+pub const SDL_HINT_JOYSTICK_GUITAR_DEVICES: *const ::core::ffi::c_char =
+    c"SDL_JOYSTICK_GUITAR_DEVICES".as_ptr();
 
 /// A variable controlling whether the HIDAPI joystick drivers should be used.
 ///
@@ -1902,6 +2098,23 @@ pub const SDL_HINT_JOYSTICK_HIDAPI_ZUIKI: *const ::core::ffi::c_char =
 pub const SDL_HINT_JOYSTICK_HIDAPI_FLYDIGI: *const ::core::ffi::c_char =
     c"SDL_JOYSTICK_HIDAPI_FLYDIGI".as_ptr();
 
+/// A variable controlling whether the HIDAPI driver for GameSir controllers
+/// should be used.
+///
+/// The variable can be set to the following values:
+///
+/// - "0": HIDAPI driver is not used.
+/// - "1": HIDAPI driver is used.
+///
+/// The default is the value of [`SDL_HINT_JOYSTICK_HIDAPI`].
+///
+/// This hint should be set before initializing joysticks and gamepads.
+///
+/// ## Availability
+/// This hint is available since SDL 3.6.0.
+pub const SDL_HINT_JOYSTICK_HIDAPI_GAMESIR: *const ::core::ffi::c_char =
+    c"SDL_JOYSTICK_HIDAPI_GAMESIR".as_ptr();
+
 /// A variable controlling whether the HIDAPI driver for Nintendo Switch
 /// controllers should be used.
 ///
@@ -2148,8 +2361,8 @@ pub const SDL_HINT_JOYSTICK_HIDAPI_GIP: *const ::core::ffi::c_char =
 /// - "0": Assume this is a generic controller.
 /// - "1": Reset the controller to get metadata.
 ///
-/// By default the controller is reset. This is so we can properly detect
-/// the controller type.
+/// By default the controller is reset. This is so we can properly detect the
+/// controller type.
 ///
 /// This hint should be set before initializing joysticks and gamepads.
 ///
@@ -2250,38 +2463,6 @@ pub const SDL_HINT_JOYSTICK_LINUX_HAT_DEADZONES: *const ::core::ffi::c_char =
 /// This hint is available since SDL 3.2.0.
 pub const SDL_HINT_JOYSTICK_MFI: *const ::core::ffi::c_char = c"SDL_JOYSTICK_MFI".as_ptr();
 
-/// A variable controlling whether the RAWINPUT joystick drivers should be used
-/// for better handling XInput-capable devices.
-///
-/// The variable can be set to the following values:
-///
-/// - "0": RAWINPUT drivers are not used. (default)
-/// - "1": RAWINPUT drivers are used.
-///
-/// This hint should be set before SDL is initialized.
-///
-/// ## Availability
-/// This hint is available since SDL 3.2.0.
-pub const SDL_HINT_JOYSTICK_RAWINPUT: *const ::core::ffi::c_char =
-    c"SDL_JOYSTICK_RAWINPUT".as_ptr();
-
-/// A variable controlling whether the RAWINPUT driver should pull correlated
-/// data from XInput.
-///
-/// The variable can be set to the following values:
-///
-/// - "0": RAWINPUT driver will only use data from raw input APIs.
-/// - "1": RAWINPUT driver will also pull data from XInput and
-///   Windows.Gaming.Input, providing better trigger axes, guide button
-///   presses, and rumble support for Xbox controllers. (default)
-///
-/// This hint should be set before a gamepad is opened.
-///
-/// ## Availability
-/// This hint is available since SDL 3.2.0.
-pub const SDL_HINT_JOYSTICK_RAWINPUT_CORRELATE_XINPUT: *const ::core::ffi::c_char =
-    c"SDL_JOYSTICK_RAWINPUT_CORRELATE_XINPUT".as_ptr();
-
 /// A variable controlling whether the ROG Chakram mice should show up as
 /// joysticks.
 ///
@@ -2296,20 +2477,6 @@ pub const SDL_HINT_JOYSTICK_RAWINPUT_CORRELATE_XINPUT: *const ::core::ffi::c_cha
 /// This hint is available since SDL 3.2.0.
 pub const SDL_HINT_JOYSTICK_ROG_CHAKRAM: *const ::core::ffi::c_char =
     c"SDL_JOYSTICK_ROG_CHAKRAM".as_ptr();
-
-/// A variable controlling whether a separate thread should be used for
-/// handling joystick detection and raw input messages on Windows.
-///
-/// The variable can be set to the following values:
-///
-/// - "0": A separate thread is not used.
-/// - "1": A separate thread is used for handling raw input messages. (default)
-///
-/// This hint should be set before SDL is initialized.
-///
-/// ## Availability
-/// This hint is available since SDL 3.2.0.
-pub const SDL_HINT_JOYSTICK_THREAD: *const ::core::ffi::c_char = c"SDL_JOYSTICK_THREAD".as_ptr();
 
 /// A variable containing a list of throttle style controllers.
 ///
@@ -2348,20 +2515,6 @@ pub const SDL_HINT_JOYSTICK_THROTTLE_DEVICES: *const ::core::ffi::c_char =
 /// This hint is available since SDL 3.2.0.
 pub const SDL_HINT_JOYSTICK_THROTTLE_DEVICES_EXCLUDED: *const ::core::ffi::c_char =
     c"SDL_JOYSTICK_THROTTLE_DEVICES_EXCLUDED".as_ptr();
-
-/// A variable controlling whether Windows.Gaming.Input should be used for
-/// controller handling.
-///
-/// The variable can be set to the following values:
-///
-/// - "0": WGI is not used. (default)
-/// - "1": WGI is used.
-///
-/// This hint should be set before SDL is initialized.
-///
-/// ## Availability
-/// This hint is available since SDL 3.2.0.
-pub const SDL_HINT_JOYSTICK_WGI: *const ::core::ffi::c_char = c"SDL_JOYSTICK_WGI".as_ptr();
 
 /// A variable containing a list of wheel style controllers.
 ///
@@ -2571,9 +2724,14 @@ pub const SDL_HINT_LOGGING: *const ::core::ffi::c_char = c"SDL_LOGGING".as_ptr()
 ///
 /// The variable can be set to the following values:
 ///
-/// - "0": The application is brought to the foreground when launched.
+/// - "0": The application asks to be brought to the foreground when launched.
 ///   (default)
 /// - "1": The application may remain in the background when launched.
+///
+/// On macOS 14 and later, activation is cooperative: if the user has switched
+/// to another application since launching this one, macOS may leave this
+/// application in the background. Applications launched from Finder, the Dock
+/// or `open` are brought to the foreground by the system.
 ///
 /// This hint needs to be set before [`SDL_Init()`].
 ///
@@ -2661,6 +2819,25 @@ pub const SDL_HINT_MAC_OPTION_AS_ALT: *const ::core::ffi::c_char =
 pub const SDL_HINT_MAC_SCROLL_MOMENTUM: *const ::core::ffi::c_char =
     c"SDL_MAC_SCROLL_MOMENTUM".as_ptr();
 
+/// A variable controlling whether the GCMouse API will be used on macOS.
+///
+/// On supported versions of macOS, GCMouse is usually a better way to read
+/// mouse input, but may cause problems in some scenarios (remote control
+/// software that wants to send non-GCMouse input events, etc).
+///
+/// When GCMouse is disabled, SDL will use standard Cocoa mouse events.
+///
+/// The variable can be set to the following values:
+///
+/// - "0": GCMouse won't be used. (default)
+/// - "1": GCMouse will be used if available.
+///
+/// This hint needs to be set before [`SDL_Init()`].
+///
+/// ## Availability
+/// This hint is available since SDL 3.6.0.
+pub const SDL_HINT_MAC_USE_GCMOUSE: *const ::core::ffi::c_char = c"SDL_MAC_USE_GCMOUSE".as_ptr();
+
 /// A variable controlling whether holding down a key will repeat the pressed
 /// key or open the accents menu on macOS.
 ///
@@ -2686,7 +2863,19 @@ pub const SDL_HINT_MAC_PRESS_AND_HOLD: *const ::core::ffi::c_char =
 /// There are other strings that have special meaning. If set to "waitevent",
 /// [`SDL_AppIterate`] will not be called until new event(s) have arrived (and been
 /// processed by [`SDL_AppEvent`]). This can be useful for apps that are completely
-/// idle except in response to input.
+/// idle except in response to input. As of SDL 3.6.0, SDL will allow a single
+/// call to [`SDL_AppIterate`] to proceed without an event immediately after this
+/// hint is set to "waitevent", so apps can have a minimum of activity, perhaps
+/// to render an initial image to a window before the user has otherwise
+/// interacted with the app.
+///
+/// In SDL 3.6.0, the "waitevent" option has been extended: you can specify
+/// "waitevent:X" where X is the maximum time to wait in milliseconds (whereas
+/// "waitevent" is an infinite wait for events). If the timeout expires,
+/// [`SDL_AppIterate`] will be called once before going back to waiting. This
+/// allows apps to have a fast response when something happens, the ability to
+/// still perform occasional upkeep when nothing happens, and not use CPU time
+/// while otherwise waiting for input.
 ///
 /// On some platforms, or if you are using [`SDL_main`] instead of [`SDL_AppIterate`],
 /// this hint is ignored. When the hint can be used, it is allowed to be
@@ -2997,11 +3186,13 @@ pub const SDL_HINT_EGL_LIBRARY: *const ::core::ffi::c_char = c"SDL_EGL_LIBRARY".
 /// whether SDL follows this default behaviour or will always load an OpenGL ES
 /// library.
 ///
-/// Circumstances where this is useful include - Testing an app with a
-/// particular OpenGL ES implementation, e.g ANGLE, or emulator, e.g. those
-/// from ARM, Imagination or Qualcomm. - Resolving OpenGL ES function addresses
-/// at link time by linking with the OpenGL ES library instead of querying them
-/// at run time with [`SDL_GL_GetProcAddress()`].
+/// Circumstances where this is useful include:
+///
+/// - Testing an app with a particular OpenGL ES implementation, e.g ANGLE, or
+///   emulator, e.g. those from ARM, Imagination or Qualcomm.
+/// - Resolving OpenGL ES function addresses at link time by linking with the
+///   OpenGL ES library instead of querying them at run time with
+///   [`SDL_GL_GetProcAddress()`].
 ///
 /// Caution: for an application to work with the default behaviour across
 /// different OpenGL drivers it must query the OpenGL ES function addresses at
@@ -3061,17 +3252,6 @@ pub const SDL_HINT_OPENGL_ES_DRIVER: *const ::core::ffi::c_char = c"SDL_OPENGL_E
 pub const SDL_HINT_OPENGL_FORCE_SRGB_FRAMEBUFFER: *const ::core::ffi::c_char =
     c"SDL_OPENGL_FORCE_SRGB_FRAMEBUFFER".as_ptr();
 
-/// Mechanism to specify openvr_api library location
-///
-/// By default, when using the OpenVR driver, it will search for the API
-/// library in the current folder. But, if you wish to use a system API you can
-/// specify that by using this hint. This should be the full or relative path
-/// to a .dll on Windows or .so on Linux.
-///
-/// ## Availability
-/// This hint is available since SDL 3.2.0.
-pub const SDL_HINT_OPENVR_LIBRARY: *const ::core::ffi::c_char = c"SDL_OPENVR_LIBRARY".as_ptr();
-
 /// A variable controlling which orientations are allowed on iOS/Android.
 ///
 /// In some circumstances it is necessary to be able to explicitly control
@@ -3083,6 +3263,10 @@ pub const SDL_HINT_OPENVR_LIBRARY: *const ::core::ffi::c_char = c"SDL_OPENVR_LIB
 /// - "LandscapeRight"
 /// - "Portrait"
 /// - "PortraitUpsideDown"
+///
+/// If this hint isn't set, Android uses the orientation from the activity's
+/// android:screenOrientation in the manifest, if any, and iOS uses the
+/// orientations from the application's Info.plist.
 ///
 /// This hint should be set before SDL is initialized.
 ///
@@ -3511,6 +3695,24 @@ pub const SDL_HINT_STORAGE_TITLE_DRIVER: *const ::core::ffi::c_char =
 pub const SDL_HINT_STORAGE_USER_DRIVER: *const ::core::ffi::c_char =
     c"SDL_STORAGE_USER_DRIVER".as_ptr();
 
+/// A variable controlling the spacing between the on-screen keyboard and text
+/// input areas.
+///
+/// This is the space, in window coordinates, to keep between the bottom of the
+/// text input area and the top of the on-screen keyboard when the view is
+/// moved to keep the text input area visible. This defaults to 0.
+///
+/// This hint sets the default value of
+/// [`SDL_PROP_TEXTINPUT_KEYBOARD_MARGIN_NUMBER`].
+///
+/// This hint should be set before calling [`SDL_StartTextInput()`] or
+/// [`SDL_StartTextInputWithProperties()`].
+///
+/// ## Availability
+/// This hint is available since SDL 3.6.0.
+pub const SDL_HINT_TEXTINPUT_KEYBOARD_MARGIN: *const ::core::ffi::c_char =
+    c"SDL_TEXTINPUT_KEYBOARD_MARGIN".as_ptr();
+
 /// Specifies whether [`SDL_THREAD_PRIORITY_TIME_CRITICAL`] should be treated as
 /// realtime.
 ///
@@ -3741,6 +3943,30 @@ pub const SDL_HINT_VIDEO_DUMMY_SAVE_FRAMES: *const ::core::ffi::c_char =
 pub const SDL_HINT_VIDEO_EGL_ALLOW_GETDISPLAY_FALLBACK: *const ::core::ffi::c_char =
     c"SDL_VIDEO_EGL_ALLOW_GETDISPLAY_FALLBACK".as_ptr();
 
+/// Let EGL use more specific swapinterval hints.
+///
+/// This hint is only used if the video subsystem is using EGL for OpenGL
+/// context management, and the EGL context supports the
+/// EGL_EXT_swap_tearing_hint extension. This lets the app specify the value
+/// for EGL_SWAP_TEARING_HINT_EXT in addition to the normal swap interval
+/// value.
+///
+/// Most apps should not set this hint. SDL will do the normal thing with
+/// standard calls to [`SDL_GL_SetSwapInterval`] by default.
+///
+/// The variable can be set to one of the following values:
+///
+/// - "async": Use EGL_SWAP_TEARING_HINT_ASYNC_EXT.
+/// - "vsync": Use EGL_SWAP_TEARING_HINT_VSYNC_EXT.
+/// - "default": Use EGL_SWAP_TEARING_HINT_DEFAULT_EXT.
+///
+/// This hint should be set before calling [`SDL_GL_SetSwapInterval`].
+///
+/// ## Availability
+/// This hint is available since SDL 3.6.0.
+pub const SDL_HINT_VIDEO_EGL_SWAP_TEARING_HINT: *const ::core::ffi::c_char =
+    c"SDL_VIDEO_EGL_SWAP_TEARING_HINT".as_ptr();
+
 /// A variable controlling whether the OpenGL context should be created with
 /// EGL.
 ///
@@ -3941,9 +4167,8 @@ pub const SDL_HINT_VIDEO_WAYLAND_MODE_EMULATION: *const ::core::ffi::c_char =
 /// The variable can be set to the following values:
 ///
 /// - "aspect" - Video modes will be displayed scaled, in their proper aspect
-///   ratio, with black bars.
+///   ratio, with black bars. (default)
 /// - "stretch" - Video modes will be scaled to fill the entire display.
-///   (default)
 /// - "none" - Video modes will be displayed as 1:1 with no scaling.
 ///
 /// This hint should be set before creating a window.
@@ -4039,13 +4264,15 @@ pub const SDL_HINT_VIDEO_WIN_D3DCOMPILER: *const ::core::ffi::c_char =
 /// If set, this can result in smoother window resizing when rendering using
 /// OpenGL, however, there are some conditions:
 ///
-///  - It is only activated on windows created with the [`SDL_WINDOW_OPENGL`] flag
-///    (windows using an SDL OpenGL renderer have this automatically set).
-///  - When activated, presentation must be done with `SDL_GL_SwapWindow()`
-///    (`SDL_RenderPresent()` calls this internally for OpenGL renderers as well).
+/// - It is only activated on windows created with the [`SDL_WINDOW_OPENGL`] flag
+///   (windows using an SDL OpenGL renderer have this automatically set).
+/// - When activated, presentation must be done with `SDL_GL_SwapWindow()`
+///   (`SDL_RenderPresent()` calls this internally for OpenGL renderers as
+///   well).
 ///
 /// Enabling this and presenting via an external mechanism will result in sync
-/// requests not being acked, and hangs and other odd window behavior may result.
+/// requests not being acked, and hangs and other odd window behavior may
+/// result.
 ///
 /// The variable can be set to the following values:
 ///
@@ -4164,6 +4391,21 @@ pub const SDL_HINT_VIDEO_X11_WINDOW_VISUALID: *const ::core::ffi::c_char =
 /// ## Availability
 /// This hint is available since SDL 3.2.0.
 pub const SDL_HINT_VIDEO_X11_XRANDR: *const ::core::ffi::c_char = c"SDL_VIDEO_X11_XRANDR".as_ptr();
+
+/// A variable controlling whether the HDR headroom slider should be shown in
+/// the visionOS window settings.
+///
+/// The variable can be set to the following values:
+///
+/// - "0": The HDR headroom slider is not shown. (default)
+/// - "1": The HDR headroom slider is shown.
+///
+/// This hint should be set before SDL is initialized.
+///
+/// ## Availability
+/// This hint is available since SDL 3.6.0.
+pub const SDL_HINT_VISIONOS_HDR_HEADROOM_UI: *const ::core::ffi::c_char =
+    c"SDL_VISIONOS_HDR_HEADROOM_UI".as_ptr();
 
 /// A variable controlling whether touch should be enabled on the back panel of
 /// the PlayStation Vita.
@@ -4553,7 +4795,8 @@ pub const SDL_HINT_WINDOWS_RAW_KEYBOARD_EXCLUDE_HOTKEYS: *const ::core::ffi::c_c
 ///
 /// This enables the window to still receive input even if not in foreground.
 ///
-/// Focused windows that receive text input will still prevent input events from triggering.
+/// Focused windows that receive text input will still prevent input events
+/// from triggering.
 ///
 /// - "0": Input is not received when not in focus or foreground. (default)
 /// - "1": Input will be received even when not in focus or foreground.
@@ -4564,6 +4807,30 @@ pub const SDL_HINT_WINDOWS_RAW_KEYBOARD_EXCLUDE_HOTKEYS: *const ::core::ffi::c_c
 /// This hint is available since SDL 3.4.4.
 pub const SDL_HINT_WINDOWS_RAW_KEYBOARD_INPUTSINK: *const ::core::ffi::c_char =
     c"SDL_WINDOWS_RAW_KEYBOARD_INPUTSINK".as_ptr();
+
+/// A variable controlling whether the RIDEV_NOLEGACY flag is set when enabling
+/// Windows raw mouse events.
+///
+/// If RIDEV_NOLEGACY is set, then Windows mouse events will not be sent for
+/// mouse motion while relative mode is enabled. This improves performance when
+/// players are using high DPI mice, but should be disabled while showing
+/// custom assert dialogs in your application code.
+///
+/// Caution: Windows will not see mouse button releases in relative mode with
+/// this active. This means you should not enable relative mode while a mouse
+/// button is currently pressed.
+///
+/// - "0": Windows mouse events will be generated while relative motion is
+///   enabled. (default)
+/// - "1": Windows mouse events will not be generated while relative motion is
+///   enabled.
+///
+/// This hint can be set anytime.
+///
+/// ## Availability
+/// This hint is available since SDL 3.6.0.
+pub const SDL_HINT_WINDOWS_RAW_MOUSE_NOLEGACY: *const ::core::ffi::c_char =
+    c"SDL_WINDOWS_RAW_MOUSE_NOLEGACY".as_ptr();
 
 /// A variable controlling whether SDL uses Kernel Semaphores on Windows.
 ///

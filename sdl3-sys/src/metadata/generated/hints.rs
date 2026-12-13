@@ -48,7 +48,7 @@ pub const METADATA_SDL_HINT_ANDROID_AAUDIO_INPUT_PRESET: Hint = Hint {
     short_name: "ANDROID_AAUDIO_INPUT_PRESET",
     value: crate::hints::SDL_HINT_ANDROID_AAUDIO_INPUT_PRESET,
     doc: Some(
-        "A variable to control Android's AAudio input preset.\n\nThis hint only applies to SDL's \"aaudio\" backend on Android 9+ devices.\n\nSome devices choose the wrong microphone by default (between the one meant\nto be spoken in when the phone is held to the user's ear for a phone call,\nor an external microphone that's meant to be used when recording video),\nor have DSP effects applied to the recorded audio, and changing the input\npreset can help control this.\n\nThis can be any number that maps to an `AAUDIO_INPUT_PRESET_*` enum from\nthe Android NDK headers. The most reasonable choices are 5 (\"camcorder\",\nfor external microphones) and 7 (\"voice communication\", for speaking\ndirectly into the device like a mobile phone). 6 (\"voice recognition\")\nmight also be a useful choice.\n\nIf unset (the default), SDL will not specify an input preset at all, which\nlets the system choose. This is usually the correct thing to do unless\nyour app is having problems.\n\nThis hint should be set before a recording audio device is opened.\n\n## Availability\nThis hint is available since SDL 3.4.16.\n",
+        "A variable to control Android's AAudio input preset.\n\nThis hint only applies to SDL's \"aaudio\" backend on Android 9+ devices.\n\nSome devices choose the wrong microphone by default (between the one meant\nto be spoken in when the phone is held to the user's ear for a phone call,\nor an external microphone that's meant to be used when recording video), or\nhave DSP effects applied to the recorded audio, and changing the input\npreset can help control this.\n\nThis can be any number that maps to an `AAUDIO_INPUT_PRESET_*` enum from\nthe Android NDK headers. The most reasonable choices are 5 (\"camcorder\",\nfor external microphones) and 7 (\"voice communication\", for speaking\ndirectly into the device like a mobile phone). 6 (\"voice recognition\")\nmight also be a useful choice.\n\nIf unset (the default), SDL will not specify an input preset at all, which\nlets the system choose. This is usually the correct thing to do unless your\napp is having problems.\n\nThis hint should be set before a recording audio device is opened.\n\n## Availability\nThis hint is available since SDL 3.4.16.\n",
     ),
     available_since: Some(SDL_VERSIONNUM(3, 4, 16)),
 };
@@ -61,6 +61,16 @@ pub const METADATA_SDL_HINT_ANDROID_TRAP_BACK_BUTTON: Hint = Hint {
         "A variable to control whether we trap the Android back button to handle it\nmanually.\n\nThis is necessary for the right mouse button to work on some Android\ndevices, or to be able to trap the back button for use in your code\nreliably. If this hint is true, the back button will show up as an\n[`SDL_EVENT_KEY_DOWN`] / [`SDL_EVENT_KEY_UP`] pair with a keycode of\n[`SDL_SCANCODE_AC_BACK`].\n\nThe variable can be set to the following values:\n\n- \"0\": Back button will be handled as usual for system. (default)\n- \"1\": Back button will be trapped, allowing you to handle the key press\nmanually. (This will also let right mouse click work on systems where the\nright mouse button functions as back.)\n\nThis hint can be set anytime.\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
+};
+pub const METADATA_SDL_HINT_ANDROID_ALLOW_PERSISTENT_FOLDER_ACCESS: Hint = Hint {
+    module: "hints",
+    name: "SDL_HINT_ANDROID_ALLOW_PERSISTENT_FOLDER_ACCESS",
+    short_name: "ANDROID_ALLOW_PERSISTENT_FOLDER_ACCESS",
+    value: crate::hints::SDL_HINT_ANDROID_ALLOW_PERSISTENT_FOLDER_ACCESS,
+    doc: Some(
+        "A variable to control whether we allow persistent folder access on Android\nwhen using the SDL select folder dialog.\n\nIf set to `1`, the selected folder will be accessible persistently across\napp launches. That allows the user to only have to select the directory\nonce, and then the app can access it again in the future without needing to\nask the user to select it again.\n\nThe variable can be set to the following values:\n\n- \"0\": Persistent folder access is not allowed. (default)\n- \"1\": Persistent folder access is allowed.\n\nThis hint should be set before the SDL folder selection dialog is shown,\nand can be changed between dialog invocations.\n\n## Availability\nThis hint is available since SDL 3.6.0.\n",
+    ),
+    available_since: Some(SDL_VERSIONNUM(3, 6, 0)),
 };
 pub const METADATA_SDL_HINT_APP_ID: Hint = Hint {
     module: "hints",
@@ -102,6 +112,16 @@ pub const METADATA_SDL_HINT_APPLE_TV_REMOTE_ALLOW_ROTATION: Hint = Hint {
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
 };
+pub const METADATA_SDL_HINT_APPLE_TV_REMOTE_SWIPE_GESTURES: Hint = Hint {
+    module: "hints",
+    name: "SDL_HINT_APPLE_TV_REMOTE_SWIPE_GESTURES",
+    short_name: "APPLE_TV_REMOTE_SWIPE_GESTURES",
+    value: crate::hints::SDL_HINT_APPLE_TV_REMOTE_SWIPE_GESTURES,
+    doc: Some(
+        "A variable controlling whether the Apple TV remote's touchpad swipe gesture\nrecognizers are installed.\n\nOn tvOS SDL installs UISwipeGestureRecognizers so that swipes on the\nremote's touchpad generate arrow-key events, which is convenient for apps\nthat do not process touch directly. These recognizers cancel the underlying\ntouches when they fire, which interferes with apps that implement their own\nhandling of the remote touchpad's touch events.\n\nThe variable can be set to the following values:\n\n- \"0\": The swipe gesture recognizers are not installed; raw touch events\nare delivered without being cancelled.\n- \"1\": The swipe gesture recognizers are installed. (default)\n\nThis hint should be set before a window is created.\n\n## Availability\nThis hint is available since SDL 3.6.0.\n",
+    ),
+    available_since: Some(SDL_VERSIONNUM(3, 6, 0)),
+};
 pub const METADATA_SDL_HINT_AUDIO_ALSA_DEFAULT_DEVICE: Hint = Hint {
     module: "hints",
     name: "SDL_HINT_AUDIO_ALSA_DEFAULT_DEVICE",
@@ -138,7 +158,7 @@ pub const METADATA_SDL_HINT_AUDIO_CATEGORY: Hint = Hint {
     short_name: "AUDIO_CATEGORY",
     value: crate::hints::SDL_HINT_AUDIO_CATEGORY,
     doc: Some(
-        "A variable controlling the audio category on iOS and macOS.\n\nThe variable can be set to the following values:\n\n- \"ambient\": Use the AVAudioSessionCategoryAmbient audio category, will be\nmuted by the phone mute switch (default)\n- \"playback\": Use the AVAudioSessionCategoryPlayback category.\n\nFor more information, see Apple's documentation:\n<https://developer.apple.com/library/content/documentation/Audio/Conceptual/AudioSessionProgrammingGuide/AudioSessionCategoriesandModes/AudioSessionCategoriesandModes.html>\n\nThis hint should be set before an audio device is opened.\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
+        "A variable controlling the audio category on iOS and macOS.\n\nThe variable can be set to the following values:\n\n- \"playback\": Use the AVAudioSessionCategoryPlayback category. (default)\n- \"ambient\": Use the AVAudioSessionCategoryAmbient audio category, will be\nmuted by the phone mute switch.\n\nFor more information, see Apple's documentation:\n<https://developer.apple.com/library/content/documentation/Audio/Conceptual/AudioSessionProgrammingGuide/AudioSessionCategoriesandModes/AudioSessionCategoriesandModes.html>\n\nThis hint should be set before an audio device is opened.\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
 };
@@ -148,7 +168,7 @@ pub const METADATA_SDL_HINT_AUDIO_CHANNELS: Hint = Hint {
     short_name: "AUDIO_CHANNELS",
     value: crate::hints::SDL_HINT_AUDIO_CHANNELS,
     doc: Some(
-        "A variable controlling the default audio channel count.\n\nIf the application doesn't specify the audio channel count when opening the\ndevice, this hint can be used to specify a default channel count that will\nbe used. This defaults to \"1\" for recording and \"2\" for playback devices.\n\nThis hint should be set before an audio device is opened.\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
+        "A variable controlling the default audio channel count.\n\nIf the application doesn't specify the audio channel count when opening the\ndevice, this hint can be used to specify a default channel count that will\nbe used. If the application didn't specify and this hint isn't set, SDL\nwill choose a reasonable value.\n\nThis hint should be set before an audio device is opened.\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
 };
@@ -242,6 +262,16 @@ pub const METADATA_SDL_HINT_AUDIO_DRIVER: Hint = Hint {
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
 };
+pub const METADATA_SDL_HINT_AUDIO_DUCK_OTHERS: Hint = Hint {
+    module: "hints",
+    name: "SDL_HINT_AUDIO_DUCK_OTHERS",
+    short_name: "AUDIO_DUCK_OTHERS",
+    value: crate::hints::SDL_HINT_AUDIO_DUCK_OTHERS,
+    doc: Some(
+        "Specify whether this audio stream should duck other audio.\n\nOn Apple platforms, this hint controls whether other audio streams are\nducked (reduced in volume) while your application is in the foreground.\n\nThe variable can be set to the following values:\n\n- \"0\": Other audio will not be ducked. (default)\n- \"1\": Other audio will be ducked.\n\nThis hint should be set before an audio device is opened.\n\n## Availability\nThis hint is available since SDL 3.6.0.\n",
+    ),
+    available_since: Some(SDL_VERSIONNUM(3, 6, 0)),
+};
 pub const METADATA_SDL_HINT_AUDIO_DUMMY_TIMESCALE: Hint = Hint {
     module: "hints",
     name: "SDL_HINT_AUDIO_DUMMY_TIMESCALE",
@@ -258,7 +288,7 @@ pub const METADATA_SDL_HINT_AUDIO_FORMAT: Hint = Hint {
     short_name: "AUDIO_FORMAT",
     value: crate::hints::SDL_HINT_AUDIO_FORMAT,
     doc: Some(
-        "A variable controlling the default audio format.\n\nIf the application doesn't specify the audio format when opening the\ndevice, this hint can be used to specify a default format that will be\nused.\n\nThe variable can be set to the following values:\n\n- \"U8\": Unsigned 8-bit audio\n- \"S8\": Signed 8-bit audio\n- \"S16LE\": Signed 16-bit little-endian audio\n- \"S16BE\": Signed 16-bit big-endian audio\n- \"S16\": Signed 16-bit native-endian audio (default)\n- \"S32LE\": Signed 32-bit little-endian audio\n- \"S32BE\": Signed 32-bit big-endian audio\n- \"S32\": Signed 32-bit native-endian audio\n- \"F32LE\": Floating point little-endian audio\n- \"F32BE\": Floating point big-endian audio\n- \"F32\": Floating point native-endian audio\n\nThis hint should be set before an audio device is opened.\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
+        "A variable controlling the default audio format.\n\nIf the application doesn't specify the audio format when opening the\ndevice, this hint can be used to specify a default format that will be\nused. If the application didn't specify and this hint isn't set, SDL will\nchoose a reasonable value.\n\nThe variable can be set to the following values:\n\n- \"U8\": Unsigned 8-bit audio\n- \"S8\": Signed 8-bit audio\n- \"S16LE\": Signed 16-bit little-endian audio\n- \"S16BE\": Signed 16-bit big-endian audio\n- \"S16\": Signed 16-bit native-endian audio (default)\n- \"S32LE\": Signed 32-bit little-endian audio\n- \"S32BE\": Signed 32-bit big-endian audio\n- \"S32\": Signed 32-bit native-endian audio\n- \"F32LE\": Floating point little-endian audio\n- \"F32BE\": Floating point big-endian audio\n- \"F32\": Floating point native-endian audio\n\nThis hint should be set before an audio device is opened.\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
 };
@@ -268,7 +298,7 @@ pub const METADATA_SDL_HINT_AUDIO_FREQUENCY: Hint = Hint {
     short_name: "AUDIO_FREQUENCY",
     value: crate::hints::SDL_HINT_AUDIO_FREQUENCY,
     doc: Some(
-        "A variable controlling the default audio frequency.\n\nIf the application doesn't specify the audio frequency when opening the\ndevice, this hint can be used to specify a default frequency that will be\nused. This defaults to \"44100\".\n\nThis hint should be set before an audio device is opened.\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
+        "A variable controlling the default audio frequency.\n\nIf the application doesn't specify the audio frequency when opening the\ndevice, this hint can be used to specify a default frequency that will be\nused. If the application didn't specify and this hint isn't set, SDL will\nchoose a reasonable value.\n\nThis hint should be set before an audio device is opened.\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
 };
@@ -328,7 +358,7 @@ pub const METADATA_SDL_HINT_CPU_FEATURE_MASK: Hint = Hint {
     short_name: "CPU_FEATURE_MASK",
     value: crate::hints::SDL_HINT_CPU_FEATURE_MASK,
     doc: Some(
-        "A variable that limits what CPU features are available.\n\nBy default, SDL marks all features the current CPU supports as available.\nThis hint allows the enabled features to be limited to a subset.\n\nWhen the hint is unset, or empty, SDL will enable all detected CPU\nfeatures.\n\nThe variable can be set to a comma separated list containing the following\nitems:\n\n- \"all\"\n- \"altivec\"\n- \"sse\"\n- \"sse2\"\n- \"sse3\"\n- \"sse41\"\n- \"sse42\"\n- \"avx\"\n- \"avx2\"\n- \"avx512f\"\n- \"arm-simd\"\n- \"neon\"\n- \"lsx\"\n- \"lasx\"\n\nThe items can be prefixed by '+'/'-' to add/remove features.\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
+        "A variable that limits what CPU features are available.\n\nBy default, SDL marks all features the current CPU supports as available.\nThis hint allows the enabled features to be limited to a subset.\n\nWhen the hint is unset, or empty, SDL will enable all detected CPU\nfeatures.\n\nThe variable can be set to a comma separated list containing the following\nitems:\n\n- \"all\"\n- \"altivec\"\n- \"sse\"\n- \"sse2\"\n- \"sse3\"\n- \"sse41\"\n- \"sse42\"\n- \"avx\"\n- \"avx2\"\n- \"avx512f\"\n- \"arm-simd\"\n- \"neon\"\n- \"sve2\"\n- \"lsx\"\n- \"lasx\"\n\nThe items can be prefixed by '+'/'-' to add/remove features.\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
 };
@@ -352,6 +382,16 @@ pub const METADATA_SDL_HINT_FILE_DIALOG_DRIVER: Hint = Hint {
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
 };
+pub const METADATA_SDL_HINT_DBUS_PREFER_PORTALS: Hint = Hint {
+    module: "hints",
+    name: "SDL_HINT_DBUS_PREFER_PORTALS",
+    short_name: "DBUS_PREFER_PORTALS",
+    value: crate::hints::SDL_HINT_DBUS_PREFER_PORTALS,
+    doc: Some(
+        "A variable that controls whether D-Bus portal interfaces are preferred over\nnon-portal interfaces.\n\nSome functionality in SDL (screensaver inhibition and notifications) uses\nD-Bus interfaces that have both a portal, and non-portal interface. When\nnot running in a secure sandbox, SDL will first attempt to use the\nnon-portal interface, then fall back to the portal interface if the former\nis unavailable. In a known secure sandbox environment, such as Flatpak or\nSnap, SDL will first attempt to use the portal interface. When enabled,\nthis hint forces SDL to attempt using the portal interface first, even when\nnot running in a known secure sandbox environment.\n\nThis is intended for debugging, and should not be enabled by default in\nshipping applications and games.\n\nThe variable can be set to the following values:\n\n- \"0\": The appropriate interface will be auto-detected (default)\n- \"1\": Portal interfaces will be preferred, even when not running in a\nsecure sandbox\n\nThis hint should be set before SDL is initialized.\n\n## Availability\nThis hint is available since SDL 3.6.0.\n",
+    ),
+    available_since: Some(SDL_VERSIONNUM(3, 6, 0)),
+};
 pub const METADATA_SDL_HINT_DISPLAY_USABLE_BOUNDS: Hint = Hint {
     module: "hints",
     name: "SDL_HINT_DISPLAY_USABLE_BOUNDS",
@@ -361,6 +401,16 @@ pub const METADATA_SDL_HINT_DISPLAY_USABLE_BOUNDS: Hint = Hint {
         "Override for [`SDL_GetDisplayUsableBounds()`].\n\nIf set, this hint will override the expected results for\n[`SDL_GetDisplayUsableBounds()`] for display index 0. Generally you don't want\nto do this, but this allows an embedded system to request that some of the\nscreen be reserved for other uses when paired with a well-behaved\napplication.\n\nThe contents of this hint must be 4 comma-separated integers, the first is\nthe bounds x, then y, width and height, in that order.\n\nThis hint can be set anytime.\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
+};
+pub const METADATA_SDL_HINT_DOS_ALLOW_DIRECT_FRAMEBUFFER: Hint = Hint {
+    module: "hints",
+    name: "SDL_HINT_DOS_ALLOW_DIRECT_FRAMEBUFFER",
+    short_name: "DOS_ALLOW_DIRECT_FRAMEBUFFER",
+    value: crate::hints::SDL_HINT_DOS_ALLOW_DIRECT_FRAMEBUFFER,
+    doc: Some(
+        "A variable that enables a fast framebuffer path on DOS.\n\nWhen set to \"1\", [`SDL_UpdateWindowSurface()`] copies the system-RAM surface\ndirectly to VRAM and skips software cursor compositing and vsync.\n\nThe variable can be set to the following values:\n\n- \"0\": Use the normal path with cursor compositing and vsync. (default)\n- \"1\": Use the fast direct-to-VRAM path when available.\n\nThis hint must be set before the first call to [`SDL_GetWindowSurface()`].\n\n## Availability\nThis hint is available since SDL 3.6.0.\n",
+    ),
+    available_since: Some(SDL_VERSIONNUM(3, 6, 0)),
 };
 pub const METADATA_SDL_HINT_INVALID_PARAM_CHECKS: Hint = Hint {
     module: "hints",
@@ -622,6 +672,16 @@ pub const METADATA_SDL_HINT_GPU_DRIVER: Hint = Hint {
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
 };
+pub const METADATA_SDL_HINT_OPENXR_LIBRARY: Hint = Hint {
+    module: "hints",
+    name: "SDL_HINT_OPENXR_LIBRARY",
+    short_name: "OPENXR_LIBRARY",
+    value: crate::hints::SDL_HINT_OPENXR_LIBRARY,
+    doc: Some(
+        "A variable that specifies the library name to use when loading the OpenXR\nloader.\n\nBy default, SDL will try the system default name, but on some platforms\nlike Windows, debug builds of the OpenXR loader have a different name, and\nare not always directly compatible with release applications. Setting this\nhint allows you to compensate for this difference in your app when\napplicable.\n\nThis hint should be set before the OpenXR loader is loaded. For example,\ncreating an OpenXR GPU device will load the OpenXR loader.\n\n## Availability\nThis hint is available since SDL 3.6.0.\n",
+    ),
+    available_since: Some(SDL_VERSIONNUM(3, 6, 0)),
+};
 pub const METADATA_SDL_HINT_HIDAPI_ENUMERATE_ONLY_CONTROLLERS: Hint = Hint {
     module: "hints",
     name: "SDL_HINT_HIDAPI_ENUMERATE_ONLY_CONTROLLERS",
@@ -692,6 +752,26 @@ pub const METADATA_SDL_HINT_JOYSTICK_ARCADESTICK_DEVICES_EXCLUDED: Hint = Hint {
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
 };
+pub const METADATA_SDL_HINT_JOYSTICK_ASYNC: Hint = Hint {
+    module: "hints",
+    name: "SDL_HINT_JOYSTICK_ASYNC",
+    short_name: "JOYSTICK_ASYNC",
+    value: crate::hints::SDL_HINT_JOYSTICK_ASYNC,
+    doc: Some(
+        "A variable controlling whether a separate thread should be used for\njoystick detection and updates.\n\nIf this is enabled, joystick initialization will return immediately.\nConnected joysticks and gamepads will not be immediately visible, they will\ncome in as hotplug events in the background. [`SDL_UpdateJoysticks()`] will\nalso return immediately and joystick state will be updated asynchronously\nin the background. Joystick and gamepad events are delivered off the main\nthread.\n\nIf you enable this hint, you should not hold the joystick lock while\nquitting the joystick subsystem.\n\nThe variable can be set to the following values:\n\n- \"0\": A separate thread is not used. (default)\n- \"1\": A separate thread is used for joystick updates.\n\nThis hint should be set before SDL is initialized.\n\n## Availability\nThis hint is available since SDL 3.6.0.\n",
+    ),
+    available_since: Some(SDL_VERSIONNUM(3, 6, 0)),
+};
+pub const METADATA_SDL_HINT_JOYSTICK_ASYNC_UPDATE_INTERVAL: Hint = Hint {
+    module: "hints",
+    name: "SDL_HINT_JOYSTICK_ASYNC_UPDATE_INTERVAL",
+    short_name: "JOYSTICK_ASYNC_UPDATE_INTERVAL",
+    value: crate::hints::SDL_HINT_JOYSTICK_ASYNC_UPDATE_INTERVAL,
+    doc: Some(
+        "A variable controlling the polling interval for asynchronous joystick\nupdates.\n\nIf this hint is set to \"-1\" (the default), asynchronous joystick updates\nwill be triggered when the event loop runs. Otherwise this value is the\npolling interval, in milliseconds, for asynchronous joystick updates.\n\nRegardless of the value of this hint, you can trigger an update at a\nspecific time using [`SDL_UpdateJoysticks()`]\n\nThis hint can be set anytime.\n\n## Availability\nThis hint is available since SDL 3.6.0.\n",
+    ),
+    available_since: Some(SDL_VERSIONNUM(3, 6, 0)),
+};
 pub const METADATA_SDL_HINT_JOYSTICK_BLACKLIST_DEVICES: Hint = Hint {
     module: "hints",
     name: "SDL_HINT_JOYSTICK_BLACKLIST_DEVICES",
@@ -721,6 +801,16 @@ pub const METADATA_SDL_HINT_JOYSTICK_DEVICE: Hint = Hint {
         "A variable containing a comma separated list of devices to open as\njoysticks.\n\nThis variable is currently only used by the Linux joystick driver.\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
+};
+pub const METADATA_SDL_HINT_JOYSTICK_DRUM_DEVICES: Hint = Hint {
+    module: "hints",
+    name: "SDL_HINT_JOYSTICK_DRUM_DEVICES",
+    short_name: "JOYSTICK_DRUM_DEVICES",
+    value: crate::hints::SDL_HINT_JOYSTICK_DRUM_DEVICES,
+    doc: Some(
+        "A variable containing a list of drum style controllers.\n\nThe format of the string is a comma separated list of USB VID/PID pairs in\nhexadecimal form, e.g.\n\n`0xAAAA/0xBBBB,0xCCCC/0xDDDD`\n\nThe variable can also take the form of \"@file\", in which case the named\nfile will be loaded and interpreted as the value of the variable.\n\nThis hint can be set anytime.\n\n## Availability\nThis hint is available since SDL 3.6.0.\n",
+    ),
+    available_since: Some(SDL_VERSIONNUM(3, 6, 0)),
 };
 pub const METADATA_SDL_HINT_JOYSTICK_ENHANCED_REPORTS: Hint = Hint {
     module: "hints",
@@ -758,7 +848,7 @@ pub const METADATA_SDL_HINT_JOYSTICK_GAMEINPUT: Hint = Hint {
     short_name: "JOYSTICK_GAMEINPUT",
     value: crate::hints::SDL_HINT_JOYSTICK_GAMEINPUT,
     doc: Some(
-        "A variable controlling whether GameInput should be used for controller\nhandling on Windows.\n\nThe variable can be set to the following values:\n\n- \"0\": GameInput is not used.\n- \"1\": GameInput is used.\n\nThe default is \"1\" on GDK platforms, and \"0\" otherwise.\n\nThis hint should be set before SDL is initialized.\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
+        "A variable controlling whether GameInput should be used for controller\nhandling on Windows.\n\nThe variable can be set to the following values:\n\n- \"0\": GameInput is not used.\n- \"1\": GameInput is used. (default)\n\nThis hint should be set before SDL is initialized.\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
 };
@@ -768,7 +858,7 @@ pub const METADATA_SDL_HINT_JOYSTICK_GAMEINPUT_RAW: Hint = Hint {
     short_name: "JOYSTICK_GAMEINPUT_RAW",
     value: crate::hints::SDL_HINT_JOYSTICK_GAMEINPUT_RAW,
     doc: Some(
-        "A variable controlling whether GameInput should be used for handling\nGIP devices that require raw report processing, but aren't supported\nby HIDRAW, such as Xbox One Guitars.\n\nNote that this is only supported with GameInput 3 or newer.\n\nThe variable can be set to the following values:\n\n- \"0\": GameInput is not used to handle raw GIP devices.\n- \"1\": GameInput is used.\n\nThe default is \"1\" when using GameInput 3 or newer, and is \"0\" otherwise.\n\nThis hint should be set before SDL is initialized.\n\n## Availability\nThis hint is available since SDL 3.4.4.\n",
+        "A variable controlling whether GameInput should be used for handling GIP\ndevices that require raw report processing, but aren't supported by HIDRAW,\nsuch as Xbox One Guitars.\n\nNote that this is only supported with GameInput 3 or newer.\n\nThe variable can be set to the following values:\n\n- \"0\": GameInput is not used to handle raw GIP devices.\n- \"1\": GameInput is used. (default)\n\nThis hint should be set before SDL is initialized.\n\n## Availability\nThis hint is available since SDL 3.4.4.\n",
     ),
     available_since: Some(SDL_VERSIONNUM(3, 4, 4)),
 };
@@ -791,6 +881,16 @@ pub const METADATA_SDL_HINT_JOYSTICK_GAMECUBE_DEVICES_EXCLUDED: Hint = Hint {
         "A variable containing a list of devices known not to have a GameCube form\nfactor.\n\nThis will override [`SDL_HINT_JOYSTICK_GAMECUBE_DEVICES`] and the built in\ndevice list.\n\nThe format of the string is a comma separated list of USB VID/PID pairs in\nhexadecimal form, e.g.\n\n`0xAAAA/0xBBBB,0xCCCC/0xDDDD`\n\nThe variable can also take the form of \"@file\", in which case the named\nfile will be loaded and interpreted as the value of the variable.\n\nThis hint can be set anytime.\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
+};
+pub const METADATA_SDL_HINT_JOYSTICK_GUITAR_DEVICES: Hint = Hint {
+    module: "hints",
+    name: "SDL_HINT_JOYSTICK_GUITAR_DEVICES",
+    short_name: "JOYSTICK_GUITAR_DEVICES",
+    value: crate::hints::SDL_HINT_JOYSTICK_GUITAR_DEVICES,
+    doc: Some(
+        "A variable containing a list of guitar style controllers.\n\nThe format of the string is a comma separated list of USB VID/PID pairs in\nhexadecimal form, e.g.\n\n`0xAAAA/0xBBBB,0xCCCC/0xDDDD`\n\nThe variable can also take the form of \"@file\", in which case the named\nfile will be loaded and interpreted as the value of the variable.\n\nThis hint can be set anytime.\n\n## Availability\nThis hint is available since SDL 3.6.0.\n",
+    ),
+    available_since: Some(SDL_VERSIONNUM(3, 6, 0)),
 };
 pub const METADATA_SDL_HINT_JOYSTICK_HIDAPI: Hint = Hint {
     module: "hints",
@@ -1042,6 +1142,16 @@ pub const METADATA_SDL_HINT_JOYSTICK_HIDAPI_FLYDIGI: Hint = Hint {
     ),
     available_since: Some(SDL_VERSIONNUM(3, 4, 0)),
 };
+pub const METADATA_SDL_HINT_JOYSTICK_HIDAPI_GAMESIR: Hint = Hint {
+    module: "hints",
+    name: "SDL_HINT_JOYSTICK_HIDAPI_GAMESIR",
+    short_name: "JOYSTICK_HIDAPI_GAMESIR",
+    value: crate::hints::SDL_HINT_JOYSTICK_HIDAPI_GAMESIR,
+    doc: Some(
+        "A variable controlling whether the HIDAPI driver for GameSir controllers\nshould be used.\n\nThe variable can be set to the following values:\n\n- \"0\": HIDAPI driver is not used.\n- \"1\": HIDAPI driver is used.\n\nThe default is the value of [`SDL_HINT_JOYSTICK_HIDAPI`].\n\nThis hint should be set before initializing joysticks and gamepads.\n\n## Availability\nThis hint is available since SDL 3.6.0.\n",
+    ),
+    available_since: Some(SDL_VERSIONNUM(3, 6, 0)),
+};
 pub const METADATA_SDL_HINT_JOYSTICK_HIDAPI_SWITCH: Hint = Hint {
     module: "hints",
     name: "SDL_HINT_JOYSTICK_HIDAPI_SWITCH",
@@ -1188,7 +1298,7 @@ pub const METADATA_SDL_HINT_JOYSTICK_HIDAPI_GIP_RESET_FOR_METADATA: Hint = Hint 
     short_name: "JOYSTICK_HIDAPI_GIP_RESET_FOR_METADATA",
     value: crate::hints::SDL_HINT_JOYSTICK_HIDAPI_GIP_RESET_FOR_METADATA,
     doc: Some(
-        "A variable controlling whether the new HIDAPI driver for wired Xbox One\n(GIP) controllers should reset the controller if it can't get the metadata\nfrom the controller.\n\nThe variable can be set to the following values:\n\n- \"0\": Assume this is a generic controller.\n- \"1\": Reset the controller to get metadata.\n\nBy default the controller is reset. This is so we can properly detect\nthe controller type.\n\nThis hint should be set before initializing joysticks and gamepads.\n\n## Availability\nThis hint is available since SDL 3.4.0.\n",
+        "A variable controlling whether the new HIDAPI driver for wired Xbox One\n(GIP) controllers should reset the controller if it can't get the metadata\nfrom the controller.\n\nThe variable can be set to the following values:\n\n- \"0\": Assume this is a generic controller.\n- \"1\": Reset the controller to get metadata.\n\nBy default the controller is reset. This is so we can properly detect the\ncontroller type.\n\nThis hint should be set before initializing joysticks and gamepads.\n\n## Availability\nThis hint is available since SDL 3.4.0.\n",
     ),
     available_since: Some(SDL_VERSIONNUM(3, 4, 0)),
 };
@@ -1252,26 +1362,6 @@ pub const METADATA_SDL_HINT_JOYSTICK_MFI: Hint = Hint {
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
 };
-pub const METADATA_SDL_HINT_JOYSTICK_RAWINPUT: Hint = Hint {
-    module: "hints",
-    name: "SDL_HINT_JOYSTICK_RAWINPUT",
-    short_name: "JOYSTICK_RAWINPUT",
-    value: crate::hints::SDL_HINT_JOYSTICK_RAWINPUT,
-    doc: Some(
-        "A variable controlling whether the RAWINPUT joystick drivers should be used\nfor better handling XInput-capable devices.\n\nThe variable can be set to the following values:\n\n- \"0\": RAWINPUT drivers are not used. (default)\n- \"1\": RAWINPUT drivers are used.\n\nThis hint should be set before SDL is initialized.\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
-    ),
-    available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
-};
-pub const METADATA_SDL_HINT_JOYSTICK_RAWINPUT_CORRELATE_XINPUT: Hint = Hint {
-    module: "hints",
-    name: "SDL_HINT_JOYSTICK_RAWINPUT_CORRELATE_XINPUT",
-    short_name: "JOYSTICK_RAWINPUT_CORRELATE_XINPUT",
-    value: crate::hints::SDL_HINT_JOYSTICK_RAWINPUT_CORRELATE_XINPUT,
-    doc: Some(
-        "A variable controlling whether the RAWINPUT driver should pull correlated\ndata from XInput.\n\nThe variable can be set to the following values:\n\n- \"0\": RAWINPUT driver will only use data from raw input APIs.\n- \"1\": RAWINPUT driver will also pull data from XInput and\nWindows.Gaming.Input, providing better trigger axes, guide button\npresses, and rumble support for Xbox controllers. (default)\n\nThis hint should be set before a gamepad is opened.\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
-    ),
-    available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
-};
 pub const METADATA_SDL_HINT_JOYSTICK_ROG_CHAKRAM: Hint = Hint {
     module: "hints",
     name: "SDL_HINT_JOYSTICK_ROG_CHAKRAM",
@@ -1279,16 +1369,6 @@ pub const METADATA_SDL_HINT_JOYSTICK_ROG_CHAKRAM: Hint = Hint {
     value: crate::hints::SDL_HINT_JOYSTICK_ROG_CHAKRAM,
     doc: Some(
         "A variable controlling whether the ROG Chakram mice should show up as\njoysticks.\n\nThe variable can be set to the following values:\n\n- \"0\": ROG Chakram mice do not show up as joysticks. (default)\n- \"1\": ROG Chakram mice show up as joysticks.\n\nThis hint should be set before SDL is initialized.\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
-    ),
-    available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
-};
-pub const METADATA_SDL_HINT_JOYSTICK_THREAD: Hint = Hint {
-    module: "hints",
-    name: "SDL_HINT_JOYSTICK_THREAD",
-    short_name: "JOYSTICK_THREAD",
-    value: crate::hints::SDL_HINT_JOYSTICK_THREAD,
-    doc: Some(
-        "A variable controlling whether a separate thread should be used for\nhandling joystick detection and raw input messages on Windows.\n\nThe variable can be set to the following values:\n\n- \"0\": A separate thread is not used.\n- \"1\": A separate thread is used for handling raw input messages. (default)\n\nThis hint should be set before SDL is initialized.\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
 };
@@ -1309,16 +1389,6 @@ pub const METADATA_SDL_HINT_JOYSTICK_THROTTLE_DEVICES_EXCLUDED: Hint = Hint {
     value: crate::hints::SDL_HINT_JOYSTICK_THROTTLE_DEVICES_EXCLUDED,
     doc: Some(
         "A variable containing a list of devices that are not throttle style\ncontrollers.\n\nThis will override [`SDL_HINT_JOYSTICK_THROTTLE_DEVICES`] and the built in\ndevice list.\n\nThe format of the string is a comma separated list of USB VID/PID pairs in\nhexadecimal form, e.g.\n\n`0xAAAA/0xBBBB,0xCCCC/0xDDDD`\n\nThe variable can also take the form of \"@file\", in which case the named\nfile will be loaded and interpreted as the value of the variable.\n\nThis hint can be set anytime.\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
-    ),
-    available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
-};
-pub const METADATA_SDL_HINT_JOYSTICK_WGI: Hint = Hint {
-    module: "hints",
-    name: "SDL_HINT_JOYSTICK_WGI",
-    short_name: "JOYSTICK_WGI",
-    value: crate::hints::SDL_HINT_JOYSTICK_WGI,
-    doc: Some(
-        "A variable controlling whether Windows.Gaming.Input should be used for\ncontroller handling.\n\nThe variable can be set to the following values:\n\n- \"0\": WGI is not used. (default)\n- \"1\": WGI is used.\n\nThis hint should be set before SDL is initialized.\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
 };
@@ -1418,7 +1488,7 @@ pub const METADATA_SDL_HINT_MAC_BACKGROUND_APP: Hint = Hint {
     short_name: "MAC_BACKGROUND_APP",
     value: crate::hints::SDL_HINT_MAC_BACKGROUND_APP,
     doc: Some(
-        "A variable controlling whether to force the application to become the\nforeground process when launched on macOS.\n\nThe variable can be set to the following values:\n\n- \"0\": The application is brought to the foreground when launched.\n(default)\n- \"1\": The application may remain in the background when launched.\n\nThis hint needs to be set before [`SDL_Init()`].\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
+        "A variable controlling whether to force the application to become the\nforeground process when launched on macOS.\n\nThe variable can be set to the following values:\n\n- \"0\": The application asks to be brought to the foreground when launched.\n(default)\n- \"1\": The application may remain in the background when launched.\n\nOn macOS 14 and later, activation is cooperative: if the user has switched\nto another application since launching this one, macOS may leave this\napplication in the background. Applications launched from Finder, the Dock\nor `open` are brought to the foreground by the system.\n\nThis hint needs to be set before [`SDL_Init()`].\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
 };
@@ -1462,6 +1532,16 @@ pub const METADATA_SDL_HINT_MAC_SCROLL_MOMENTUM: Hint = Hint {
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
 };
+pub const METADATA_SDL_HINT_MAC_USE_GCMOUSE: Hint = Hint {
+    module: "hints",
+    name: "SDL_HINT_MAC_USE_GCMOUSE",
+    short_name: "MAC_USE_GCMOUSE",
+    value: crate::hints::SDL_HINT_MAC_USE_GCMOUSE,
+    doc: Some(
+        "A variable controlling whether the GCMouse API will be used on macOS.\n\nOn supported versions of macOS, GCMouse is usually a better way to read\nmouse input, but may cause problems in some scenarios (remote control\nsoftware that wants to send non-GCMouse input events, etc).\n\nWhen GCMouse is disabled, SDL will use standard Cocoa mouse events.\n\nThe variable can be set to the following values:\n\n- \"0\": GCMouse won't be used. (default)\n- \"1\": GCMouse will be used if available.\n\nThis hint needs to be set before [`SDL_Init()`].\n\n## Availability\nThis hint is available since SDL 3.6.0.\n",
+    ),
+    available_since: Some(SDL_VERSIONNUM(3, 6, 0)),
+};
 pub const METADATA_SDL_HINT_MAC_PRESS_AND_HOLD: Hint = Hint {
     module: "hints",
     name: "SDL_HINT_MAC_PRESS_AND_HOLD",
@@ -1478,7 +1558,7 @@ pub const METADATA_SDL_HINT_MAIN_CALLBACK_RATE: Hint = Hint {
     short_name: "MAIN_CALLBACK_RATE",
     value: crate::hints::SDL_HINT_MAIN_CALLBACK_RATE,
     doc: Some(
-        "Request [`SDL_AppIterate()`] be called at a specific rate.\n\nIf this is set to a number, it represents Hz, so \"60\" means try to iterate\n60 times per second. \"0\" means to iterate as fast as possible. Negative\nvalues are illegal, but reserved, in case they are useful in a future\nrevision of SDL.\n\nThere are other strings that have special meaning. If set to \"waitevent\",\n[`SDL_AppIterate`] will not be called until new event(s) have arrived (and been\nprocessed by [`SDL_AppEvent`]). This can be useful for apps that are completely\nidle except in response to input.\n\nOn some platforms, or if you are using [`SDL_main`] instead of [`SDL_AppIterate`],\nthis hint is ignored. When the hint can be used, it is allowed to be\nchanged at any time.\n\nThis defaults to 0, and specifying NULL for the hint's value will restore\nthe default.\n\nThis doesn't have to be an integer value. For example, \"59.94\" won't be\nrounded to an integer rate; the digits after the decimal are actually\nrespected.\n\nThis hint can be set anytime.\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
+        "Request [`SDL_AppIterate()`] be called at a specific rate.\n\nIf this is set to a number, it represents Hz, so \"60\" means try to iterate\n60 times per second. \"0\" means to iterate as fast as possible. Negative\nvalues are illegal, but reserved, in case they are useful in a future\nrevision of SDL.\n\nThere are other strings that have special meaning. If set to \"waitevent\",\n[`SDL_AppIterate`] will not be called until new event(s) have arrived (and been\nprocessed by [`SDL_AppEvent`]). This can be useful for apps that are completely\nidle except in response to input. As of SDL 3.6.0, SDL will allow a single\ncall to [`SDL_AppIterate`] to proceed without an event immediately after this\nhint is set to \"waitevent\", so apps can have a minimum of activity, perhaps\nto render an initial image to a window before the user has otherwise\ninteracted with the app.\n\nIn SDL 3.6.0, the \"waitevent\" option has been extended: you can specify\n\"waitevent:X\" where X is the maximum time to wait in milliseconds (whereas\n\"waitevent\" is an infinite wait for events). If the timeout expires,\n[`SDL_AppIterate`] will be called once before going back to waiting. This\nallows apps to have a fast response when something happens, the ability to\nstill perform occasional upkeep when nothing happens, and not use CPU time\nwhile otherwise waiting for input.\n\nOn some platforms, or if you are using [`SDL_main`] instead of [`SDL_AppIterate`],\nthis hint is ignored. When the hint can be used, it is allowed to be\nchanged at any time.\n\nThis defaults to 0, and specifying NULL for the hint's value will restore\nthe default.\n\nThis doesn't have to be an integer value. For example, \"59.94\" won't be\nrounded to an integer rate; the digits after the decimal are actually\nrespected.\n\nThis hint can be set anytime.\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
 };
@@ -1668,7 +1748,7 @@ pub const METADATA_SDL_HINT_OPENGL_ES_DRIVER: Hint = Hint {
     short_name: "OPENGL_ES_DRIVER",
     value: crate::hints::SDL_HINT_OPENGL_ES_DRIVER,
     doc: Some(
-        "A variable controlling what driver to use for OpenGL ES contexts.\n\nOn some platforms, currently Windows and X11, OpenGL drivers may support\ncreating contexts with an OpenGL ES profile. By default SDL uses these\nprofiles, when available, otherwise it attempts to load an OpenGL ES\nlibrary, e.g. that provided by the ANGLE project. This variable controls\nwhether SDL follows this default behaviour or will always load an OpenGL ES\nlibrary.\n\nCircumstances where this is useful include - Testing an app with a\nparticular OpenGL ES implementation, e.g ANGLE, or emulator, e.g. those\nfrom ARM, Imagination or Qualcomm. - Resolving OpenGL ES function addresses\nat link time by linking with the OpenGL ES library instead of querying them\nat run time with [`SDL_GL_GetProcAddress()`].\n\nCaution: for an application to work with the default behaviour across\ndifferent OpenGL drivers it must query the OpenGL ES function addresses at\nrun time using [`SDL_GL_GetProcAddress()`].\n\nThis variable is ignored on most platforms because OpenGL ES is native or\nnot supported.\n\nThe variable can be set to the following values:\n\n- \"0\": Use ES profile of OpenGL, if available. (default)\n- \"1\": Load OpenGL ES library using the default library names.\n\nThis hint should be set before SDL is initialized.\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
+        "A variable controlling what driver to use for OpenGL ES contexts.\n\nOn some platforms, currently Windows and X11, OpenGL drivers may support\ncreating contexts with an OpenGL ES profile. By default SDL uses these\nprofiles, when available, otherwise it attempts to load an OpenGL ES\nlibrary, e.g. that provided by the ANGLE project. This variable controls\nwhether SDL follows this default behaviour or will always load an OpenGL ES\nlibrary.\n\nCircumstances where this is useful include:\n\n- Testing an app with a particular OpenGL ES implementation, e.g ANGLE, or\nemulator, e.g. those from ARM, Imagination or Qualcomm.\n- Resolving OpenGL ES function addresses at link time by linking with the\nOpenGL ES library instead of querying them at run time with\n[`SDL_GL_GetProcAddress()`].\n\nCaution: for an application to work with the default behaviour across\ndifferent OpenGL drivers it must query the OpenGL ES function addresses at\nrun time using [`SDL_GL_GetProcAddress()`].\n\nThis variable is ignored on most platforms because OpenGL ES is native or\nnot supported.\n\nThe variable can be set to the following values:\n\n- \"0\": Use ES profile of OpenGL, if available. (default)\n- \"1\": Load OpenGL ES library using the default library names.\n\nThis hint should be set before SDL is initialized.\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
 };
@@ -1682,23 +1762,13 @@ pub const METADATA_SDL_HINT_OPENGL_FORCE_SRGB_FRAMEBUFFER: Hint = Hint {
     ),
     available_since: Some(SDL_VERSIONNUM(3, 4, 2)),
 };
-pub const METADATA_SDL_HINT_OPENVR_LIBRARY: Hint = Hint {
-    module: "hints",
-    name: "SDL_HINT_OPENVR_LIBRARY",
-    short_name: "OPENVR_LIBRARY",
-    value: crate::hints::SDL_HINT_OPENVR_LIBRARY,
-    doc: Some(
-        "Mechanism to specify openvr_api library location\n\nBy default, when using the OpenVR driver, it will search for the API\nlibrary in the current folder. But, if you wish to use a system API you can\nspecify that by using this hint. This should be the full or relative path\nto a .dll on Windows or .so on Linux.\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
-    ),
-    available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
-};
 pub const METADATA_SDL_HINT_ORIENTATIONS: Hint = Hint {
     module: "hints",
     name: "SDL_HINT_ORIENTATIONS",
     short_name: "ORIENTATIONS",
     value: crate::hints::SDL_HINT_ORIENTATIONS,
     doc: Some(
-        "A variable controlling which orientations are allowed on iOS/Android.\n\nIn some circumstances it is necessary to be able to explicitly control\nwhich UI orientations are allowed.\n\nThis variable is a space delimited list of the following values:\n\n- \"LandscapeLeft\"\n- \"LandscapeRight\"\n- \"Portrait\"\n- \"PortraitUpsideDown\"\n\nThis hint should be set before SDL is initialized.\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
+        "A variable controlling which orientations are allowed on iOS/Android.\n\nIn some circumstances it is necessary to be able to explicitly control\nwhich UI orientations are allowed.\n\nThis variable is a space delimited list of the following values:\n\n- \"LandscapeLeft\"\n- \"LandscapeRight\"\n- \"Portrait\"\n- \"PortraitUpsideDown\"\n\nIf this hint isn't set, Android uses the orientation from the activity's\nandroid:screenOrientation in the manifest, if any, and iOS uses the\norientations from the application's Info.plist.\n\nThis hint should be set before SDL is initialized.\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
 };
@@ -1962,6 +2032,16 @@ pub const METADATA_SDL_HINT_STORAGE_USER_DRIVER: Hint = Hint {
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
 };
+pub const METADATA_SDL_HINT_TEXTINPUT_KEYBOARD_MARGIN: Hint = Hint {
+    module: "hints",
+    name: "SDL_HINT_TEXTINPUT_KEYBOARD_MARGIN",
+    short_name: "TEXTINPUT_KEYBOARD_MARGIN",
+    value: crate::hints::SDL_HINT_TEXTINPUT_KEYBOARD_MARGIN,
+    doc: Some(
+        "A variable controlling the spacing between the on-screen keyboard and text\ninput areas.\n\nThis is the space, in window coordinates, to keep between the bottom of the\ntext input area and the top of the on-screen keyboard when the view is\nmoved to keep the text input area visible. This defaults to 0.\n\nThis hint sets the default value of\n[`SDL_PROP_TEXTINPUT_KEYBOARD_MARGIN_NUMBER`].\n\nThis hint should be set before calling [`SDL_StartTextInput()`] or\n[`SDL_StartTextInputWithProperties()`].\n\n## Availability\nThis hint is available since SDL 3.6.0.\n",
+    ),
+    available_since: Some(SDL_VERSIONNUM(3, 6, 0)),
+};
 pub const METADATA_SDL_HINT_THREAD_FORCE_REALTIME_TIME_CRITICAL: Hint = Hint {
     module: "hints",
     name: "SDL_HINT_THREAD_FORCE_REALTIME_TIME_CRITICAL",
@@ -2082,6 +2162,16 @@ pub const METADATA_SDL_HINT_VIDEO_EGL_ALLOW_GETDISPLAY_FALLBACK: Hint = Hint {
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
 };
+pub const METADATA_SDL_HINT_VIDEO_EGL_SWAP_TEARING_HINT: Hint = Hint {
+    module: "hints",
+    name: "SDL_HINT_VIDEO_EGL_SWAP_TEARING_HINT",
+    short_name: "VIDEO_EGL_SWAP_TEARING_HINT",
+    value: crate::hints::SDL_HINT_VIDEO_EGL_SWAP_TEARING_HINT,
+    doc: Some(
+        "Let EGL use more specific swapinterval hints.\n\nThis hint is only used if the video subsystem is using EGL for OpenGL\ncontext management, and the EGL context supports the\nEGL_EXT_swap_tearing_hint extension. This lets the app specify the value\nfor EGL_SWAP_TEARING_HINT_EXT in addition to the normal swap interval\nvalue.\n\nMost apps should not set this hint. SDL will do the normal thing with\nstandard calls to [`SDL_GL_SetSwapInterval`] by default.\n\nThe variable can be set to one of the following values:\n\n- \"async\": Use EGL_SWAP_TEARING_HINT_ASYNC_EXT.\n- \"vsync\": Use EGL_SWAP_TEARING_HINT_VSYNC_EXT.\n- \"default\": Use EGL_SWAP_TEARING_HINT_DEFAULT_EXT.\n\nThis hint should be set before calling [`SDL_GL_SetSwapInterval`].\n\n## Availability\nThis hint is available since SDL 3.6.0.\n",
+    ),
+    available_since: Some(SDL_VERSIONNUM(3, 6, 0)),
+};
 pub const METADATA_SDL_HINT_VIDEO_FORCE_EGL: Hint = Hint {
     module: "hints",
     name: "SDL_HINT_VIDEO_FORCE_EGL",
@@ -2188,7 +2278,7 @@ pub const METADATA_SDL_HINT_VIDEO_WAYLAND_MODE_SCALING: Hint = Hint {
     short_name: "VIDEO_WAYLAND_MODE_SCALING",
     value: crate::hints::SDL_HINT_VIDEO_WAYLAND_MODE_SCALING,
     doc: Some(
-        "A variable controlling how modes with a non-native aspect ratio are\ndisplayed under Wayland.\n\nWhen this hint is set, the requested scaling will be used when displaying\nfullscreen video modes that don't match the display's native aspect ratio.\nThis is contingent on compositor viewport support.\n\nThe variable can be set to the following values:\n\n- \"aspect\" - Video modes will be displayed scaled, in their proper aspect\nratio, with black bars.\n- \"stretch\" - Video modes will be scaled to fill the entire display.\n(default)\n- \"none\" - Video modes will be displayed as 1:1 with no scaling.\n\nThis hint should be set before creating a window.\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
+        "A variable controlling how modes with a non-native aspect ratio are\ndisplayed under Wayland.\n\nWhen this hint is set, the requested scaling will be used when displaying\nfullscreen video modes that don't match the display's native aspect ratio.\nThis is contingent on compositor viewport support.\n\nThe variable can be set to the following values:\n\n- \"aspect\" - Video modes will be displayed scaled, in their proper aspect\nratio, with black bars. (default)\n- \"stretch\" - Video modes will be scaled to fill the entire display.\n- \"none\" - Video modes will be displayed as 1:1 with no scaling.\n\nThis hint should be set before creating a window.\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
 };
@@ -2228,7 +2318,7 @@ pub const METADATA_SDL_HINT_VIDEO_X11_ENABLE_XSYNC_EXT: Hint = Hint {
     short_name: "VIDEO_X11_ENABLE_XSYNC_EXT",
     value: crate::hints::SDL_HINT_VIDEO_X11_ENABLE_XSYNC_EXT,
     doc: Some(
-        "A variable controlling whether the X Synchronization Extension is enabled.\n\nIf set, this can result in smoother window resizing when rendering using\nOpenGL, however, there are some conditions:\n\n- It is only activated on windows created with the [`SDL_WINDOW_OPENGL`] flag\n(windows using an SDL OpenGL renderer have this automatically set).\n- When activated, presentation must be done with `SDL_GL_SwapWindow()`\n(`SDL_RenderPresent()` calls this internally for OpenGL renderers as well).\n\nEnabling this and presenting via an external mechanism will result in sync\nrequests not being acked, and hangs and other odd window behavior may result.\n\nThe variable can be set to the following values:\n\n- \"0\": The X Synchronization Extension is disabled. (default)\n- \"1\": The X Synchronization Extension is enabled.\n\nThis hint should be set before creating a window.\n\n## Availability\nThis hint is available since SDL 3.4.10.\n",
+        "A variable controlling whether the X Synchronization Extension is enabled.\n\nIf set, this can result in smoother window resizing when rendering using\nOpenGL, however, there are some conditions:\n\n- It is only activated on windows created with the [`SDL_WINDOW_OPENGL`] flag\n(windows using an SDL OpenGL renderer have this automatically set).\n- When activated, presentation must be done with `SDL_GL_SwapWindow()`\n(`SDL_RenderPresent()` calls this internally for OpenGL renderers as\nwell).\n\nEnabling this and presenting via an external mechanism will result in sync\nrequests not being acked, and hangs and other odd window behavior may\nresult.\n\nThe variable can be set to the following values:\n\n- \"0\": The X Synchronization Extension is disabled. (default)\n- \"1\": The X Synchronization Extension is enabled.\n\nThis hint should be set before creating a window.\n\n## Availability\nThis hint is available since SDL 3.4.10.\n",
     ),
     available_since: Some(SDL_VERSIONNUM(3, 4, 10)),
 };
@@ -2311,6 +2401,16 @@ pub const METADATA_SDL_HINT_VIDEO_X11_XRANDR: Hint = Hint {
         "A variable controlling whether the X11 XRandR extension should be used.\n\nThe variable can be set to the following values:\n\n- \"0\": Disable XRandR.\n- \"1\": Enable XRandR. (default)\n\nThis hint should be set before SDL is initialized.\n\n## Availability\nThis hint is available since SDL 3.2.0.\n",
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
+};
+pub const METADATA_SDL_HINT_VISIONOS_HDR_HEADROOM_UI: Hint = Hint {
+    module: "hints",
+    name: "SDL_HINT_VISIONOS_HDR_HEADROOM_UI",
+    short_name: "VISIONOS_HDR_HEADROOM_UI",
+    value: crate::hints::SDL_HINT_VISIONOS_HDR_HEADROOM_UI,
+    doc: Some(
+        "A variable controlling whether the HDR headroom slider should be shown in\nthe visionOS window settings.\n\nThe variable can be set to the following values:\n\n- \"0\": The HDR headroom slider is not shown. (default)\n- \"1\": The HDR headroom slider is shown.\n\nThis hint should be set before SDL is initialized.\n\n## Availability\nThis hint is available since SDL 3.6.0.\n",
+    ),
+    available_since: Some(SDL_VERSIONNUM(3, 6, 0)),
 };
 pub const METADATA_SDL_HINT_VITA_ENABLE_BACK_TOUCH: Hint = Hint {
     module: "hints",
@@ -2548,9 +2648,19 @@ pub const METADATA_SDL_HINT_WINDOWS_RAW_KEYBOARD_INPUTSINK: Hint = Hint {
     short_name: "WINDOWS_RAW_KEYBOARD_INPUTSINK",
     value: crate::hints::SDL_HINT_WINDOWS_RAW_KEYBOARD_INPUTSINK,
     doc: Some(
-        "A variable controlling whether the RIDEV_INPUTSINK flag is set when\nenabling Windows raw keyboard events.\n\nThis enables the window to still receive input even if not in foreground.\n\nFocused windows that receive text input will still prevent input events from triggering.\n\n- \"0\": Input is not received when not in focus or foreground. (default)\n- \"1\": Input will be received even when not in focus or foreground.\n\nThis hint can be set anytime.\n\n## Availability\nThis hint is available since SDL 3.4.4.\n",
+        "A variable controlling whether the RIDEV_INPUTSINK flag is set when\nenabling Windows raw keyboard events.\n\nThis enables the window to still receive input even if not in foreground.\n\nFocused windows that receive text input will still prevent input events\nfrom triggering.\n\n- \"0\": Input is not received when not in focus or foreground. (default)\n- \"1\": Input will be received even when not in focus or foreground.\n\nThis hint can be set anytime.\n\n## Availability\nThis hint is available since SDL 3.4.4.\n",
     ),
     available_since: Some(SDL_VERSIONNUM(3, 4, 4)),
+};
+pub const METADATA_SDL_HINT_WINDOWS_RAW_MOUSE_NOLEGACY: Hint = Hint {
+    module: "hints",
+    name: "SDL_HINT_WINDOWS_RAW_MOUSE_NOLEGACY",
+    short_name: "WINDOWS_RAW_MOUSE_NOLEGACY",
+    value: crate::hints::SDL_HINT_WINDOWS_RAW_MOUSE_NOLEGACY,
+    doc: Some(
+        "A variable controlling whether the RIDEV_NOLEGACY flag is set when enabling\nWindows raw mouse events.\n\nIf RIDEV_NOLEGACY is set, then Windows mouse events will not be sent for\nmouse motion while relative mode is enabled. This improves performance when\nplayers are using high DPI mice, but should be disabled while showing\ncustom assert dialogs in your application code.\n\nCaution: Windows will not see mouse button releases in relative mode with\nthis active. This means you should not enable relative mode while a mouse\nbutton is currently pressed.\n\n- \"0\": Windows mouse events will be generated while relative motion is\nenabled. (default)\n- \"1\": Windows mouse events will not be generated while relative motion is\nenabled.\n\nThis hint can be set anytime.\n\n## Availability\nThis hint is available since SDL 3.6.0.\n",
+    ),
+    available_since: Some(SDL_VERSIONNUM(3, 6, 0)),
 };
 pub const METADATA_SDL_HINT_WINDOWS_FORCE_SEMAPHORE_KERNEL: Hint = Hint {
     module: "hints",

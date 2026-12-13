@@ -30,6 +30,8 @@ use super::error::*;
 
 use super::events::*;
 
+use super::iostream::*;
+
 use super::pixels::*;
 
 use super::properties::*;
@@ -269,6 +271,7 @@ impl sdl3_sys::metadata::GroupMetadata for SDL_TextureAddressMode {
 /// | [`LETTERBOX`](SDL_RendererLogicalPresentation::LETTERBOX) | [`SDL_LOGICAL_PRESENTATION_LETTERBOX`] | The rendered content is fit to the largest dimension and the other dimension is letterboxed with the clear color |
 /// | [`OVERSCAN`](SDL_RendererLogicalPresentation::OVERSCAN) | [`SDL_LOGICAL_PRESENTATION_OVERSCAN`] | The rendered content is fit to the smallest dimension and the other dimension extends beyond the output bounds |
 /// | [`INTEGER_SCALE`](SDL_RendererLogicalPresentation::INTEGER_SCALE) | [`SDL_LOGICAL_PRESENTATION_INTEGER_SCALE`] | The rendered content is scaled up by integer multiples to fit the output resolution |
+/// | [`CUSTOM`](SDL_RendererLogicalPresentation::CUSTOM) | [`SDL_LOGICAL_PRESENTATION_CUSTOM`] | The rendered content is stretched to a rectangle set with [`SDL_SetRenderLogicalPresentationRect()`] (since SDL 3.6.0) |
 #[repr(transparent)]
 #[derive(Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct SDL_RendererLogicalPresentation(pub ::core::ffi::c_int);
@@ -304,6 +307,7 @@ impl ::core::fmt::Debug for SDL_RendererLogicalPresentation {
             Self::LETTERBOX => "SDL_LOGICAL_PRESENTATION_LETTERBOX",
             Self::OVERSCAN => "SDL_LOGICAL_PRESENTATION_OVERSCAN",
             Self::INTEGER_SCALE => "SDL_LOGICAL_PRESENTATION_INTEGER_SCALE",
+            Self::CUSTOM => "SDL_LOGICAL_PRESENTATION_CUSTOM",
 
             _ => return write!(f, "SDL_RendererLogicalPresentation({})", self.0),
         })
@@ -321,6 +325,8 @@ impl SDL_RendererLogicalPresentation {
     pub const OVERSCAN: Self = Self((3 as ::core::ffi::c_int));
     /// The rendered content is scaled up by integer multiples to fit the output resolution
     pub const INTEGER_SCALE: Self = Self((4 as ::core::ffi::c_int));
+    /// The rendered content is stretched to a rectangle set with [`SDL_SetRenderLogicalPresentationRect()`] (since SDL 3.6.0)
+    pub const CUSTOM: Self = Self((5 as ::core::ffi::c_int));
 }
 
 /// There is no logical size in effect
@@ -338,6 +344,9 @@ pub const SDL_LOGICAL_PRESENTATION_OVERSCAN: SDL_RendererLogicalPresentation =
 /// The rendered content is scaled up by integer multiples to fit the output resolution
 pub const SDL_LOGICAL_PRESENTATION_INTEGER_SCALE: SDL_RendererLogicalPresentation =
     SDL_RendererLogicalPresentation::INTEGER_SCALE;
+/// The rendered content is stretched to a rectangle set with [`SDL_SetRenderLogicalPresentationRect()`] (since SDL 3.6.0)
+pub const SDL_LOGICAL_PRESENTATION_CUSTOM: SDL_RendererLogicalPresentation =
+    SDL_RendererLogicalPresentation::CUSTOM;
 
 impl SDL_RendererLogicalPresentation {
     /// Initialize a `SDL_RendererLogicalPresentation` from a raw value.
@@ -547,10 +556,27 @@ unsafe extern "C" {
     ///   renderer, optional.
     /// - [`SDL_PROP_RENDERER_CREATE_GPU_SHADERS_SPIRV_BOOLEAN`]\: the app is able to
     ///   provide SPIR-V shaders to [`SDL_GPURenderState`], optional.
+    /// - [`SDL_PROP_RENDERER_CREATE_GPU_SHADERS_DXBC_BOOLEAN`]\: the app is able to
+    ///   provide DXBC shaders to [`SDL_GPURenderState`], optional. (since SDL 3.6.0)
     /// - [`SDL_PROP_RENDERER_CREATE_GPU_SHADERS_DXIL_BOOLEAN`]\: the app is able to
     ///   provide DXIL shaders to [`SDL_GPURenderState`], optional.
     /// - [`SDL_PROP_RENDERER_CREATE_GPU_SHADERS_MSL_BOOLEAN`]\: the app is able to
     ///   provide MSL shaders to [`SDL_GPURenderState`], optional.
+    /// - [`SDL_PROP_RENDERER_CREATE_GPU_SHADERS_METALLIB_BOOLEAN`]\: the app is able
+    ///   to provide metallib shaders to [`SDL_GPURenderState`], optional. (since SDL
+    ///   3.6.0)
+    /// - [`SDL_PROP_RENDERER_CREATE_GPU_SHADERS_PRIVATE_BOOLEAN`]\: the app is able
+    ///   to provide shaders for an NDA'd platform to [`SDL_GPURenderState`], optional.
+    ///   (since SDL 3.6.0)
+    ///
+    /// With the metal renderer:
+    ///
+    /// - [`SDL_PROP_RENDERER_CREATE_METAL_DEVICE_POINTER`]\: the MTLDevice to use
+    ///   with the renderer, optional. (since SDL 3.6.0)
+    /// - [`SDL_PROP_RENDERER_CREATE_METAL_COMMAND_QUEUE_POINTER`]\: the
+    ///   MTLCommandQueue to use with the renderer, optional. If you set this
+    ///   property it will implicitly set (and override)
+    ///   [`SDL_PROP_RENDERER_CREATE_METAL_DEVICE_POINTER`]. (since SDL 3.6.0)
     ///
     /// With the vulkan renderer:
     ///
@@ -610,11 +636,26 @@ pub const SDL_PROP_RENDERER_CREATE_GPU_DEVICE_POINTER: *const ::core::ffi::c_cha
 pub const SDL_PROP_RENDERER_CREATE_GPU_SHADERS_SPIRV_BOOLEAN: *const ::core::ffi::c_char =
     c"SDL.renderer.create.gpu.shaders_spirv".as_ptr();
 
+pub const SDL_PROP_RENDERER_CREATE_GPU_SHADERS_DXBC_BOOLEAN: *const ::core::ffi::c_char =
+    c"SDL.renderer.create.gpu.shaders_dxbc".as_ptr();
+
 pub const SDL_PROP_RENDERER_CREATE_GPU_SHADERS_DXIL_BOOLEAN: *const ::core::ffi::c_char =
     c"SDL.renderer.create.gpu.shaders_dxil".as_ptr();
 
 pub const SDL_PROP_RENDERER_CREATE_GPU_SHADERS_MSL_BOOLEAN: *const ::core::ffi::c_char =
     c"SDL.renderer.create.gpu.shaders_msl".as_ptr();
+
+pub const SDL_PROP_RENDERER_CREATE_GPU_SHADERS_METALLIB_BOOLEAN: *const ::core::ffi::c_char =
+    c"SDL.renderer.create.gpu.shaders_metallib".as_ptr();
+
+pub const SDL_PROP_RENDERER_CREATE_GPU_SHADERS_PRIVATE_BOOLEAN: *const ::core::ffi::c_char =
+    c"SDL.renderer.create.gpu.shaders_private".as_ptr();
+
+pub const SDL_PROP_RENDERER_CREATE_METAL_DEVICE_POINTER: *const ::core::ffi::c_char =
+    c"SDL.renderer.create.metal.device".as_ptr();
+
+pub const SDL_PROP_RENDERER_CREATE_METAL_COMMAND_QUEUE_POINTER: *const ::core::ffi::c_char =
+    c"SDL.renderer.create.metal.command_queue".as_ptr();
 
 pub const SDL_PROP_RENDERER_CREATE_VULKAN_INSTANCE_POINTER: *const ::core::ffi::c_char =
     c"SDL.renderer.create.vulkan.instance".as_ptr();
@@ -704,8 +745,7 @@ unsafe extern "C" {
     /// [`SDL_Window`] as the final destination and not an [`SDL_Surface`].
     ///
     /// ## Parameters
-    /// - `surface`: the [`SDL_Surface`] structure representing the surface where
-    ///   rendering is done.
+    /// - `surface`: the surface where rendering is done, may be NULL.
     ///
     /// ## Return value
     /// Returns a valid rendering context or NULL if there was an error; call
@@ -719,7 +759,61 @@ unsafe extern "C" {
     ///
     /// ## See also
     /// - [`SDL_DestroyRenderer`]
+    /// - [`SDL_SetSoftwareRendererSurface`]
+    /// - [`SDL_SetSoftwareRendererWindow`]
     pub fn SDL_CreateSoftwareRenderer(surface: *mut SDL_Surface) -> *mut SDL_Renderer;
+}
+
+unsafe extern "C" {
+    /// Associate a software renderer with a window.
+    ///
+    /// ## Parameters
+    /// - `renderer`: the rendering context.
+    /// - `window`: the window where rendering is displayed.
+    ///
+    /// ## Return value
+    /// Returns true on success or false on failure; call [`SDL_GetError()`] for more
+    ///   information.
+    ///
+    /// ## Thread safety
+    /// This function should be called on the thread that created the
+    ///   renderer.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_CreateSoftwareRenderer`]
+    pub fn SDL_SetSoftwareRendererWindow(
+        renderer: *mut SDL_Renderer,
+        window: *mut SDL_Window,
+    ) -> ::core::primitive::bool;
+}
+
+unsafe extern "C" {
+    /// Associate a software renderer with a surface.
+    ///
+    /// ## Parameters
+    /// - `renderer`: the rendering context.
+    /// - `surface`: the surface where rendering is done.
+    ///
+    /// ## Return value
+    /// Returns true on success or false on failure; call [`SDL_GetError()`] for more
+    ///   information.
+    ///
+    /// ## Thread safety
+    /// This function should be called on the thread that created the
+    ///   renderer.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_CreateSoftwareRenderer`]
+    pub fn SDL_SetSoftwareRendererSurface(
+        renderer: *mut SDL_Renderer,
+        surface: *mut SDL_Surface,
+    ) -> ::core::primitive::bool;
 }
 
 unsafe extern "C" {
@@ -802,17 +896,18 @@ unsafe extern "C" {
     ///   describing the colorspace for output to the display, defaults to
     ///   [`SDL_COLORSPACE_SRGB`].
     /// - [`SDL_PROP_RENDERER_HDR_ENABLED_BOOLEAN`]\: true if the output colorspace is
-    ///   [`SDL_COLORSPACE_SRGB_LINEAR`] and the renderer is showing on a display with
-    ///   HDR enabled. This property can change dynamically when
-    ///   [`SDL_EVENT_WINDOW_HDR_STATE_CHANGED`] is sent.
-    /// - [`SDL_PROP_RENDERER_SDR_WHITE_POINT_FLOAT`]\: the value of SDR white in the
-    ///   [`SDL_COLORSPACE_SRGB_LINEAR`] colorspace. When HDR is enabled, this value is
-    ///   automatically multiplied into the color scale. This property can change
-    ///   dynamically when [`SDL_EVENT_WINDOW_HDR_STATE_CHANGED`] is sent.
-    /// - [`SDL_PROP_RENDERER_HDR_HEADROOM_FLOAT`]\: the additional high dynamic range
-    ///   that can be displayed, in terms of the SDR white point. When HDR is not
-    ///   enabled, this will be 1.0. This property can change dynamically when
-    ///   [`SDL_EVENT_WINDOW_HDR_STATE_CHANGED`] is sent.
+    ///   [`SDL_COLORSPACE_SRGB_LINEAR`] or [`SDL_COLORSPACE_HDR10`] and the renderer has
+    ///   HDR headroom. This property can change dynamically when
+    ///   [`SDL_EVENT_WINDOW_HDR_STATE_CHANGED`] is sent or the HDR headroom is
+    ///   adjusted with [`SDL_SetRenderHDRHeadroom()`].
+    /// - [`SDL_PROP_RENDERER_SDR_WHITE_POINT_FLOAT`]\: the scale factor being applied
+    ///   to color values so that 1.0 is displayed as SDR white. This property can
+    ///   change dynamically when [`SDL_EVENT_WINDOW_HDR_STATE_CHANGED`] is sent.
+    /// - [`SDL_PROP_RENDERER_HDR_HEADROOM_FLOAT`]\: the maximum brightness that can
+    ///   be displayed, as a multiple of SDR white. When HDR is not enabled or
+    ///   there is no additional headroom, this will be 1.0. This property can
+    ///   change dynamically when [`SDL_EVENT_WINDOW_HDR_STATE_CHANGED`] is sent or the
+    ///   value is set with [`SDL_SetRenderHDRHeadroom()`].
     ///
     /// With the direct3d renderer:
     ///
@@ -834,6 +929,15 @@ unsafe extern "C" {
     ///   associated with the renderer.
     /// - [`SDL_PROP_RENDERER_D3D12_COMMAND_QUEUE_POINTER`]\: the ID3D12CommandQueue
     ///   associated with the renderer
+    ///
+    /// With the metal renderer:
+    ///
+    /// - [`SDL_PROP_RENDERER_METAL_DEVICE_POINTER`]\: the MTLDevice associated with
+    ///   the renderer (since SDL 3.6.0)
+    /// - [`SDL_PROP_RENDERER_METAL_COMMAND_QUEUE_POINTER`]\: the MTLCommandQueue
+    ///   associated with the renderer. Work submitted on this queue will be
+    ///   ordered relative to other rendering. [`SDL_FlushRenderer()`] can be used to
+    ///   guarantee the current rendering has been submitted. (since SDL 3.6.0)
     ///
     /// With the vulkan renderer:
     ///
@@ -922,6 +1026,12 @@ pub const SDL_PROP_RENDERER_D3D12_SWAPCHAIN_POINTER: *const ::core::ffi::c_char 
 
 pub const SDL_PROP_RENDERER_D3D12_COMMAND_QUEUE_POINTER: *const ::core::ffi::c_char =
     c"SDL.renderer.d3d12.command_queue".as_ptr();
+
+pub const SDL_PROP_RENDERER_METAL_DEVICE_POINTER: *const ::core::ffi::c_char =
+    c"SDL.renderer.metal.device".as_ptr();
+
+pub const SDL_PROP_RENDERER_METAL_COMMAND_QUEUE_POINTER: *const ::core::ffi::c_char =
+    c"SDL.renderer.metal.command_queue".as_ptr();
 
 pub const SDL_PROP_RENDERER_VULKAN_INSTANCE_POINTER: *const ::core::ffi::c_char =
     c"SDL.renderer.vulkan.instance".as_ptr();
@@ -1095,8 +1205,8 @@ unsafe extern "C" {
     /// - [`SDL_PROP_TEXTURE_CREATE_COLORSPACE_NUMBER`]\: an [`SDL_Colorspace`] value
     ///   describing the texture colorspace, defaults to [`SDL_COLORSPACE_SRGB_LINEAR`]
     ///   for floating point textures, [`SDL_COLORSPACE_HDR10`] for 10-bit textures,
-    ///   [`SDL_COLORSPACE_SRGB`] for other RGB textures and [`SDL_COLORSPACE_JPEG`] for
-    ///   YUV textures.
+    ///   [`SDL_COLORSPACE_SRGB`] for other RGB textures and
+    ///   [`SDL_COLORSPACE_BT601_LIMITED`] for YUV textures.
     /// - [`SDL_PROP_TEXTURE_CREATE_FORMAT_NUMBER`]\: one of the enumerated values in
     ///   [`SDL_PixelFormat`], defaults to the best RGBA format for the renderer
     /// - [`SDL_PROP_TEXTURE_CREATE_ACCESS_NUMBER`]\: one of the enumerated values in
@@ -1110,15 +1220,15 @@ unsafe extern "C" {
     ///   [`SDL_SetTexturePalette()`]
     /// - [`SDL_PROP_TEXTURE_CREATE_SDR_WHITE_POINT_FLOAT`]\: for HDR10 and floating
     ///   point textures, this defines the value of 100% diffuse white, with higher
-    ///   values being displayed in the High Dynamic Range headroom. This defaults
-    ///   to 100 for HDR10 textures and 1.0 for floating point textures.
+    ///   values being displayed in the High Dynamic Range headroom. For HDR10
+    ///   textures this is in nits and defaults to 203. For floating point textures
+    ///   this is a linear value and defaults to 1.0.
     /// - [`SDL_PROP_TEXTURE_CREATE_HDR_HEADROOM_FLOAT`]\: for HDR10 and floating
     ///   point textures, this defines the maximum dynamic range used by the
-    ///   content, in terms of the SDR white point. This would be equivalent to
-    ///   maxCLL / [`SDL_PROP_TEXTURE_CREATE_SDR_WHITE_POINT_FLOAT`] for HDR10 content.
-    ///   If this is defined, any values outside the range supported by the display
-    ///   will be scaled into the available HDR headroom, otherwise they are
-    ///   clipped.
+    ///   content, as a multiple of the SDR white point. This would be equivalent
+    ///   to maxCLL / [`SDL_PROP_TEXTURE_CREATE_SDR_WHITE_POINT_FLOAT`] for HDR10
+    ///   content. If this is defined and larger than the output HDR headroom, the
+    ///   content will be tone mapped to fit.
     ///
     /// With the direct3d11 renderer:
     ///
@@ -1147,6 +1257,21 @@ unsafe extern "C" {
     /// - [`SDL_PROP_TEXTURE_CREATE_METAL_PIXELBUFFER_POINTER`]\: the CVPixelBufferRef
     ///   associated with the texture, if you want to create a texture from an
     ///   existing pixel buffer.
+    /// - [`SDL_PROP_TEXTURE_CREATE_METAL_TEXTURE_POINTER`]\: the MTLTexture
+    ///   associated with the texture, if you want to wrap an existing texture.
+    ///   (since SDL 3.6.0)
+    /// - [`SDL_PROP_TEXTURE_CREATE_METAL_TEXTURE_UV_POINTER`]\: the MTLTexture
+    ///   associated with the UV plane of an NV12 texture, if you want to wrap an
+    ///   existing texture. (since SDL 3.6.0)
+    /// - [`SDL_PROP_TEXTURE_CREATE_METAL_TEXTURE_U_POINTER`]\: the MTLTexture
+    ///   associated with the U plane of a YUV texture, if you want to wrap an
+    ///   existing texture. (since SDL 3.6.0)
+    /// - [`SDL_PROP_TEXTURE_CREATE_METAL_TEXTURE_V_POINTER`]\: the MTLTexture
+    ///   associated with the V plane of a YUV texture, if you want to wrap an
+    ///   existing texture. (since SDL 3.6.0)
+    /// - [`SDL_PROP_TEXTURE_CREATE_METAL_TEXTURE_USAGE_NUMBER`]\: any additional
+    ///   MTLTextureUsage that this texture should have, defaults to 0. (since SDL
+    ///   3.6.0)
     ///
     /// With the opengl renderer:
     ///
@@ -1179,9 +1304,31 @@ unsafe extern "C" {
     /// With the vulkan renderer:
     ///
     /// - [`SDL_PROP_TEXTURE_CREATE_VULKAN_TEXTURE_NUMBER`]\: the VkImage associated
-    ///   with the texture, if you want to wrap an existing texture.
+    ///   with the texture, if you want to wrap an existing texture. For NV12 style
+    ///   textures this can be a single two plane VkImage holding both the Y and UV
+    ///   planes, and for YUV style textures it is the VkImage holding the Y plane.
+    /// - [`SDL_PROP_TEXTURE_CREATE_VULKAN_TEXTURE_UV_NUMBER`]\: the VkImage
+    ///   associated with the UV plane of an NV12 texture, if you want to wrap an
+    ///   existing texture. (since SDL 3.6.0)
+    /// - [`SDL_PROP_TEXTURE_CREATE_VULKAN_TEXTURE_U_NUMBER`]\: the VkImage associated
+    ///   with the U plane of a YUV texture, if you want to wrap an existing
+    ///   texture. (since SDL 3.6.0)
+    /// - [`SDL_PROP_TEXTURE_CREATE_VULKAN_TEXTURE_V_NUMBER`]\: the VkImage associated
+    ///   with the V plane of a YUV texture, if you want to wrap an existing
+    ///   texture. (since SDL 3.6.0)
     /// - [`SDL_PROP_TEXTURE_CREATE_VULKAN_LAYOUT_NUMBER`]\: the VkImageLayout for the
     ///   VkImage, defaults to VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL.
+    /// - [`SDL_PROP_TEXTURE_CREATE_VULKAN_USAGE_NUMBER`]\: additional VK_IMAGE_USAGE
+    ///   bits that should be used when creating the texture. VkImage, defaults to
+    ///   VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL. (since SDL 3.6.0)
+    /// - [`SDL_PROP_TEXTURE_CREATE_VULKAN_ANDROID_HARDWARE_BUFFER_POINTER`]\: the
+    ///   AHardwareBuffer to sample from, if you want to use an existing Android
+    ///   hardware buffer as the texture. You must use [`SDL_PIXELFORMAT_EXTERNAL_OES`]
+    ///   for the texture format. You can't directly update the texture or use it
+    ///   as a render target. If the Android buffer contents change, you must
+    ///   recreate the texture to pick up the changes. The texture holds a
+    ///   reference to the buffer, so you can release your own reference once the
+    ///   texture has been created. (since SDL 3.6.0)
     ///
     /// With the GPU renderer:
     ///
@@ -1269,6 +1416,21 @@ pub const SDL_PROP_TEXTURE_CREATE_D3D12_TEXTURE_V_POINTER: *const ::core::ffi::c
 pub const SDL_PROP_TEXTURE_CREATE_METAL_PIXELBUFFER_POINTER: *const ::core::ffi::c_char =
     c"SDL.texture.create.metal.pixelbuffer".as_ptr();
 
+pub const SDL_PROP_TEXTURE_CREATE_METAL_TEXTURE_POINTER: *const ::core::ffi::c_char =
+    c"SDL.texture.create.metal.texture".as_ptr();
+
+pub const SDL_PROP_TEXTURE_CREATE_METAL_TEXTURE_UV_POINTER: *const ::core::ffi::c_char =
+    c"SDL.texture.create.metal.texture_uv".as_ptr();
+
+pub const SDL_PROP_TEXTURE_CREATE_METAL_TEXTURE_U_POINTER: *const ::core::ffi::c_char =
+    c"SDL.texture.create.metal.texture_u".as_ptr();
+
+pub const SDL_PROP_TEXTURE_CREATE_METAL_TEXTURE_V_POINTER: *const ::core::ffi::c_char =
+    c"SDL.texture.create.metal.texture_v".as_ptr();
+
+pub const SDL_PROP_TEXTURE_CREATE_METAL_TEXTURE_USAGE_NUMBER: *const ::core::ffi::c_char =
+    c"SDL.texture.create.metal.texture_usage".as_ptr();
+
 pub const SDL_PROP_TEXTURE_CREATE_OPENGL_TEXTURE_NUMBER: *const ::core::ffi::c_char =
     c"SDL.texture.create.opengl.texture".as_ptr();
 
@@ -1296,8 +1458,23 @@ pub const SDL_PROP_TEXTURE_CREATE_OPENGLES2_TEXTURE_V_NUMBER: *const ::core::ffi
 pub const SDL_PROP_TEXTURE_CREATE_VULKAN_TEXTURE_NUMBER: *const ::core::ffi::c_char =
     c"SDL.texture.create.vulkan.texture".as_ptr();
 
+pub const SDL_PROP_TEXTURE_CREATE_VULKAN_TEXTURE_U_NUMBER: *const ::core::ffi::c_char =
+    c"SDL.texture.create.vulkan.texture_u".as_ptr();
+
+pub const SDL_PROP_TEXTURE_CREATE_VULKAN_TEXTURE_UV_NUMBER: *const ::core::ffi::c_char =
+    c"SDL.texture.create.vulkan.texture_uv".as_ptr();
+
+pub const SDL_PROP_TEXTURE_CREATE_VULKAN_TEXTURE_V_NUMBER: *const ::core::ffi::c_char =
+    c"SDL.texture.create.vulkan.texture_v".as_ptr();
+
 pub const SDL_PROP_TEXTURE_CREATE_VULKAN_LAYOUT_NUMBER: *const ::core::ffi::c_char =
     c"SDL.texture.create.vulkan.layout".as_ptr();
+
+pub const SDL_PROP_TEXTURE_CREATE_VULKAN_USAGE_NUMBER: *const ::core::ffi::c_char =
+    c"SDL.texture.create.vulkan.usage".as_ptr();
+
+pub const SDL_PROP_TEXTURE_CREATE_VULKAN_ANDROID_HARDWARE_BUFFER_POINTER:
+    *const ::core::ffi::c_char = c"SDL.texture.create.vulkan.android_hardware_buffer".as_ptr();
 
 pub const SDL_PROP_TEXTURE_CREATE_GPU_TEXTURE_POINTER: *const ::core::ffi::c_char =
     c"SDL.texture.create.gpu.texture".as_ptr();
@@ -1326,15 +1503,15 @@ unsafe extern "C" {
     /// - [`SDL_PROP_TEXTURE_HEIGHT_NUMBER`]\: the height of the texture in pixels.
     /// - [`SDL_PROP_TEXTURE_SDR_WHITE_POINT_FLOAT`]\: for HDR10 and floating point
     ///   textures, this defines the value of 100% diffuse white, with higher
-    ///   values being displayed in the High Dynamic Range headroom. This defaults
-    ///   to 100 for HDR10 textures and 1.0 for other textures.
+    ///   values being displayed in the High Dynamic Range headroom. For HDR10
+    ///   textures this is in nits and defaults to 203. For floating point textures
+    ///   this is a linear value and defaults to 1.0.
     /// - [`SDL_PROP_TEXTURE_HDR_HEADROOM_FLOAT`]\: for HDR10 and floating point
-    ///   textures, this defines the maximum dynamic range used by the content, in
-    ///   terms of the SDR white point. If this is defined, any values outside the
-    ///   range supported by the display will be scaled into the available HDR
-    ///   headroom, otherwise they are clipped. This defaults to 1.0 for SDR
-    ///   textures, 4.0 for HDR10 textures, and no default for floating point
-    ///   textures.
+    ///   textures, this defines the maximum dynamic range used by the content, as
+    ///   a multiple of the SDR white point. If this is defined and larger than the
+    ///   output HDR headroom, the content will be tone mapped to fit. This
+    ///   defaults to 1.0 for SDR textures, and there is no default (and no tone
+    ///   mapping) for floating point and HDR10 textures.
     ///
     /// With the direct3d11 renderer:
     ///
@@ -1354,10 +1531,30 @@ unsafe extern "C" {
     /// - [`SDL_PROP_TEXTURE_D3D12_TEXTURE_V_POINTER`]\: the ID3D12Resource associated
     ///   with the V plane of a YUV texture
     ///
+    /// With the metal renderer:
+    ///
+    /// - [`SDL_PROP_TEXTURE_METAL_TEXTURE_POINTER`]\: the MTLTexture associated with
+    ///   the texture (since SDL 3.6.0)
+    /// - [`SDL_PROP_TEXTURE_METAL_TEXTURE_UV_POINTER`]\: the MTLTexture associated
+    ///   with the UV plane of an NV12 texture (since SDL 3.6.0)
+    /// - [`SDL_PROP_TEXTURE_METAL_TEXTURE_U_POINTER`]\: the MTLTexture associated
+    ///   with the U plane of a YUV texture style texture (since SDL 3.6.0)
+    /// - [`SDL_PROP_TEXTURE_METAL_TEXTURE_V_POINTER`]\: the MTLTexture associated
+    ///   with the V plane of a YUV texture (since SDL 3.6.0)
+    ///
     /// With the vulkan renderer:
     ///
     /// - [`SDL_PROP_TEXTURE_VULKAN_TEXTURE_NUMBER`]\: the VkImage associated with the
-    ///   texture
+    ///   texture. For NV12 style textures this is the single two plane VkImage
+    ///   holding both the Y and UV planes, and for YUV style textures it is the
+    ///   VkImage holding the Y plane.
+    /// - [`SDL_PROP_TEXTURE_VULKAN_TEXTURE_UV_NUMBER`]\: the VkImage associated with
+    ///   the UV plane of an NV12 texture, if it was created with separate planes.
+    ///   (since SDL 3.6.0)
+    /// - [`SDL_PROP_TEXTURE_VULKAN_TEXTURE_U_NUMBER`]\: the VkImage associated with
+    ///   the U plane of a YUV texture (since SDL 3.6.0)
+    /// - [`SDL_PROP_TEXTURE_VULKAN_TEXTURE_V_NUMBER`]\: the VkImage associated with
+    ///   the V plane of a YUV texture (since SDL 3.6.0)
     ///
     /// With the opengl renderer:
     ///
@@ -1453,6 +1650,18 @@ pub const SDL_PROP_TEXTURE_D3D12_TEXTURE_U_POINTER: *const ::core::ffi::c_char =
 pub const SDL_PROP_TEXTURE_D3D12_TEXTURE_V_POINTER: *const ::core::ffi::c_char =
     c"SDL.texture.d3d12.texture_v".as_ptr();
 
+pub const SDL_PROP_TEXTURE_METAL_TEXTURE_POINTER: *const ::core::ffi::c_char =
+    c"SDL.texture.metal.texture".as_ptr();
+
+pub const SDL_PROP_TEXTURE_METAL_TEXTURE_UV_POINTER: *const ::core::ffi::c_char =
+    c"SDL.texture.metal.texture_uv".as_ptr();
+
+pub const SDL_PROP_TEXTURE_METAL_TEXTURE_U_POINTER: *const ::core::ffi::c_char =
+    c"SDL.texture.metal.texture_u".as_ptr();
+
+pub const SDL_PROP_TEXTURE_METAL_TEXTURE_V_POINTER: *const ::core::ffi::c_char =
+    c"SDL.texture.metal.texture_v".as_ptr();
+
 pub const SDL_PROP_TEXTURE_OPENGL_TEXTURE_NUMBER: *const ::core::ffi::c_char =
     c"SDL.texture.opengl.texture".as_ptr();
 
@@ -1491,6 +1700,15 @@ pub const SDL_PROP_TEXTURE_OPENGLES2_TEXTURE_TARGET_NUMBER: *const ::core::ffi::
 
 pub const SDL_PROP_TEXTURE_VULKAN_TEXTURE_NUMBER: *const ::core::ffi::c_char =
     c"SDL.texture.vulkan.texture".as_ptr();
+
+pub const SDL_PROP_TEXTURE_VULKAN_TEXTURE_UV_NUMBER: *const ::core::ffi::c_char =
+    c"SDL.texture.vulkan.texture_uv".as_ptr();
+
+pub const SDL_PROP_TEXTURE_VULKAN_TEXTURE_U_NUMBER: *const ::core::ffi::c_char =
+    c"SDL.texture.vulkan.texture_u".as_ptr();
+
+pub const SDL_PROP_TEXTURE_VULKAN_TEXTURE_V_NUMBER: *const ::core::ffi::c_char =
+    c"SDL.texture.vulkan.texture_v".as_ptr();
 
 pub const SDL_PROP_TEXTURE_GPU_TEXTURE_POINTER: *const ::core::ffi::c_char =
     c"SDL.texture.gpu.texture".as_ptr();
@@ -1867,7 +2085,7 @@ unsafe extern "C" {
 }
 
 unsafe extern "C" {
-    /// Set the blend mode for a texture, used by [`SDL_RenderTexture()`].
+    /// Set the blend mode for a texture.
     ///
     /// This blend mode is used for any drawing that involves this texture.
     ///
@@ -2309,6 +2527,11 @@ unsafe extern "C" {
     /// specific dimensions but to make fonts look sharp, the app turns off logical
     /// presentation while drawing text, for example.
     ///
+    /// If you set the mode to [`SDL_LOGICAL_PRESENTATION_CUSTOM`], you should also set
+    /// the rectangle with [`SDL_SetRenderLogicalPresentationRect()`]. Setting this
+    /// mode without setting a rectangle is equivalent to
+    /// [`SDL_LOGICAL_PRESENTATION_STRETCH`].
+    ///
     /// You can convert coordinates in an event into rendering coordinates using
     /// [`SDL_ConvertEventToRenderCoordinates()`].
     ///
@@ -2332,6 +2555,7 @@ unsafe extern "C" {
     /// - [`SDL_ConvertEventToRenderCoordinates`]
     /// - [`SDL_GetRenderLogicalPresentation`]
     /// - [`SDL_GetRenderLogicalPresentationRect`]
+    /// - [`SDL_SetRenderLogicalPresentationRect`]
     pub fn SDL_SetRenderLogicalPresentation(
         renderer: *mut SDL_Renderer,
         w: ::core::ffi::c_int,
@@ -2377,10 +2601,49 @@ unsafe extern "C" {
 }
 
 unsafe extern "C" {
+    /// Set the final presentation rectangle for rendering.
+    ///
+    /// This function sets the rectangle used when the logical presentation mode is
+    /// [`SDL_LOGICAL_PRESENTATION_CUSTOM`].
+    ///
+    /// The logical size is scaled to fit the rectangle, so if the rectangle has a
+    /// different aspect ratio than the logical size, the output will be stretched.
+    /// The rectangle is in pixels and may extend past the edges of the output.
+    ///
+    /// Each render target has its own logical presentation state. This function
+    /// sets the rectangle for the current render target.
+    ///
+    /// ## Parameters
+    /// - `renderer`: the rendering context.
+    /// - `rect`: the presentation rectangle, in pixels, or NULL to stretch to
+    ///   the full output size.
+    ///
+    /// ## Return value
+    /// Returns true on success or false on failure; call [`SDL_GetError()`] for more
+    ///   information.
+    ///
+    /// ## Thread safety
+    /// This function should only be called on the main thread.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_GetRenderLogicalPresentationRect`]
+    /// - [`SDL_SetRenderLogicalPresentation`]
+    pub fn SDL_SetRenderLogicalPresentationRect(
+        renderer: *mut SDL_Renderer,
+        rect: *const SDL_FRect,
+    ) -> ::core::primitive::bool;
+}
+
+unsafe extern "C" {
     /// Get the final presentation rectangle for rendering.
     ///
-    /// This function returns the calculated rectangle used for logical
-    /// presentation, based on the presentation mode and output size. If logical
+    /// This function returns the rectangle used for logical presentation. For
+    /// custom presentation this will return the rectangle set with
+    /// [`SDL_SetRenderLogicalPresentationRect()`], otherwise it will return a
+    /// rectangle based on the presentation mode and output size. If logical
     /// presentation is disabled, it will fill the rectangle with the output size,
     /// in pixels.
     ///
@@ -2404,6 +2667,7 @@ unsafe extern "C" {
     ///
     /// ## See also
     /// - [`SDL_SetRenderLogicalPresentation`]
+    /// - [`SDL_SetRenderLogicalPresentationRect`]
     pub fn SDL_GetRenderLogicalPresentationRect(
         renderer: *mut SDL_Renderer,
         rect: *mut SDL_FRect,
@@ -2566,6 +2830,7 @@ unsafe extern "C" {
     /// ## See also
     /// - [`SDL_GetRenderViewport`]
     /// - [`SDL_RenderViewportSet`]
+    /// - [`SDL_SetRenderViewportFloat`]
     pub fn SDL_SetRenderViewport(
         renderer: *mut SDL_Renderer,
         rect: *const SDL_Rect,
@@ -2593,11 +2858,77 @@ unsafe extern "C" {
     /// This function is available since SDL 3.2.0.
     ///
     /// ## See also
+    /// - [`SDL_GetRenderViewportFloat`]
     /// - [`SDL_RenderViewportSet`]
     /// - [`SDL_SetRenderViewport`]
     pub fn SDL_GetRenderViewport(
         renderer: *mut SDL_Renderer,
         rect: *mut SDL_Rect,
+    ) -> ::core::primitive::bool;
+}
+
+unsafe extern "C" {
+    /// Set the drawing area for rendering on the current target.
+    ///
+    /// Drawing will clip to this area (separately from any clipping done with
+    /// [`SDL_SetRenderClipRect`]), and the top left of the area will become coordinate
+    /// (0, 0) for future drawing commands.
+    ///
+    /// The area's width and height must be >= 0.
+    ///
+    /// Each render target has its own viewport. This function sets the viewport
+    /// for the current render target.
+    ///
+    /// ## Parameters
+    /// - `renderer`: the rendering context.
+    /// - `rect`: the [`SDL_FRect`] structure representing the drawing area, or NULL
+    ///   to set the viewport to the entire target.
+    ///
+    /// ## Return value
+    /// Returns true on success or false on failure; call [`SDL_GetError()`] for more
+    ///   information.
+    ///
+    /// ## Thread safety
+    /// This function should only be called on the main thread.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_GetRenderViewportFloat`]
+    /// - [`SDL_RenderViewportSet`]
+    pub fn SDL_SetRenderViewportFloat(
+        renderer: *mut SDL_Renderer,
+        rect: *const SDL_FRect,
+    ) -> ::core::primitive::bool;
+}
+
+unsafe extern "C" {
+    /// Get the drawing area for the current target.
+    ///
+    /// Each render target has its own viewport. This function gets the viewport
+    /// for the current render target.
+    ///
+    /// ## Parameters
+    /// - `renderer`: the rendering context.
+    /// - `rect`: an [`SDL_FRect`] structure filled in with the current drawing area.
+    ///
+    /// ## Return value
+    /// Returns true on success or false on failure; call [`SDL_GetError()`] for more
+    ///   information.
+    ///
+    /// ## Thread safety
+    /// This function should only be called on the main thread.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_RenderViewportSet`]
+    /// - [`SDL_SetRenderViewportFloat`]
+    pub fn SDL_GetRenderViewportFloat(
+        renderer: *mut SDL_Renderer,
+        rect: *mut SDL_FRect,
     ) -> ::core::primitive::bool;
 }
 
@@ -2625,7 +2956,9 @@ unsafe extern "C" {
     ///
     /// ## See also
     /// - [`SDL_GetRenderViewport`]
+    /// - [`SDL_GetRenderViewportFloat`]
     /// - [`SDL_SetRenderViewport`]
+    /// - [`SDL_SetRenderViewportFloat`]
     pub fn SDL_RenderViewportSet(renderer: *mut SDL_Renderer) -> ::core::primitive::bool;
 }
 
@@ -2683,6 +3016,7 @@ unsafe extern "C" {
     /// ## See also
     /// - [`SDL_GetRenderClipRect`]
     /// - [`SDL_RenderClipEnabled`]
+    /// - [`SDL_SetRenderClipRectFloat`]
     pub fn SDL_SetRenderClipRect(
         renderer: *mut SDL_Renderer,
         rect: *const SDL_Rect,
@@ -2711,11 +3045,72 @@ unsafe extern "C" {
     /// This function is available since SDL 3.2.0.
     ///
     /// ## See also
+    /// - [`SDL_GetRenderClipRectFloat`]
     /// - [`SDL_RenderClipEnabled`]
     /// - [`SDL_SetRenderClipRect`]
     pub fn SDL_GetRenderClipRect(
         renderer: *mut SDL_Renderer,
         rect: *mut SDL_Rect,
+    ) -> ::core::primitive::bool;
+}
+
+unsafe extern "C" {
+    /// Set the clip rectangle for rendering on the specified target.
+    ///
+    /// Each render target has its own clip rectangle. This function sets the
+    /// cliprect for the current render target.
+    ///
+    /// ## Parameters
+    /// - `renderer`: the rendering context.
+    /// - `rect`: an [`SDL_FRect`] structure representing the clip area, relative to
+    ///   the viewport, or NULL to disable clipping.
+    ///
+    /// ## Return value
+    /// Returns true on success or false on failure; call [`SDL_GetError()`] for more
+    ///   information.
+    ///
+    /// ## Thread safety
+    /// This function should only be called on the main thread.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_GetRenderClipRectFloat`]
+    /// - [`SDL_RenderClipEnabled`]
+    pub fn SDL_SetRenderClipRectFloat(
+        renderer: *mut SDL_Renderer,
+        rect: *const SDL_FRect,
+    ) -> ::core::primitive::bool;
+}
+
+unsafe extern "C" {
+    /// Get the clip rectangle for the current target.
+    ///
+    /// Each render target has its own clip rectangle. This function gets the
+    /// cliprect for the current render target.
+    ///
+    /// ## Parameters
+    /// - `renderer`: the rendering context.
+    /// - `rect`: an [`SDL_FRect`] structure filled in with the current clipping area
+    ///   or an empty rectangle if clipping is disabled.
+    ///
+    /// ## Return value
+    /// Returns true on success or false on failure; call [`SDL_GetError()`] for more
+    ///   information.
+    ///
+    /// ## Thread safety
+    /// This function should only be called on the main thread.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_RenderClipEnabled`]
+    /// - [`SDL_SetRenderClipRectFloat`]
+    pub fn SDL_GetRenderClipRectFloat(
+        renderer: *mut SDL_Renderer,
+        rect: *mut SDL_FRect,
     ) -> ::core::primitive::bool;
 }
 
@@ -2740,7 +3135,9 @@ unsafe extern "C" {
     ///
     /// ## See also
     /// - [`SDL_GetRenderClipRect`]
+    /// - [`SDL_GetRenderClipRectFloat`]
     /// - [`SDL_SetRenderClipRect`]
+    /// - [`SDL_SetRenderClipRectFloat`]
     pub fn SDL_RenderClipEnabled(renderer: *mut SDL_Renderer) -> ::core::primitive::bool;
 }
 
@@ -3013,6 +3410,64 @@ unsafe extern "C" {
     pub fn SDL_GetRenderColorScale(
         renderer: *mut SDL_Renderer,
         scale: *mut ::core::ffi::c_float,
+    ) -> ::core::primitive::bool;
+}
+
+unsafe extern "C" {
+    /// Set the HDR headroom for render output.
+    ///
+    /// The HDR headroom is used to set the HDR metadata for HDR10 output and for
+    /// tone mapping textures that are set to a higher headroom.
+    ///
+    /// By default the HDR headroom comes from the window associated with the
+    /// renderer, but this function allows you to override that and set a specific
+    /// value.
+    ///
+    /// ## Parameters
+    /// - `renderer`: the rendering context.
+    /// - `headroom`: the HDR headroom to use, or 0 to use the window headroom.
+    ///
+    /// ## Return value
+    /// Returns true on success or false on failure; call [`SDL_GetError()`] for more
+    ///   information.
+    ///
+    /// ## Thread safety
+    /// This function should only be called on the main thread.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_GetRenderHDRHeadroom`]
+    pub fn SDL_SetRenderHDRHeadroom(
+        renderer: *mut SDL_Renderer,
+        headroom: ::core::ffi::c_float,
+    ) -> ::core::primitive::bool;
+}
+
+unsafe extern "C" {
+    /// Get the HDR headroom used for render output.
+    ///
+    /// ## Parameters
+    /// - `renderer`: the rendering context.
+    /// - `headroom`: a pointer filled in with the HDR headroom being used for
+    ///   rendering.
+    ///
+    /// ## Return value
+    /// Returns true on success or false on failure; call [`SDL_GetError()`] for more
+    ///   information.
+    ///
+    /// ## Thread safety
+    /// This function should only be called on the main thread.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_SetRenderHDRHeadroom`]
+    pub fn SDL_GetRenderHDRHeadroom(
+        renderer: *mut SDL_Renderer,
+        headroom: *mut ::core::ffi::c_float,
     ) -> ::core::primitive::bool;
 }
 
@@ -3582,8 +4037,10 @@ unsafe extern "C" {
 
 unsafe extern "C" {
     /// Render a list of triangles, optionally using a texture and indices into the
-    /// vertex array Color and alpha modulation is done per vertex
-    /// ([`SDL_SetTextureColorMod`] and [`SDL_SetTextureAlphaMod`] are ignored).
+    /// vertex array.
+    ///
+    /// Color and alpha modulation is done per vertex ([`SDL_SetTextureColorMod`] and
+    /// [`SDL_SetTextureAlphaMod`] are ignored).
     ///
     /// ## Parameters
     /// - `renderer`: the rendering context.
@@ -3620,8 +4077,10 @@ unsafe extern "C" {
 
 unsafe extern "C" {
     /// Render a list of triangles, optionally using a texture and indices into the
-    /// vertex arrays Color and alpha modulation is done per vertex
-    /// ([`SDL_SetTextureColorMod`] and [`SDL_SetTextureAlphaMod`] are ignored).
+    /// vertex arrays.
+    ///
+    /// Color and alpha modulation is done per vertex ([`SDL_SetTextureColorMod`] and
+    /// [`SDL_SetTextureAlphaMod`] are ignored).
     ///
     /// ## Parameters
     /// - `renderer`: the rendering context.
@@ -4214,6 +4673,77 @@ unsafe extern "C" {
     ) -> ::core::primitive::bool;
 }
 
+unsafe extern "C" {
+    /// Load a BMP, PNG or JPEG image from a seekable SDL data stream.
+    ///
+    /// This is designed as a convenience function for loading images from trusted
+    /// sources. Crashes or other issues with invalid content should not be
+    /// considered security issues. If you want to load arbitrary images you should
+    /// use an image loading library designed with security in mind.
+    ///
+    /// The new texture should be freed with [`SDL_DestroyTexture()`]. Not doing so
+    /// will result in a memory leak.
+    ///
+    /// ## Parameters
+    /// - `renderer`: the renderer to use.
+    /// - `src`: the data stream for the texture.
+    /// - `closeio`: if true, calls [`SDL_CloseIO()`] on `src` before returning, even
+    ///   in the case of an error.
+    ///
+    /// ## Return value
+    /// Returns a pointer to a new [`SDL_Texture`] structure or NULL on failure; call
+    ///   [`SDL_GetError()`] for more information.
+    ///
+    /// ## Thread safety
+    /// It is safe to call this function from any thread.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_DestroyTexture`]
+    /// - [`SDL_LoadTexture`]
+    pub fn SDL_LoadTexture_IO(
+        renderer: *mut SDL_Renderer,
+        src: *mut SDL_IOStream,
+        closeio: ::core::primitive::bool,
+    ) -> *mut SDL_Texture;
+}
+
+unsafe extern "C" {
+    /// Load a BMP, PNG or JPEG image from a file.
+    ///
+    /// This is designed as a convenience function for loading images from trusted
+    /// sources. Crashes or other issues with invalid content should not be
+    /// considered security issues. If you want to load arbitrary images you should
+    /// use an image loading library designed with security in mind.
+    ///
+    /// The new texture should be freed with [`SDL_DestroyTexture()`]. Not doing so
+    /// will result in a memory leak.
+    ///
+    /// ## Parameters
+    /// - `renderer`: the renderer to use.
+    /// - `file`: the file to load.
+    ///
+    /// ## Return value
+    /// Returns a pointer to a new [`SDL_Texture`] structure or NULL on failure; call
+    ///   [`SDL_GetError()`] for more information.
+    ///
+    /// ## Thread safety
+    /// It is safe to call this function from any thread.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_DestroyTexture`]
+    /// - [`SDL_LoadTexture_IO`]
+    pub fn SDL_LoadTexture(
+        renderer: *mut SDL_Renderer,
+        file: *const ::core::ffi::c_char,
+    ) -> *mut SDL_Texture;
+}
+
 /// A structure specifying the parameters of a GPU render state.
 ///
 /// ## Availability
@@ -4276,6 +4806,91 @@ unsafe extern "C" {
         renderer: *mut SDL_Renderer,
         createinfo: *const SDL_GPURenderStateCreateInfo,
     ) -> *mut SDL_GPURenderState;
+}
+
+unsafe extern "C" {
+    /// Set sampler bindings variables in a custom GPU render state.
+    ///
+    /// The data is copied and will be binded using [`SDL_BindGPUFragmentSamplers()`]
+    /// during draw call execution.
+    ///
+    /// ## Parameters
+    /// - `state`: the state to modify.
+    /// - `num_sampler_bindings`: The number of additional fragment samplers to
+    ///   bind.
+    /// - `sampler_bindings`: Additional fragment samplers to bind.
+    ///
+    /// ## Return value
+    /// Returns true on success or false on failure; call [`SDL_GetError()`] for more
+    ///   information.
+    ///
+    /// ## Thread safety
+    /// This function should be called on the thread that created the
+    ///   renderer.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    pub fn SDL_SetGPURenderStateSamplerBindings(
+        state: *mut SDL_GPURenderState,
+        num_sampler_bindings: ::core::ffi::c_int,
+        sampler_bindings: *const SDL_GPUTextureSamplerBinding,
+    ) -> ::core::primitive::bool;
+}
+
+unsafe extern "C" {
+    /// Set storage textures variables in a custom GPU render state.
+    ///
+    /// The data is copied and will be binded using
+    /// [`SDL_BindGPUFragmentStorageTextures()`] during draw call execution.
+    ///
+    /// ## Parameters
+    /// - `state`: the state to modify.
+    /// - `num_storage_textures`: The number of storage textures to bind.
+    /// - `storage_textures`: Storage textures to bind.
+    ///
+    /// ## Return value
+    /// Returns true on success or false on failure; call [`SDL_GetError()`] for more
+    ///   information.
+    ///
+    /// ## Thread safety
+    /// This function should be called on the thread that created the
+    ///   renderer.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    pub fn SDL_SetGPURenderStateStorageTextures(
+        state: *mut SDL_GPURenderState,
+        num_storage_textures: ::core::ffi::c_int,
+        storage_textures: *const *mut SDL_GPUTexture,
+    ) -> ::core::primitive::bool;
+}
+
+unsafe extern "C" {
+    /// Set storage buffers variables in a custom GPU render state.
+    ///
+    /// The data is copied and will be binded using
+    /// [`SDL_BindGPUFragmentStorageBuffers()`] during draw call execution.
+    ///
+    /// ## Parameters
+    /// - `state`: the state to modify.
+    /// - `num_storage_buffers`: The number of storage buffers to bind.
+    /// - `storage_buffers`: Storage buffers to bind.
+    ///
+    /// ## Return value
+    /// Returns true on success or false on failure; call [`SDL_GetError()`] for more
+    ///   information.
+    ///
+    /// ## Thread safety
+    /// This function should be called on the thread that created the
+    ///   renderer.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    pub fn SDL_SetGPURenderStateStorageBuffers(
+        state: *mut SDL_GPURenderState,
+        num_storage_buffers: ::core::ffi::c_int,
+        storage_buffers: *const *mut SDL_GPUBuffer,
+    ) -> ::core::primitive::bool;
 }
 
 unsafe extern "C" {
@@ -4351,6 +4966,49 @@ unsafe extern "C" {
     /// - [`SDL_CreateGPURenderState`]
     pub fn SDL_DestroyGPURenderState(state: *mut SDL_GPURenderState);
 }
+
+apply_cfg!(#[cfg(any(doc, all(windows, feature = "target-gdk")))] => {
+    unsafe extern "C" {
+        /// Call this to suspend Render operations on Xbox after receiving the
+        /// [`SDL_EVENT_DID_ENTER_BACKGROUND`] event.
+        ///
+        /// Do NOT call any [`SDL_Render`] functions after calling this function! This must
+        /// also be called before calling [`SDL_GDKSuspendComplete`].
+        ///
+        /// This function MUST be called on the application's render thread.
+        ///
+        /// ## Parameters
+        /// - `renderer`: the renderer which should suspend operation.
+        ///
+        /// ## Availability
+        /// This function is available since SDL 3.6.0.
+        ///
+        /// ## See also
+        /// - [`SDL_AddEventWatch`]
+        pub fn SDL_GDKSuspendRenderer(renderer: *mut SDL_Renderer);
+    }
+
+    unsafe extern "C" {
+        /// Call this to resume Render operations on Xbox after receiving the
+        /// [`SDL_EVENT_WILL_ENTER_FOREGROUND`] event.
+        ///
+        /// When resuming, this function MUST be called before calling any other
+        /// [`SDL_Render`] functions.
+        ///
+        /// This function MUST be called on the application's render thread.
+        ///
+        /// ## Parameters
+        /// - `renderer`: the renderer which should resume operation.
+        ///
+        /// ## Availability
+        /// This function is available since SDL 3.6.0.
+        ///
+        /// ## See also
+        /// - [`SDL_AddEventWatch`]
+        pub fn SDL_GDKResumeRenderer(renderer: *mut SDL_Renderer);
+    }
+
+});
 
 /// A custom GPU render state.
 ///

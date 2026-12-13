@@ -6,12 +6,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
-      with:
-        fetch-depth: 0
-        fetch-tags: true
-        submodules: recursive
-    - name: Install Rust 1.85 and nightly
-      run: rustup update 1.85.0 nightly
-    - name: Generate and check
-      run: ./generate-and-check.sh --require-clean
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+          submodules: recursive
+      - name: Install Rust 1.86 and nightly
+        run: rustup update 1.86.0 nightly
+      - name: Generate and check
+        run: ./generate-and-check.sh --require-clean

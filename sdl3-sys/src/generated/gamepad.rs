@@ -68,27 +68,41 @@ use super::sensor::*;
 /// Standard gamepad types.
 ///
 /// This type does not necessarily map to first-party controllers from
-/// Microsoft/Sony/Nintendo; in many cases, third-party controllers can report
-/// as these, either because they were designed for a specific console, or they
-/// simply most closely match that console's controllers (does it have A/B/X/Y
-/// buttons or X/O/Square/Triangle? Does it have a touchpad? etc).
+/// Microsoft/Sony/Nintendo/etc.; in many cases, third-party controllers can
+/// report as these, either because they were designed for a specific console,
+/// or they simply most closely match that console's controllers (does it have
+/// A/B/X/Y buttons or X/O/Square/Triangle? Does it have a touchpad? etc).
+///
+/// Each gamepad type has a minimum set of features that they're supposed to
+/// offer, but application developers should note that the gamepad type could
+/// be misreported; SDL relies on various heuristics for gamepad type detection
+/// when it's not specified, and not all physical gamepads can be reliably
+/// distinguished.
+///
+/// Face buttons are listed in the description comments in
+/// South/East/West/North order where applicable.
 ///
 /// ## Known values (`sdl3-sys`)
 /// | Associated constant | Global constant | Description |
 /// | ------------------- | --------------- | ----------- |
-/// | [`UNKNOWN`](SDL_GamepadType::UNKNOWN) | [`SDL_GAMEPAD_TYPE_UNKNOWN`] | |
-/// | [`STANDARD`](SDL_GamepadType::STANDARD) | [`SDL_GAMEPAD_TYPE_STANDARD`] | |
-/// | [`XBOX360`](SDL_GamepadType::XBOX360) | [`SDL_GAMEPAD_TYPE_XBOX360`] | |
-/// | [`XBOXONE`](SDL_GamepadType::XBOXONE) | [`SDL_GAMEPAD_TYPE_XBOXONE`] | |
-/// | [`PS3`](SDL_GamepadType::PS3) | [`SDL_GAMEPAD_TYPE_PS3`] | |
-/// | [`PS4`](SDL_GamepadType::PS4) | [`SDL_GAMEPAD_TYPE_PS4`] | |
-/// | [`PS5`](SDL_GamepadType::PS5) | [`SDL_GAMEPAD_TYPE_PS5`] | |
-/// | [`NINTENDO_SWITCH_PRO`](SDL_GamepadType::NINTENDO_SWITCH_PRO) | [`SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_PRO`] | |
+/// | [`UNKNOWN`](SDL_GamepadType::UNKNOWN) | [`SDL_GAMEPAD_TYPE_UNKNOWN`] | Not a gamepad / error / etc. |
+/// | [`STANDARD`](SDL_GamepadType::STANDARD) | [`SDL_GAMEPAD_TYPE_STANDARD`] | A non-specific gamepad with no particular guarantees |
+/// | [`XBOX360`](SDL_GamepadType::XBOX360) | [`SDL_GAMEPAD_TYPE_XBOX360`] | Official XBox 360 gamepad or compatible third-party controller. At least A/B/X/Y, d-pad, two bumpers, two clickable sticks, two analog triggers, back, start, and guide |
+/// | [`XBOXONE`](SDL_GamepadType::XBOXONE) | [`SDL_GAMEPAD_TYPE_XBOXONE`] | Official XBox One gamepad or compatible third-party controller. At least A/B/X/Y, d-pad, two bumpers, two clickable sticks, two analog triggers, view, menu, and guide |
+/// | [`PS3`](SDL_GamepadType::PS3) | [`SDL_GAMEPAD_TYPE_PS3`] | Official DualShock 3 or compatible third-party controller. At least Cross/Circle/Square/Triangle, d-pad, two bumpers, two clickable sticks, two analog triggers, select, start, guide |
+/// | [`PS4`](SDL_GamepadType::PS4) | [`SDL_GAMEPAD_TYPE_PS4`] | Official DualShock 4 or compatible third-party controller. At least Cross/Circle/Square/Triangle, d-pad, two bumpers, two clickable sticks, two analog triggers, share, start, touchpad, guide |
+/// | [`PS5`](SDL_GamepadType::PS5) | [`SDL_GAMEPAD_TYPE_PS5`] | Official DualSense or compatible third-party controller. At least Cross/Circle/Square/Triangle, d-pad, two bumpers, two clickable sticks, two adaptive triggers, create, start, touchpad, guide, mic |
+/// | [`NINTENDO_SWITCH_PRO`](SDL_GamepadType::NINTENDO_SWITCH_PRO) | [`SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_PRO`] | A Nintendo Switch Pro controller or compatible third-party controller. At least B/A/Y/X face buttons, d-pad, two bumpers, two clickable sticks, two triggers (digital or better), -, +, and guide |
 /// | [`NINTENDO_SWITCH_JOYCON_LEFT`](SDL_GamepadType::NINTENDO_SWITCH_JOYCON_LEFT) | [`SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_LEFT`] | |
 /// | [`NINTENDO_SWITCH_JOYCON_RIGHT`](SDL_GamepadType::NINTENDO_SWITCH_JOYCON_RIGHT) | [`SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_RIGHT`] | |
 /// | [`NINTENDO_SWITCH_JOYCON_PAIR`](SDL_GamepadType::NINTENDO_SWITCH_JOYCON_PAIR) | [`SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_PAIR`] | |
-/// | [`GAMECUBE`](SDL_GamepadType::GAMECUBE) | [`SDL_GAMEPAD_TYPE_GAMECUBE`] | |
+/// | [`GAMECUBE`](SDL_GamepadType::GAMECUBE) | [`SDL_GAMEPAD_TYPE_GAMECUBE`] | A Nintendo GameCube or compatible third party controller. This has at least A/X/B/Y, d-pad, one bumper, two sticks, two analog triggers, and start button, but may have more controls mapped. |
 /// | [`STEAM`](SDL_GamepadType::STEAM) | [`SDL_GAMEPAD_TYPE_STEAM`] | |
+/// | [`NES`](SDL_GamepadType::NES) | [`SDL_GAMEPAD_TYPE_NES`] | At least B/A, d-pad, select, start |
+/// | [`SNES`](SDL_GamepadType::SNES) | [`SDL_GAMEPAD_TYPE_SNES`] | At least B/A/Y/X, two bumpers, d-pad, select, start |
+/// | [`N64`](SDL_GamepadType::N64) | [`SDL_GAMEPAD_TYPE_N64`] | An official N64-style controller (such as N64 NSO gamepad) or third party equivalent, such as via an N64-to-usb adapter. |
+/// | [`WII`](SDL_GamepadType::WII) | [`SDL_GAMEPAD_TYPE_WII`] | An official Wii Remote or third party equivalent. At least A/B/1/2, d-pad, -/+, and guide. (If a nunchuk is attached, a left stick and "C"/"Z" buttons, mapped to the left shoulder and left trigger) |
+/// | [`SEGA_GENESIS`](SDL_GamepadType::SEGA_GENESIS) | [`SDL_GAMEPAD_TYPE_SEGA_GENESIS`] | An official Sega Genesis-styled or Saturn-styled controller, such as a Sega Nintendo Switch Online controller, or a third-party equivalent, such as via an adapter. At least d-pad, start, A/B face buttons, and a "C" button (mapped to the right trigger). The 6-button variant also exposes X/Y face buttons, a "Z" button (mapped to the right shoulder), and a "mode" aka "select" button. Sega Saturn gamepads also have "L" and "R" buttons (mapped to the left shoulder and left trigger) |
 /// | [`COUNT`](SDL_GamepadType::COUNT) | [`SDL_GAMEPAD_TYPE_COUNT`] | |
 #[repr(transparent)]
 #[derive(Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -133,6 +147,11 @@ impl ::core::fmt::Debug for SDL_GamepadType {
             Self::NINTENDO_SWITCH_JOYCON_PAIR => "SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_PAIR",
             Self::GAMECUBE => "SDL_GAMEPAD_TYPE_GAMECUBE",
             Self::STEAM => "SDL_GAMEPAD_TYPE_STEAM",
+            Self::NES => "SDL_GAMEPAD_TYPE_NES",
+            Self::SNES => "SDL_GAMEPAD_TYPE_SNES",
+            Self::N64 => "SDL_GAMEPAD_TYPE_N64",
+            Self::WII => "SDL_GAMEPAD_TYPE_WII",
+            Self::SEGA_GENESIS => "SDL_GAMEPAD_TYPE_SEGA_GENESIS",
             Self::COUNT => "SDL_GAMEPAD_TYPE_COUNT",
 
             _ => return write!(f, "SDL_GamepadType({})", self.0),
@@ -141,29 +160,56 @@ impl ::core::fmt::Debug for SDL_GamepadType {
 }
 
 impl SDL_GamepadType {
+    /// Not a gamepad / error / etc.
     pub const UNKNOWN: Self = Self((0 as ::core::ffi::c_int));
+    /// A non-specific gamepad with no particular guarantees
     pub const STANDARD: Self = Self((1 as ::core::ffi::c_int));
+    /// Official XBox 360 gamepad or compatible third-party controller. At least A/B/X/Y, d-pad, two bumpers, two clickable sticks, two analog triggers, back, start, and guide
     pub const XBOX360: Self = Self((2 as ::core::ffi::c_int));
+    /// Official XBox One gamepad or compatible third-party controller. At least A/B/X/Y, d-pad, two bumpers, two clickable sticks, two analog triggers, view, menu, and guide
     pub const XBOXONE: Self = Self((3 as ::core::ffi::c_int));
+    /// Official DualShock 3 or compatible third-party controller. At least Cross/Circle/Square/Triangle, d-pad, two bumpers, two clickable sticks, two analog triggers, select, start, guide
     pub const PS3: Self = Self((4 as ::core::ffi::c_int));
+    /// Official DualShock 4 or compatible third-party controller. At least Cross/Circle/Square/Triangle, d-pad, two bumpers, two clickable sticks, two analog triggers, share, start, touchpad, guide
     pub const PS4: Self = Self((5 as ::core::ffi::c_int));
+    /// Official DualSense or compatible third-party controller. At least Cross/Circle/Square/Triangle, d-pad, two bumpers, two clickable sticks, two adaptive triggers, create, start, touchpad, guide, mic
     pub const PS5: Self = Self((6 as ::core::ffi::c_int));
+    /// A Nintendo Switch Pro controller or compatible third-party controller. At least B/A/Y/X face buttons, d-pad, two bumpers, two clickable sticks, two triggers (digital or better), -, +, and guide
     pub const NINTENDO_SWITCH_PRO: Self = Self((7 as ::core::ffi::c_int));
     pub const NINTENDO_SWITCH_JOYCON_LEFT: Self = Self((8 as ::core::ffi::c_int));
     pub const NINTENDO_SWITCH_JOYCON_RIGHT: Self = Self((9 as ::core::ffi::c_int));
     pub const NINTENDO_SWITCH_JOYCON_PAIR: Self = Self((10 as ::core::ffi::c_int));
+    /// A Nintendo GameCube or compatible third party controller. This has at least A/X/B/Y, d-pad, one bumper, two sticks, two analog triggers, and start button, but may have more controls mapped.
     pub const GAMECUBE: Self = Self((11 as ::core::ffi::c_int));
     pub const STEAM: Self = Self((12 as ::core::ffi::c_int));
-    pub const COUNT: Self = Self((13 as ::core::ffi::c_int));
+    /// At least B/A, d-pad, select, start
+    pub const NES: Self = Self((13 as ::core::ffi::c_int));
+    /// At least B/A/Y/X, two bumpers, d-pad, select, start
+    pub const SNES: Self = Self((14 as ::core::ffi::c_int));
+    /// An official N64-style controller (such as N64 NSO gamepad) or third party equivalent, such as via an N64-to-usb adapter.
+    pub const N64: Self = Self((15 as ::core::ffi::c_int));
+    /// An official Wii Remote or third party equivalent. At least A/B/1/2, d-pad, -/+, and guide. (If a nunchuk is attached, a left stick and "C"/"Z" buttons, mapped to the left shoulder and left trigger)
+    pub const WII: Self = Self((16 as ::core::ffi::c_int));
+    /// An official Sega Genesis-styled or Saturn-styled controller, such as a Sega Nintendo Switch Online controller, or a third-party equivalent, such as via an adapter. At least d-pad, start, A/B face buttons, and a "C" button (mapped to the right trigger). The 6-button variant also exposes X/Y face buttons, a "Z" button (mapped to the right shoulder), and a "mode" aka "select" button. Sega Saturn gamepads also have "L" and "R" buttons (mapped to the left shoulder and left trigger)
+    pub const SEGA_GENESIS: Self = Self((17 as ::core::ffi::c_int));
+    pub const COUNT: Self = Self((18 as ::core::ffi::c_int));
 }
 
+/// Not a gamepad / error / etc.
 pub const SDL_GAMEPAD_TYPE_UNKNOWN: SDL_GamepadType = SDL_GamepadType::UNKNOWN;
+/// A non-specific gamepad with no particular guarantees
 pub const SDL_GAMEPAD_TYPE_STANDARD: SDL_GamepadType = SDL_GamepadType::STANDARD;
+/// Official XBox 360 gamepad or compatible third-party controller. At least A/B/X/Y, d-pad, two bumpers, two clickable sticks, two analog triggers, back, start, and guide
 pub const SDL_GAMEPAD_TYPE_XBOX360: SDL_GamepadType = SDL_GamepadType::XBOX360;
+/// Official XBox One gamepad or compatible third-party controller. At least A/B/X/Y, d-pad, two bumpers, two clickable sticks, two analog triggers, view, menu, and guide
 pub const SDL_GAMEPAD_TYPE_XBOXONE: SDL_GamepadType = SDL_GamepadType::XBOXONE;
+/// Official DualShock 3 or compatible third-party controller. At least Cross/Circle/Square/Triangle, d-pad, two bumpers, two clickable sticks, two analog triggers, select, start, guide
 pub const SDL_GAMEPAD_TYPE_PS3: SDL_GamepadType = SDL_GamepadType::PS3;
+/// Official DualShock 4 or compatible third-party controller. At least Cross/Circle/Square/Triangle, d-pad, two bumpers, two clickable sticks, two analog triggers, share, start, touchpad, guide
 pub const SDL_GAMEPAD_TYPE_PS4: SDL_GamepadType = SDL_GamepadType::PS4;
+/// Official DualSense or compatible third-party controller. At least Cross/Circle/Square/Triangle, d-pad, two bumpers, two clickable sticks, two adaptive triggers, create, start, touchpad, guide, mic
 pub const SDL_GAMEPAD_TYPE_PS5: SDL_GamepadType = SDL_GamepadType::PS5;
+/// A Nintendo Switch Pro controller or compatible third-party controller. At least B/A/Y/X face buttons, d-pad, two bumpers, two clickable sticks, two triggers (digital or better), -, +, and guide
 pub const SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_PRO: SDL_GamepadType =
     SDL_GamepadType::NINTENDO_SWITCH_PRO;
 pub const SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_LEFT: SDL_GamepadType =
@@ -172,8 +218,19 @@ pub const SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_RIGHT: SDL_GamepadType =
     SDL_GamepadType::NINTENDO_SWITCH_JOYCON_RIGHT;
 pub const SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_PAIR: SDL_GamepadType =
     SDL_GamepadType::NINTENDO_SWITCH_JOYCON_PAIR;
+/// A Nintendo GameCube or compatible third party controller. This has at least A/X/B/Y, d-pad, one bumper, two sticks, two analog triggers, and start button, but may have more controls mapped.
 pub const SDL_GAMEPAD_TYPE_GAMECUBE: SDL_GamepadType = SDL_GamepadType::GAMECUBE;
 pub const SDL_GAMEPAD_TYPE_STEAM: SDL_GamepadType = SDL_GamepadType::STEAM;
+/// At least B/A, d-pad, select, start
+pub const SDL_GAMEPAD_TYPE_NES: SDL_GamepadType = SDL_GamepadType::NES;
+/// At least B/A/Y/X, two bumpers, d-pad, select, start
+pub const SDL_GAMEPAD_TYPE_SNES: SDL_GamepadType = SDL_GamepadType::SNES;
+/// An official N64-style controller (such as N64 NSO gamepad) or third party equivalent, such as via an N64-to-usb adapter.
+pub const SDL_GAMEPAD_TYPE_N64: SDL_GamepadType = SDL_GamepadType::N64;
+/// An official Wii Remote or third party equivalent. At least A/B/1/2, d-pad, -/+, and guide. (If a nunchuk is attached, a left stick and "C"/"Z" buttons, mapped to the left shoulder and left trigger)
+pub const SDL_GAMEPAD_TYPE_WII: SDL_GamepadType = SDL_GamepadType::WII;
+/// An official Sega Genesis-styled or Saturn-styled controller, such as a Sega Nintendo Switch Online controller, or a third-party equivalent, such as via an adapter. At least d-pad, start, A/B face buttons, and a "C" button (mapped to the right trigger). The 6-button variant also exposes X/Y face buttons, a "Z" button (mapped to the right shoulder), and a "mode" aka "select" button. Sega Saturn gamepads also have "L" and "R" buttons (mapped to the left shoulder and left trigger)
+pub const SDL_GAMEPAD_TYPE_SEGA_GENESIS: SDL_GamepadType = SDL_GamepadType::SEGA_GENESIS;
 pub const SDL_GAMEPAD_TYPE_COUNT: SDL_GamepadType = SDL_GamepadType::COUNT;
 
 impl SDL_GamepadType {
@@ -207,14 +264,25 @@ impl sdl3_sys::metadata::GroupMetadata for SDL_GamepadType {
 /// would be A/X/B/Y, for PlayStation controllers this would be
 /// Cross/Circle/Square/Triangle.
 ///
+/// Gamepads which use a Sega Genesis-style layout (3 button or 6-button both)
+/// should map the bottom (or only) row to South, East, and Right Trigger, and
+/// the top row to West, North, and Right Button. L and R, if present, should
+/// be mapped to Left Button and Left Trigger respectively.
+///
 /// For controllers that don't use a diamond pattern for the face buttons, the
 /// south/east/west/north buttons indicate the buttons labeled A, B, C, D, or
 /// 1, 2, 3, 4, or for controllers that aren't labeled, they are the primary,
 /// secondary, etc. buttons.
 ///
 /// The activate action is often the south button and the cancel action is
-/// often the east button, but in some regions this is reversed, so your game
-/// should allow remapping actions based on user preferences.
+/// often the east button, but in some regions and on some gamepads this is
+/// reversed, so your game should allow remapping actions based on user
+/// preferences, and you should check the gamepad type and region for the
+/// default mapping.
+///
+/// On some controllers, what would conventionally be considered buttons are
+/// instead considered axes by SDL, such as the R and C buttons on the genesis
+/// controller, or the ZL and ZR buttons on the Switch Pro controller.
 ///
 /// You can query the labels for the face buttons using
 /// [`SDL_GetGamepadButtonLabel()`]
@@ -652,6 +720,116 @@ impl SDL_GamepadAxis {
 impl sdl3_sys::metadata::GroupMetadata for SDL_GamepadAxis {
     const GROUP_METADATA: &'static sdl3_sys::metadata::Group =
         &crate::metadata::gamepad::METADATA_SDL_GamepadAxis;
+}
+
+/// The list of capsense types on a gamepad
+///
+/// ## Availability
+/// This enum is available since SDL 3.6.0.
+///
+/// ## See also
+/// - [`SDL_GamepadHasCapSense`]
+/// - [`SDL_GetGamepadCapSense`]
+///
+/// ## Known values (`sdl3-sys`)
+/// | Associated constant | Global constant | Description |
+/// | ------------------- | --------------- | ----------- |
+/// | [`INVALID`](SDL_GamepadCapSenseType::INVALID) | [`SDL_GAMEPAD_CAPSENSE_INVALID`] | |
+/// | [`LEFT_STICK`](SDL_GamepadCapSenseType::LEFT_STICK) | [`SDL_GAMEPAD_CAPSENSE_LEFT_STICK`] | Activated by touching the top of the left thumbstick |
+/// | [`RIGHT_STICK`](SDL_GamepadCapSenseType::RIGHT_STICK) | [`SDL_GAMEPAD_CAPSENSE_RIGHT_STICK`] | Activated by touching the top of the right thumbstick |
+/// | [`LEFT_GRIP`](SDL_GamepadCapSenseType::LEFT_GRIP) | [`SDL_GAMEPAD_CAPSENSE_LEFT_GRIP`] | Activated by gripping the left handle of the controller |
+/// | [`RIGHT_GRIP`](SDL_GamepadCapSenseType::RIGHT_GRIP) | [`SDL_GAMEPAD_CAPSENSE_RIGHT_GRIP`] | Activated by gripping the right handle of the controller |
+/// | [`COUNT`](SDL_GamepadCapSenseType::COUNT) | [`SDL_GAMEPAD_CAPSENSE_COUNT`] | |
+#[repr(transparent)]
+#[derive(Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct SDL_GamepadCapSenseType(pub ::core::ffi::c_int);
+
+impl ::core::cmp::PartialEq<::core::ffi::c_int> for SDL_GamepadCapSenseType {
+    #[inline(always)]
+    fn eq(&self, other: &::core::ffi::c_int) -> bool {
+        &self.0 == other
+    }
+}
+
+impl ::core::cmp::PartialEq<SDL_GamepadCapSenseType> for ::core::ffi::c_int {
+    #[inline(always)]
+    fn eq(&self, other: &SDL_GamepadCapSenseType) -> bool {
+        self == &other.0
+    }
+}
+
+impl From<SDL_GamepadCapSenseType> for ::core::ffi::c_int {
+    #[inline(always)]
+    fn from(value: SDL_GamepadCapSenseType) -> Self {
+        value.0
+    }
+}
+
+#[cfg(feature = "debug-impls")]
+impl ::core::fmt::Debug for SDL_GamepadCapSenseType {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        #[allow(unreachable_patterns)]
+        f.write_str(match *self {
+            Self::INVALID => "SDL_GAMEPAD_CAPSENSE_INVALID",
+            Self::LEFT_STICK => "SDL_GAMEPAD_CAPSENSE_LEFT_STICK",
+            Self::RIGHT_STICK => "SDL_GAMEPAD_CAPSENSE_RIGHT_STICK",
+            Self::LEFT_GRIP => "SDL_GAMEPAD_CAPSENSE_LEFT_GRIP",
+            Self::RIGHT_GRIP => "SDL_GAMEPAD_CAPSENSE_RIGHT_GRIP",
+            Self::COUNT => "SDL_GAMEPAD_CAPSENSE_COUNT",
+
+            _ => return write!(f, "SDL_GamepadCapSenseType({})", self.0),
+        })
+    }
+}
+
+impl SDL_GamepadCapSenseType {
+    pub const INVALID: Self = Self((-1_i32 as ::core::ffi::c_int));
+    /// Activated by touching the top of the left thumbstick
+    pub const LEFT_STICK: Self = Self((0_i32 as ::core::ffi::c_int));
+    /// Activated by touching the top of the right thumbstick
+    pub const RIGHT_STICK: Self = Self((1_i32 as ::core::ffi::c_int));
+    /// Activated by gripping the left handle of the controller
+    pub const LEFT_GRIP: Self = Self((2_i32 as ::core::ffi::c_int));
+    /// Activated by gripping the right handle of the controller
+    pub const RIGHT_GRIP: Self = Self((3_i32 as ::core::ffi::c_int));
+    pub const COUNT: Self = Self((4_i32 as ::core::ffi::c_int));
+}
+
+pub const SDL_GAMEPAD_CAPSENSE_INVALID: SDL_GamepadCapSenseType = SDL_GamepadCapSenseType::INVALID;
+/// Activated by touching the top of the left thumbstick
+pub const SDL_GAMEPAD_CAPSENSE_LEFT_STICK: SDL_GamepadCapSenseType =
+    SDL_GamepadCapSenseType::LEFT_STICK;
+/// Activated by touching the top of the right thumbstick
+pub const SDL_GAMEPAD_CAPSENSE_RIGHT_STICK: SDL_GamepadCapSenseType =
+    SDL_GamepadCapSenseType::RIGHT_STICK;
+/// Activated by gripping the left handle of the controller
+pub const SDL_GAMEPAD_CAPSENSE_LEFT_GRIP: SDL_GamepadCapSenseType =
+    SDL_GamepadCapSenseType::LEFT_GRIP;
+/// Activated by gripping the right handle of the controller
+pub const SDL_GAMEPAD_CAPSENSE_RIGHT_GRIP: SDL_GamepadCapSenseType =
+    SDL_GamepadCapSenseType::RIGHT_GRIP;
+pub const SDL_GAMEPAD_CAPSENSE_COUNT: SDL_GamepadCapSenseType = SDL_GamepadCapSenseType::COUNT;
+
+impl SDL_GamepadCapSenseType {
+    /// Initialize a `SDL_GamepadCapSenseType` from a raw value.
+    #[inline(always)]
+    pub const fn new(value: ::core::ffi::c_int) -> Self {
+        Self(value)
+    }
+}
+
+impl SDL_GamepadCapSenseType {
+    /// Get a copy of the inner raw value.
+    #[inline(always)]
+    pub const fn value(&self) -> ::core::ffi::c_int {
+        self.0
+    }
+}
+
+#[cfg(feature = "metadata")]
+impl sdl3_sys::metadata::GroupMetadata for SDL_GamepadCapSenseType {
+    const GROUP_METADATA: &'static sdl3_sys::metadata::Group =
+        &crate::metadata::gamepad::METADATA_SDL_GamepadCapSenseType;
 }
 
 /// Types of gamepad control bindings.
@@ -1395,6 +1573,7 @@ unsafe extern "C" {
     ///
     /// ## See also
     /// - [`SDL_GetGamepadTypeForID`]
+    /// - [`SDL_GetGamepadStringForType`]
     /// - [`SDL_GetGamepads`]
     /// - [`SDL_GetRealGamepadType`]
     pub fn SDL_GetRealGamepadTypeForID(instance_id: SDL_JoystickID) -> SDL_GamepadType;
@@ -1493,6 +1672,10 @@ unsafe extern "C" {
     ///
     /// The following read-only properties are provided by SDL:
     ///
+    /// - [`SDL_PROP_GAMEPAD_CONTAINER_ID_STRING`]\: a string identifying the
+    ///   container for this gamepad, if available. This can be compared with
+    ///   [`SDL_PROP_AUDIO_DEVICE_CONTAINER_ID_STRING`] to find associated audio
+    ///   devices. (since SDL 3.6.0)
     /// - [`SDL_PROP_GAMEPAD_CAP_MONO_LED_BOOLEAN`]\: true if this gamepad has an LED
     ///   that has adjustable brightness
     /// - [`SDL_PROP_GAMEPAD_CAP_RGB_LED_BOOLEAN`]\: true if this gamepad has an LED
@@ -1503,6 +1686,10 @@ unsafe extern "C" {
     ///   left/right rumble
     /// - [`SDL_PROP_GAMEPAD_CAP_TRIGGER_RUMBLE_BOOLEAN`]\: true if this gamepad has
     ///   simple trigger rumble
+    /// - [`SDL_PROP_GAMEPAD_SYSTEM_GUIDE_BUTTON_BOOLEAN`]\: true if the system can
+    ///   use the guide button on this gamepad, for example to open the Xbox Game
+    ///   Bar on Windows or launch Apple Games on macOS. While the system uses it,
+    ///   SDL doesn't report guide button presses. (since SDL 3.6.0)
     ///
     /// ## Parameters
     /// - `gamepad`: a gamepad identifier previously returned by
@@ -1520,6 +1707,9 @@ unsafe extern "C" {
     pub fn SDL_GetGamepadProperties(gamepad: *mut SDL_Gamepad) -> SDL_PropertiesID;
 }
 
+pub const SDL_PROP_GAMEPAD_CONTAINER_ID_STRING: *const ::core::ffi::c_char =
+    SDL_PROP_JOYSTICK_CONTAINER_ID_STRING;
+
 pub const SDL_PROP_GAMEPAD_CAP_MONO_LED_BOOLEAN: *const ::core::ffi::c_char =
     SDL_PROP_JOYSTICK_CAP_MONO_LED_BOOLEAN;
 
@@ -1534,6 +1724,9 @@ pub const SDL_PROP_GAMEPAD_CAP_RUMBLE_BOOLEAN: *const ::core::ffi::c_char =
 
 pub const SDL_PROP_GAMEPAD_CAP_TRIGGER_RUMBLE_BOOLEAN: *const ::core::ffi::c_char =
     SDL_PROP_JOYSTICK_CAP_TRIGGER_RUMBLE_BOOLEAN;
+
+pub const SDL_PROP_GAMEPAD_SYSTEM_GUIDE_BUTTON_BOOLEAN: *const ::core::ffi::c_char =
+    SDL_PROP_JOYSTICK_SYSTEM_GUIDE_BUTTON_BOOLEAN;
 
 unsafe extern "C" {
     /// Get the instance ID of an opened gamepad.
@@ -1616,6 +1809,7 @@ unsafe extern "C" {
     ///
     /// ## See also
     /// - [`SDL_GetGamepadTypeForID`]
+    /// - [`SDL_GetGamepadStringForType`]
     pub fn SDL_GetGamepadType(gamepad: *mut SDL_Gamepad) -> SDL_GamepadType;
 }
 
@@ -2257,7 +2451,8 @@ unsafe extern "C" {
     /// - `button`: a button index (one of the [`SDL_GamepadButton`] values).
     ///
     /// ## Return value
-    /// Returns the [`SDL_GamepadButtonLabel`] enum corresponding to the button label.
+    /// Returns the [`SDL_GamepadButtonLabel`] enum corresponding to the button label,
+    ///   or [`SDL_GAMEPAD_BUTTON_LABEL_UNKNOWN`].
     ///
     /// ## Thread safety
     /// It is safe to call this function from any thread.
@@ -2281,7 +2476,8 @@ unsafe extern "C" {
     /// - `button`: a button index (one of the [`SDL_GamepadButton`] values).
     ///
     /// ## Return value
-    /// Returns the [`SDL_GamepadButtonLabel`] enum corresponding to the button label.
+    /// Returns the [`SDL_GamepadButtonLabel`] enum corresponding to the button label,
+    ///   or [`SDL_GAMEPAD_BUTTON_LABEL_UNKNOWN`].
     ///
     /// ## Thread safety
     /// It is safe to call this function from any thread.
@@ -2384,6 +2580,9 @@ unsafe extern "C" {
 unsafe extern "C" {
     /// Return whether a gamepad has a particular sensor.
     ///
+    /// Sensors are disabled by default and [`SDL_SetGamepadSensorEnabled()`] is used
+    /// to enable them.
+    ///
     /// ## Parameters
     /// - `gamepad`: the gamepad to query.
     /// - `type`: the type of sensor to query.
@@ -2409,6 +2608,8 @@ unsafe extern "C" {
 
 unsafe extern "C" {
     /// Set whether data reporting for a gamepad sensor is enabled.
+    ///
+    /// Sensors are disabled by default and this function is used to enable them.
     ///
     /// ## Parameters
     /// - `gamepad`: the gamepad to update.
@@ -2506,6 +2707,54 @@ unsafe extern "C" {
         r#type: SDL_SensorType,
         data: *mut ::core::ffi::c_float,
         num_values: ::core::ffi::c_int,
+    ) -> ::core::primitive::bool;
+}
+
+unsafe extern "C" {
+    /// Return whether a gamepad has a particular capsense.
+    ///
+    /// ## Parameters
+    /// - `gamepad`: the gamepad to query.
+    /// - `type`: the type of capsense to query.
+    ///
+    /// ## Return value
+    /// Returns true if the capsense exists, false otherwise.
+    ///
+    /// ## Thread safety
+    /// It is safe to call this function from any thread.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_GetGamepadCapSense`]
+    pub fn SDL_GamepadHasCapSense(
+        gamepad: *mut SDL_Gamepad,
+        r#type: SDL_GamepadCapSenseType,
+    ) -> ::core::primitive::bool;
+}
+
+unsafe extern "C" {
+    /// Get the current state of a capsense on a gamepad.
+    ///
+    /// ## Parameters
+    /// - `gamepad`: a gamepad.
+    /// - `type`: the type of capsense to query.
+    ///
+    /// ## Return value
+    /// Returns true if the capsense is touched, false otherwise.
+    ///
+    /// ## Thread safety
+    /// It is safe to call this function from any thread.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_GamepadHasCapSense`]
+    pub fn SDL_GetGamepadCapSense(
+        gamepad: *mut SDL_Gamepad,
+        r#type: SDL_GamepadCapSenseType,
     ) -> ::core::primitive::bool;
 }
 

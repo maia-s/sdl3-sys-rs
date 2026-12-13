@@ -398,6 +398,10 @@ unsafe extern "C" {
     ///   to an Android NDK `AAsset *`, that this [`SDL_IOStream`] is using to access
     ///   the filesystem. If SDL used some other method to access the filesystem,
     ///   this property will not be set.
+    /// - [`SDL_PROP_IOSTREAM_OPENHARMONY_RAWFILE64_POINTER`]\: a pointer, that can be
+    ///   cast to an OpenHarmony/HarmonyOS `RawFile64 *`, that this [`SDL_IOStream`] is
+    ///   using to access the filesystem. If SDL used some other method to access
+    ///   the filesystem, this property will not be set. (since SDL 3.6.0)
     ///
     /// ## Parameters
     /// - `file`: a UTF-8 string representing the filename to open.
@@ -438,6 +442,9 @@ pub const SDL_PROP_IOSTREAM_FILE_DESCRIPTOR_NUMBER: *const ::core::ffi::c_char =
 
 pub const SDL_PROP_IOSTREAM_ANDROID_AASSET_POINTER: *const ::core::ffi::c_char =
     c"SDL.iostream.android.aasset".as_ptr();
+
+pub const SDL_PROP_IOSTREAM_OPENHARMONY_RAWFILE64_POINTER: *const ::core::ffi::c_char =
+    c"SDL.iostream.openharmony.rawfile64".as_ptr();
 
 unsafe extern "C" {
     /// Use this function to prepare a read-write memory buffer for use with

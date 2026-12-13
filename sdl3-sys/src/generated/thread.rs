@@ -21,7 +21,7 @@ use super::properties::*;
 
 use super::atomic::*;
 
-apply_cfg!(#[cfg(any(doc, windows))] => {
+apply_cfg!(#[cfg(any(all(not(target_os = "cygwin"), windows), doc))] => {
 });
 
 /// A unique numeric ID that identifies a thread.
@@ -461,7 +461,7 @@ apply_cfg!(#[cfg(doc)] => {
 });
 
 apply_cfg!(#[cfg(not(doc))] => {
-    apply_cfg!(#[cfg(any(doc, windows))] => {
+    apply_cfg!(#[cfg(any(all(not(target_os = "cygwin"), windows), doc))] => {
     });
 
 });
@@ -569,6 +569,35 @@ unsafe extern "C" {
     /// ## Availability
     /// This function is available since SDL 3.2.0.
     pub fn SDL_GetThreadName(thread: *mut SDL_Thread) -> *const ::core::ffi::c_char;
+}
+
+unsafe extern "C" {
+    /// Get the thread name for the current thread.
+    ///
+    /// Thread names are always available for threads started through
+    /// [`SDL_CreateThread()`] or [`SDL_CreateThreadWithProperties()`]. For other threads,
+    /// SDL will query the OS if possible. This is not possible on every platform,
+    /// and will return NULL in these cases.
+    ///
+    /// On supported platforms, and for SDL-created threads, this might still
+    /// return NULL if there was an error, or the system is out of memory, etc.
+    ///
+    /// The returned string is owned by SDL and guaranteed to live until the
+    /// calling thread terminates. If it needs to be passed to another thread that
+    /// might outlive the caller's thread, you should make a copy of the string.
+    ///
+    /// ## Return value
+    /// Returns the name of the current thread, or NULL if not available.
+    ///
+    /// ## Thread safety
+    /// It is safe to call this function from any thread.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    ///
+    /// ## See also
+    /// - [`SDL_GetThreadName`]
+    pub fn SDL_GetCurrentThreadName() -> *const ::core::ffi::c_char;
 }
 
 unsafe extern "C" {

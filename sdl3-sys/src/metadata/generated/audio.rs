@@ -2,6 +2,24 @@
 
 use super::*;
 
+pub const METADATA_SDL_PROP_AUDIO_DEVICE_CONTAINER_ID_STRING: Property = Property {
+    module: "audio",
+    name: "SDL_PROP_AUDIO_DEVICE_CONTAINER_ID_STRING",
+    short_name: "AUDIO_DEVICE_CONTAINER_ID_STRING",
+    value: crate::audio::SDL_PROP_AUDIO_DEVICE_CONTAINER_ID_STRING,
+    ty: PropertyType::STRING,
+    doc: None,
+    available_since: None,
+};
+pub const METADATA_SDL_PROP_AUDIO_DEVICE_UNIQUE_ID_STRING: Property = Property {
+    module: "audio",
+    name: "SDL_PROP_AUDIO_DEVICE_UNIQUE_ID_STRING",
+    short_name: "AUDIO_DEVICE_UNIQUE_ID_STRING",
+    value: crate::audio::SDL_PROP_AUDIO_DEVICE_UNIQUE_ID_STRING,
+    ty: PropertyType::STRING,
+    doc: None,
+    available_since: None,
+};
 pub const METADATA_SDL_PROP_AUDIOSTREAM_AUTO_CLEANUP_BOOLEAN: Property = Property {
     module: "audio",
     name: "SDL_PROP_AUDIOSTREAM_AUTO_CLEANUP_BOOLEAN",

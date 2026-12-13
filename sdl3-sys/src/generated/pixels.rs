@@ -728,14 +728,17 @@ pub const fn SDL_DEFINE_PIXELFOURCC(A: Uint8, B: Uint8, C: Uint8, D: Uint8) -> U
 /// | [`ARGB128_FLOAT`](SDL_PixelFormat::ARGB128_FLOAT) | [`SDL_PIXELFORMAT_ARGB128_FLOAT`] | |
 /// | [`BGRA128_FLOAT`](SDL_PixelFormat::BGRA128_FLOAT) | [`SDL_PIXELFORMAT_BGRA128_FLOAT`] | |
 /// | [`ABGR128_FLOAT`](SDL_PixelFormat::ABGR128_FLOAT) | [`SDL_PIXELFORMAT_ABGR128_FLOAT`] | |
-/// | [`YV12`](SDL_PixelFormat::YV12) | [`SDL_PIXELFORMAT_YV12`] | Planar mode: Y + V + U  (3 planes) |
-/// | [`IYUV`](SDL_PixelFormat::IYUV) | [`SDL_PIXELFORMAT_IYUV`] | Planar mode: Y + U + V  (3 planes) |
-/// | [`YUY2`](SDL_PixelFormat::YUY2) | [`SDL_PIXELFORMAT_YUY2`] | Packed mode: Y0+U0+Y1+V0 (1 plane) |
-/// | [`UYVY`](SDL_PixelFormat::UYVY) | [`SDL_PIXELFORMAT_UYVY`] | Packed mode: U0+Y0+V0+Y1 (1 plane) |
-/// | [`YVYU`](SDL_PixelFormat::YVYU) | [`SDL_PIXELFORMAT_YVYU`] | Packed mode: Y0+V0+Y1+U0 (1 plane) |
-/// | [`NV12`](SDL_PixelFormat::NV12) | [`SDL_PIXELFORMAT_NV12`] | Planar mode: Y + U/V interleaved  (2 planes) |
-/// | [`NV21`](SDL_PixelFormat::NV21) | [`SDL_PIXELFORMAT_NV21`] | Planar mode: Y + V/U interleaved  (2 planes) |
-/// | [`P010`](SDL_PixelFormat::P010) | [`SDL_PIXELFORMAT_P010`] | Planar mode: Y + U/V interleaved  (2 planes) |
+/// | [`YV12`](SDL_PixelFormat::YV12) | [`SDL_PIXELFORMAT_YV12`] | YUV 4:2:0 8-bit planar mode: Y + V + U  (3 planes) |
+/// | [`IYUV`](SDL_PixelFormat::IYUV) | [`SDL_PIXELFORMAT_IYUV`] | YUV 4:2:0 8-bit planar mode: Y + U + V  (3 planes) |
+/// | [`YUY2`](SDL_PixelFormat::YUY2) | [`SDL_PIXELFORMAT_YUY2`] | YUV 4:2:0 8-bit packed mode: Y0+U0+Y1+V0 (1 plane) |
+/// | [`UYVY`](SDL_PixelFormat::UYVY) | [`SDL_PIXELFORMAT_UYVY`] | YUV 4:2:0 8-bit packed mode: U0+Y0+V0+Y1 (1 plane) |
+/// | [`YVYU`](SDL_PixelFormat::YVYU) | [`SDL_PIXELFORMAT_YVYU`] | YUV 4:2:0 8-bit packed mode: Y0+V0+Y1+U0 (1 plane) |
+/// | [`NV12`](SDL_PixelFormat::NV12) | [`SDL_PIXELFORMAT_NV12`] | YUV 4:2:0 8-bit planar mode: Y + U/V interleaved  (2 planes) |
+/// | [`NV21`](SDL_PixelFormat::NV21) | [`SDL_PIXELFORMAT_NV21`] | YUV 4:2:0 8-bit planar mode: Y + V/U interleaved  (2 planes) |
+/// | [`I444`](SDL_PixelFormat::I444) | [`SDL_PIXELFORMAT_I444`] | YUV 4:4:4 8-bit planar mode: Y + U + V  (3 planes) (since SDL 3.6.0) |
+/// | [`P010`](SDL_PixelFormat::P010) | [`SDL_PIXELFORMAT_P010`] | YUV 4:2:0 16-bit planar mode: Y + U/V interleaved  (2 planes) |
+/// | [`I0FL`](SDL_PixelFormat::I0FL) | [`SDL_PIXELFORMAT_I0FL`] | YUV 4:2:0 16-bit planar mode: Y + U + V  (3 planes) (since SDL 3.6.0) |
+/// | [`I4FL`](SDL_PixelFormat::I4FL) | [`SDL_PIXELFORMAT_I4FL`] | YUV 4:4:4 16-bit planar mode: Y + U + V  (3 planes) (since SDL 3.6.0) |
 /// | [`EXTERNAL_OES`](SDL_PixelFormat::EXTERNAL_OES) | [`SDL_PIXELFORMAT_EXTERNAL_OES`] | Android video texture format |
 /// | [`MJPG`](SDL_PixelFormat::MJPG) | [`SDL_PIXELFORMAT_MJPG`] | Motion JPEG |
 /// | [`RGBA32`](SDL_PixelFormat::RGBA32) | [`SDL_PIXELFORMAT_RGBA32`] | (target dependent) |
@@ -838,7 +841,10 @@ impl ::core::fmt::Debug for SDL_PixelFormat {
             Self::YVYU => "SDL_PIXELFORMAT_YVYU",
             Self::NV12 => "SDL_PIXELFORMAT_NV12",
             Self::NV21 => "SDL_PIXELFORMAT_NV21",
+            Self::I444 => "SDL_PIXELFORMAT_I444",
             Self::P010 => "SDL_PIXELFORMAT_P010",
+            Self::I0FL => "SDL_PIXELFORMAT_I0FL",
+            Self::I4FL => "SDL_PIXELFORMAT_I4FL",
             Self::EXTERNAL_OES => "SDL_PIXELFORMAT_EXTERNAL_OES",
             Self::MJPG => "SDL_PIXELFORMAT_MJPG",
             Self::RGBA32 => "SDL_PIXELFORMAT_RGBA32",
@@ -919,22 +925,28 @@ impl SDL_PixelFormat {
     pub const ARGB128_FLOAT: Self = Self((0x1b308010 as ::core::ffi::c_int));
     pub const BGRA128_FLOAT: Self = Self((0x1b508010 as ::core::ffi::c_int));
     pub const ABGR128_FLOAT: Self = Self((0x1b608010 as ::core::ffi::c_int));
-    /// Planar mode: Y + V + U  (3 planes)
+    /// YUV 4:2:0 8-bit planar mode: Y + V + U  (3 planes)
     pub const YV12: Self = Self((0x32315659 as ::core::ffi::c_int));
-    /// Planar mode: Y + U + V  (3 planes)
+    /// YUV 4:2:0 8-bit planar mode: Y + U + V  (3 planes)
     pub const IYUV: Self = Self((0x56555949 as ::core::ffi::c_int));
-    /// Packed mode: Y0+U0+Y1+V0 (1 plane)
+    /// YUV 4:2:0 8-bit packed mode: Y0+U0+Y1+V0 (1 plane)
     pub const YUY2: Self = Self((0x32595559 as ::core::ffi::c_int));
-    /// Packed mode: U0+Y0+V0+Y1 (1 plane)
+    /// YUV 4:2:0 8-bit packed mode: U0+Y0+V0+Y1 (1 plane)
     pub const UYVY: Self = Self((0x59565955 as ::core::ffi::c_int));
-    /// Packed mode: Y0+V0+Y1+U0 (1 plane)
+    /// YUV 4:2:0 8-bit packed mode: Y0+V0+Y1+U0 (1 plane)
     pub const YVYU: Self = Self((0x55595659 as ::core::ffi::c_int));
-    /// Planar mode: Y + U/V interleaved  (2 planes)
+    /// YUV 4:2:0 8-bit planar mode: Y + U/V interleaved  (2 planes)
     pub const NV12: Self = Self((0x3231564e as ::core::ffi::c_int));
-    /// Planar mode: Y + V/U interleaved  (2 planes)
+    /// YUV 4:2:0 8-bit planar mode: Y + V/U interleaved  (2 planes)
     pub const NV21: Self = Self((0x3132564e as ::core::ffi::c_int));
-    /// Planar mode: Y + U/V interleaved  (2 planes)
+    /// YUV 4:4:4 8-bit planar mode: Y + U + V  (3 planes) (since SDL 3.6.0)
+    pub const I444: Self = Self((0x34343449 as ::core::ffi::c_int));
+    /// YUV 4:2:0 16-bit planar mode: Y + U/V interleaved  (2 planes)
     pub const P010: Self = Self((0x30313050 as ::core::ffi::c_int));
+    /// YUV 4:2:0 16-bit planar mode: Y + U + V  (3 planes) (since SDL 3.6.0)
+    pub const I0FL: Self = Self((0x4c463049 as ::core::ffi::c_int));
+    /// YUV 4:4:4 16-bit planar mode: Y + U + V  (3 planes) (since SDL 3.6.0)
+    pub const I4FL: Self = Self((0x4c463449 as ::core::ffi::c_int));
     /// Android video texture format
     pub const EXTERNAL_OES: Self = Self((0x2053454f as ::core::ffi::c_int));
     /// Motion JPEG
@@ -1044,22 +1056,28 @@ pub const SDL_PIXELFORMAT_RGBA128_FLOAT: SDL_PixelFormat = SDL_PixelFormat::RGBA
 pub const SDL_PIXELFORMAT_ARGB128_FLOAT: SDL_PixelFormat = SDL_PixelFormat::ARGB128_FLOAT;
 pub const SDL_PIXELFORMAT_BGRA128_FLOAT: SDL_PixelFormat = SDL_PixelFormat::BGRA128_FLOAT;
 pub const SDL_PIXELFORMAT_ABGR128_FLOAT: SDL_PixelFormat = SDL_PixelFormat::ABGR128_FLOAT;
-/// Planar mode: Y + V + U  (3 planes)
+/// YUV 4:2:0 8-bit planar mode: Y + V + U  (3 planes)
 pub const SDL_PIXELFORMAT_YV12: SDL_PixelFormat = SDL_PixelFormat::YV12;
-/// Planar mode: Y + U + V  (3 planes)
+/// YUV 4:2:0 8-bit planar mode: Y + U + V  (3 planes)
 pub const SDL_PIXELFORMAT_IYUV: SDL_PixelFormat = SDL_PixelFormat::IYUV;
-/// Packed mode: Y0+U0+Y1+V0 (1 plane)
+/// YUV 4:2:0 8-bit packed mode: Y0+U0+Y1+V0 (1 plane)
 pub const SDL_PIXELFORMAT_YUY2: SDL_PixelFormat = SDL_PixelFormat::YUY2;
-/// Packed mode: U0+Y0+V0+Y1 (1 plane)
+/// YUV 4:2:0 8-bit packed mode: U0+Y0+V0+Y1 (1 plane)
 pub const SDL_PIXELFORMAT_UYVY: SDL_PixelFormat = SDL_PixelFormat::UYVY;
-/// Packed mode: Y0+V0+Y1+U0 (1 plane)
+/// YUV 4:2:0 8-bit packed mode: Y0+V0+Y1+U0 (1 plane)
 pub const SDL_PIXELFORMAT_YVYU: SDL_PixelFormat = SDL_PixelFormat::YVYU;
-/// Planar mode: Y + U/V interleaved  (2 planes)
+/// YUV 4:2:0 8-bit planar mode: Y + U/V interleaved  (2 planes)
 pub const SDL_PIXELFORMAT_NV12: SDL_PixelFormat = SDL_PixelFormat::NV12;
-/// Planar mode: Y + V/U interleaved  (2 planes)
+/// YUV 4:2:0 8-bit planar mode: Y + V/U interleaved  (2 planes)
 pub const SDL_PIXELFORMAT_NV21: SDL_PixelFormat = SDL_PixelFormat::NV21;
-/// Planar mode: Y + U/V interleaved  (2 planes)
+/// YUV 4:4:4 8-bit planar mode: Y + U + V  (3 planes) (since SDL 3.6.0)
+pub const SDL_PIXELFORMAT_I444: SDL_PixelFormat = SDL_PixelFormat::I444;
+/// YUV 4:2:0 16-bit planar mode: Y + U/V interleaved  (2 planes)
 pub const SDL_PIXELFORMAT_P010: SDL_PixelFormat = SDL_PixelFormat::P010;
+/// YUV 4:2:0 16-bit planar mode: Y + U + V  (3 planes) (since SDL 3.6.0)
+pub const SDL_PIXELFORMAT_I0FL: SDL_PixelFormat = SDL_PixelFormat::I0FL;
+/// YUV 4:4:4 16-bit planar mode: Y + U + V  (3 planes) (since SDL 3.6.0)
+pub const SDL_PIXELFORMAT_I4FL: SDL_PixelFormat = SDL_PixelFormat::I4FL;
 /// Android video texture format
 pub const SDL_PIXELFORMAT_EXTERNAL_OES: SDL_PixelFormat = SDL_PixelFormat::EXTERNAL_OES;
 /// Motion JPEG
@@ -1488,9 +1506,11 @@ pub const fn SDL_ISPIXELFORMAT_10BIT(format: SDL_PixelFormat) -> ::core::primiti
 #[inline(always)]
 pub const fn SDL_BYTESPERPIXEL(format: SDL_PixelFormat) -> ::core::primitive::u8 {
     (if SDL_ISPIXELFORMAT_FOURCC(format) {
-        if ((((format.0 == SDL_PIXELFORMAT_YUY2.0) || (format.0 == SDL_PIXELFORMAT_UYVY.0))
+        if ((((((format.0 == SDL_PIXELFORMAT_YUY2.0) || (format.0 == SDL_PIXELFORMAT_UYVY.0))
             || (format.0 == SDL_PIXELFORMAT_YVYU.0))
             || (format.0 == SDL_PIXELFORMAT_P010.0))
+            || (format.0 == SDL_PIXELFORMAT_I0FL.0))
+            || (format.0 == SDL_PIXELFORMAT_I4FL.0))
         {
             2
         } else {
@@ -2875,6 +2895,9 @@ unsafe extern "C" {
 unsafe extern "C" {
     /// Create a palette structure with the specified number of color entries.
     ///
+    /// If `ncolors` is larger than the palette's size - `firstcolor`, it is
+    /// truncated to the amount that will fit.
+    ///
     /// The palette entries are initialized to white.
     ///
     /// ## Parameters
@@ -3092,7 +3115,7 @@ unsafe extern "C" {
     /// (e.g., a completely white pixel in 16-bit RGB565 format would return [0xff,
     /// 0xff, 0xff\] not \[0xf8, 0xfc, 0xf8\]).
     ///
-    /// If the surface has no alpha component, the alpha will be returned as 0xff
+    /// If the format has no alpha component, the alpha will be returned as 0xff
     /// (100% opaque).
     ///
     /// ## Parameters

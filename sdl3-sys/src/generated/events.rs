@@ -42,6 +42,8 @@ use super::keycode::*;
 
 use super::mouse::*;
 
+use super::notification::*;
+
 use super::pen::*;
 
 use super::power::*;
@@ -98,7 +100,7 @@ use super::video::*;
 /// | [`WINDOW_FOCUS_LOST`](SDL_EventType::WINDOW_FOCUS_LOST) | [`SDL_EVENT_WINDOW_FOCUS_LOST`] | Window has lost keyboard focus |
 /// | [`WINDOW_CLOSE_REQUESTED`](SDL_EventType::WINDOW_CLOSE_REQUESTED) | [`SDL_EVENT_WINDOW_CLOSE_REQUESTED`] | The window manager requests that the window be closed |
 /// | [`WINDOW_HIT_TEST`](SDL_EventType::WINDOW_HIT_TEST) | [`SDL_EVENT_WINDOW_HIT_TEST`] | Window had a hit test that wasn't [`SDL_HITTEST_NORMAL`] |
-/// | [`WINDOW_ICCPROF_CHANGED`](SDL_EventType::WINDOW_ICCPROF_CHANGED) | [`SDL_EVENT_WINDOW_ICCPROF_CHANGED`] | The ICC profile of the window's display has changed |
+/// | [`WINDOW_ICCPROF_CHANGED`](SDL_EventType::WINDOW_ICCPROF_CHANGED) | [`SDL_EVENT_WINDOW_ICCPROF_CHANGED`] | The window's ICC profile has changed |
 /// | [`WINDOW_DISPLAY_CHANGED`](SDL_EventType::WINDOW_DISPLAY_CHANGED) | [`SDL_EVENT_WINDOW_DISPLAY_CHANGED`] | Window has been moved to display data1 |
 /// | [`WINDOW_DISPLAY_SCALE_CHANGED`](SDL_EventType::WINDOW_DISPLAY_SCALE_CHANGED) | [`SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED`] | Window display scale has been changed |
 /// | [`WINDOW_SAFE_AREA_CHANGED`](SDL_EventType::WINDOW_SAFE_AREA_CHANGED) | [`SDL_EVENT_WINDOW_SAFE_AREA_CHANGED`] | The window safe area has been changed |
@@ -107,6 +109,7 @@ use super::video::*;
 /// | [`WINDOW_LEAVE_FULLSCREEN`](SDL_EventType::WINDOW_LEAVE_FULLSCREEN) | [`SDL_EVENT_WINDOW_LEAVE_FULLSCREEN`] | The window has left fullscreen mode |
 /// | [`WINDOW_DESTROYED`](SDL_EventType::WINDOW_DESTROYED) | [`SDL_EVENT_WINDOW_DESTROYED`] | The window with the associated ID is being or has been destroyed. If this message is being handled in an event watcher, the window handle is still valid and can still be used to retrieve any properties associated with the window. Otherwise, the handle has already been destroyed and all resources associated with it are invalid |
 /// | [`WINDOW_HDR_STATE_CHANGED`](SDL_EventType::WINDOW_HDR_STATE_CHANGED) | [`SDL_EVENT_WINDOW_HDR_STATE_CHANGED`] | Window HDR properties have changed |
+/// | [`WINDOW_SETTINGS_CHANGED`](SDL_EventType::WINDOW_SETTINGS_CHANGED) | [`SDL_EVENT_WINDOW_SETTINGS_CHANGED`] | Window settings have changed (on visionOS) (since SDL 3.6.0) |
 /// | [`WINDOW_FIRST`](SDL_EventType::WINDOW_FIRST) | [`SDL_EVENT_WINDOW_FIRST`] | |
 /// | [`WINDOW_LAST`](SDL_EventType::WINDOW_LAST) | [`SDL_EVENT_WINDOW_LAST`] | |
 /// | [`KEY_DOWN`](SDL_EventType::KEY_DOWN) | [`SDL_EVENT_KEY_DOWN`] | Key pressed |
@@ -119,12 +122,16 @@ use super::video::*;
 /// | [`TEXT_EDITING_CANDIDATES`](SDL_EventType::TEXT_EDITING_CANDIDATES) | [`SDL_EVENT_TEXT_EDITING_CANDIDATES`] | Keyboard text editing candidates |
 /// | [`SCREEN_KEYBOARD_SHOWN`](SDL_EventType::SCREEN_KEYBOARD_SHOWN) | [`SDL_EVENT_SCREEN_KEYBOARD_SHOWN`] | The on-screen keyboard has been shown |
 /// | [`SCREEN_KEYBOARD_HIDDEN`](SDL_EventType::SCREEN_KEYBOARD_HIDDEN) | [`SDL_EVENT_SCREEN_KEYBOARD_HIDDEN`] | The on-screen keyboard has been hidden |
+/// | [`KEYBOARD_FIRST`](SDL_EventType::KEYBOARD_FIRST) | [`SDL_EVENT_KEYBOARD_FIRST`] | |
+/// | [`KEYBOARD_LAST`](SDL_EventType::KEYBOARD_LAST) | [`SDL_EVENT_KEYBOARD_LAST`] | |
 /// | [`MOUSE_MOTION`](SDL_EventType::MOUSE_MOTION) | [`SDL_EVENT_MOUSE_MOTION`] | Mouse moved |
 /// | [`MOUSE_BUTTON_DOWN`](SDL_EventType::MOUSE_BUTTON_DOWN) | [`SDL_EVENT_MOUSE_BUTTON_DOWN`] | Mouse button pressed |
 /// | [`MOUSE_BUTTON_UP`](SDL_EventType::MOUSE_BUTTON_UP) | [`SDL_EVENT_MOUSE_BUTTON_UP`] | Mouse button released |
 /// | [`MOUSE_WHEEL`](SDL_EventType::MOUSE_WHEEL) | [`SDL_EVENT_MOUSE_WHEEL`] | Mouse wheel motion |
 /// | [`MOUSE_ADDED`](SDL_EventType::MOUSE_ADDED) | [`SDL_EVENT_MOUSE_ADDED`] | A new mouse has been inserted into the system |
 /// | [`MOUSE_REMOVED`](SDL_EventType::MOUSE_REMOVED) | [`SDL_EVENT_MOUSE_REMOVED`] | A mouse has been removed |
+/// | [`MOUSE_FIRST`](SDL_EventType::MOUSE_FIRST) | [`SDL_EVENT_MOUSE_FIRST`] | |
+/// | [`MOUSE_LAST`](SDL_EventType::MOUSE_LAST) | [`SDL_EVENT_MOUSE_LAST`] | |
 /// | [`JOYSTICK_AXIS_MOTION`](SDL_EventType::JOYSTICK_AXIS_MOTION) | [`SDL_EVENT_JOYSTICK_AXIS_MOTION`] | Joystick axis motion |
 /// | [`JOYSTICK_BALL_MOTION`](SDL_EventType::JOYSTICK_BALL_MOTION) | [`SDL_EVENT_JOYSTICK_BALL_MOTION`] | Joystick trackball motion |
 /// | [`JOYSTICK_HAT_MOTION`](SDL_EventType::JOYSTICK_HAT_MOTION) | [`SDL_EVENT_JOYSTICK_HAT_MOTION`] | Joystick hat position change |
@@ -134,6 +141,8 @@ use super::video::*;
 /// | [`JOYSTICK_REMOVED`](SDL_EventType::JOYSTICK_REMOVED) | [`SDL_EVENT_JOYSTICK_REMOVED`] | An opened joystick has been removed |
 /// | [`JOYSTICK_BATTERY_UPDATED`](SDL_EventType::JOYSTICK_BATTERY_UPDATED) | [`SDL_EVENT_JOYSTICK_BATTERY_UPDATED`] | Joystick battery level change |
 /// | [`JOYSTICK_UPDATE_COMPLETE`](SDL_EventType::JOYSTICK_UPDATE_COMPLETE) | [`SDL_EVENT_JOYSTICK_UPDATE_COMPLETE`] | Joystick update is complete |
+/// | [`JOYSTICK_FIRST`](SDL_EventType::JOYSTICK_FIRST) | [`SDL_EVENT_JOYSTICK_FIRST`] | |
+/// | [`JOYSTICK_LAST`](SDL_EventType::JOYSTICK_LAST) | [`SDL_EVENT_JOYSTICK_LAST`] | |
 /// | [`GAMEPAD_AXIS_MOTION`](SDL_EventType::GAMEPAD_AXIS_MOTION) | [`SDL_EVENT_GAMEPAD_AXIS_MOTION`] | Gamepad axis motion |
 /// | [`GAMEPAD_BUTTON_DOWN`](SDL_EventType::GAMEPAD_BUTTON_DOWN) | [`SDL_EVENT_GAMEPAD_BUTTON_DOWN`] | Gamepad button pressed |
 /// | [`GAMEPAD_BUTTON_UP`](SDL_EventType::GAMEPAD_BUTTON_UP) | [`SDL_EVENT_GAMEPAD_BUTTON_UP`] | Gamepad button released |
@@ -146,23 +155,43 @@ use super::video::*;
 /// | [`GAMEPAD_SENSOR_UPDATE`](SDL_EventType::GAMEPAD_SENSOR_UPDATE) | [`SDL_EVENT_GAMEPAD_SENSOR_UPDATE`] | Gamepad sensor was updated |
 /// | [`GAMEPAD_UPDATE_COMPLETE`](SDL_EventType::GAMEPAD_UPDATE_COMPLETE) | [`SDL_EVENT_GAMEPAD_UPDATE_COMPLETE`] | Gamepad update is complete |
 /// | [`GAMEPAD_STEAM_HANDLE_UPDATED`](SDL_EventType::GAMEPAD_STEAM_HANDLE_UPDATED) | [`SDL_EVENT_GAMEPAD_STEAM_HANDLE_UPDATED`] | Gamepad Steam handle has changed |
+/// | [`GAMEPAD_CAPSENSE_TOUCH`](SDL_EventType::GAMEPAD_CAPSENSE_TOUCH) | [`SDL_EVENT_GAMEPAD_CAPSENSE_TOUCH`] | Gamepad capsense was touched (since SDL 3.6.0) |
+/// | [`GAMEPAD_CAPSENSE_RELEASE`](SDL_EventType::GAMEPAD_CAPSENSE_RELEASE) | [`SDL_EVENT_GAMEPAD_CAPSENSE_RELEASE`] | Gamepad capsense was released (since SDL 3.6.0) |
+/// | [`GAMEPAD_FIRST`](SDL_EventType::GAMEPAD_FIRST) | [`SDL_EVENT_GAMEPAD_FIRST`] | |
+/// | [`GAMEPAD_LAST`](SDL_EventType::GAMEPAD_LAST) | [`SDL_EVENT_GAMEPAD_LAST`] | |
 /// | [`FINGER_DOWN`](SDL_EventType::FINGER_DOWN) | [`SDL_EVENT_FINGER_DOWN`] | |
 /// | [`FINGER_UP`](SDL_EventType::FINGER_UP) | [`SDL_EVENT_FINGER_UP`] | |
 /// | [`FINGER_MOTION`](SDL_EventType::FINGER_MOTION) | [`SDL_EVENT_FINGER_MOTION`] | |
 /// | [`FINGER_CANCELED`](SDL_EventType::FINGER_CANCELED) | [`SDL_EVENT_FINGER_CANCELED`] | |
+/// | [`FINGER_FIRST`](SDL_EventType::FINGER_FIRST) | [`SDL_EVENT_FINGER_FIRST`] | |
+/// | [`FINGER_LAST`](SDL_EventType::FINGER_LAST) | [`SDL_EVENT_FINGER_LAST`] | |
 /// | [`PINCH_BEGIN`](SDL_EventType::PINCH_BEGIN) | [`SDL_EVENT_PINCH_BEGIN`] | Pinch gesture started |
 /// | [`PINCH_UPDATE`](SDL_EventType::PINCH_UPDATE) | [`SDL_EVENT_PINCH_UPDATE`] | Pinch gesture updated |
 /// | [`PINCH_END`](SDL_EventType::PINCH_END) | [`SDL_EVENT_PINCH_END`] | Pinch gesture ended |
+/// | [`PINCH_FIRST`](SDL_EventType::PINCH_FIRST) | [`SDL_EVENT_PINCH_FIRST`] | |
+/// | [`PINCH_LAST`](SDL_EventType::PINCH_LAST) | [`SDL_EVENT_PINCH_LAST`] | |
+/// | [`HOLD_BEGIN`](SDL_EventType::HOLD_BEGIN) | [`SDL_EVENT_HOLD_BEGIN`] | Hold gesture started |
+/// | [`HOLD_END`](SDL_EventType::HOLD_END) | [`SDL_EVENT_HOLD_END`] | Hold gesture ended |
+/// | [`HOLD_FIRST`](SDL_EventType::HOLD_FIRST) | [`SDL_EVENT_HOLD_FIRST`] | |
+/// | [`HOLD_LAST`](SDL_EventType::HOLD_LAST) | [`SDL_EVENT_HOLD_LAST`] | |
 /// | [`CLIPBOARD_UPDATE`](SDL_EventType::CLIPBOARD_UPDATE) | [`SDL_EVENT_CLIPBOARD_UPDATE`] | The clipboard changed |
+/// | [`CLIPBOARD_FIRST`](SDL_EventType::CLIPBOARD_FIRST) | [`SDL_EVENT_CLIPBOARD_FIRST`] | |
+/// | [`CLIPBOARD_LAST`](SDL_EventType::CLIPBOARD_LAST) | [`SDL_EVENT_CLIPBOARD_LAST`] | |
 /// | [`DROP_FILE`](SDL_EventType::DROP_FILE) | [`SDL_EVENT_DROP_FILE`] | The system requests a file open |
 /// | [`DROP_TEXT`](SDL_EventType::DROP_TEXT) | [`SDL_EVENT_DROP_TEXT`] | text/plain drag-and-drop event |
 /// | [`DROP_BEGIN`](SDL_EventType::DROP_BEGIN) | [`SDL_EVENT_DROP_BEGIN`] | A new set of drops is beginning (NULL filename) |
 /// | [`DROP_COMPLETE`](SDL_EventType::DROP_COMPLETE) | [`SDL_EVENT_DROP_COMPLETE`] | Current set of drops is now complete (NULL filename) |
 /// | [`DROP_POSITION`](SDL_EventType::DROP_POSITION) | [`SDL_EVENT_DROP_POSITION`] | Position while moving over the window |
+/// | [`DROP_FIRST`](SDL_EventType::DROP_FIRST) | [`SDL_EVENT_DROP_FIRST`] | |
+/// | [`DROP_LAST`](SDL_EventType::DROP_LAST) | [`SDL_EVENT_DROP_LAST`] | |
 /// | [`AUDIO_DEVICE_ADDED`](SDL_EventType::AUDIO_DEVICE_ADDED) | [`SDL_EVENT_AUDIO_DEVICE_ADDED`] | A new audio device is available |
 /// | [`AUDIO_DEVICE_REMOVED`](SDL_EventType::AUDIO_DEVICE_REMOVED) | [`SDL_EVENT_AUDIO_DEVICE_REMOVED`] | An audio device has been removed. |
 /// | [`AUDIO_DEVICE_FORMAT_CHANGED`](SDL_EventType::AUDIO_DEVICE_FORMAT_CHANGED) | [`SDL_EVENT_AUDIO_DEVICE_FORMAT_CHANGED`] | An audio device's format has been changed by the system. |
+/// | [`AUDIO_DEVICE_FIRST`](SDL_EventType::AUDIO_DEVICE_FIRST) | [`SDL_EVENT_AUDIO_DEVICE_FIRST`] | |
+/// | [`AUDIO_DEVICE_LAST`](SDL_EventType::AUDIO_DEVICE_LAST) | [`SDL_EVENT_AUDIO_DEVICE_LAST`] | |
 /// | [`SENSOR_UPDATE`](SDL_EventType::SENSOR_UPDATE) | [`SDL_EVENT_SENSOR_UPDATE`] | A sensor was updated |
+/// | [`SENSOR_FIRST`](SDL_EventType::SENSOR_FIRST) | [`SDL_EVENT_SENSOR_FIRST`] | |
+/// | [`SENSOR_LAST`](SDL_EventType::SENSOR_LAST) | [`SDL_EVENT_SENSOR_LAST`] | |
 /// | [`PEN_PROXIMITY_IN`](SDL_EventType::PEN_PROXIMITY_IN) | [`SDL_EVENT_PEN_PROXIMITY_IN`] | Pressure-sensitive pen has become available |
 /// | [`PEN_PROXIMITY_OUT`](SDL_EventType::PEN_PROXIMITY_OUT) | [`SDL_EVENT_PEN_PROXIMITY_OUT`] | Pressure-sensitive pen has become unavailable |
 /// | [`PEN_DOWN`](SDL_EventType::PEN_DOWN) | [`SDL_EVENT_PEN_DOWN`] | Pressure-sensitive pen touched drawing surface |
@@ -171,13 +200,22 @@ use super::video::*;
 /// | [`PEN_BUTTON_UP`](SDL_EventType::PEN_BUTTON_UP) | [`SDL_EVENT_PEN_BUTTON_UP`] | Pressure-sensitive pen button released |
 /// | [`PEN_MOTION`](SDL_EventType::PEN_MOTION) | [`SDL_EVENT_PEN_MOTION`] | Pressure-sensitive pen is moving on the tablet |
 /// | [`PEN_AXIS`](SDL_EventType::PEN_AXIS) | [`SDL_EVENT_PEN_AXIS`] | Pressure-sensitive pen angle/pressure/etc changed |
+/// | [`PEN_FIRST`](SDL_EventType::PEN_FIRST) | [`SDL_EVENT_PEN_FIRST`] | |
+/// | [`PEN_LAST`](SDL_EventType::PEN_LAST) | [`SDL_EVENT_PEN_LAST`] | |
 /// | [`CAMERA_DEVICE_ADDED`](SDL_EventType::CAMERA_DEVICE_ADDED) | [`SDL_EVENT_CAMERA_DEVICE_ADDED`] | A new camera device is available |
 /// | [`CAMERA_DEVICE_REMOVED`](SDL_EventType::CAMERA_DEVICE_REMOVED) | [`SDL_EVENT_CAMERA_DEVICE_REMOVED`] | A camera device has been removed. |
 /// | [`CAMERA_DEVICE_APPROVED`](SDL_EventType::CAMERA_DEVICE_APPROVED) | [`SDL_EVENT_CAMERA_DEVICE_APPROVED`] | A camera device has been approved for use by the user. |
 /// | [`CAMERA_DEVICE_DENIED`](SDL_EventType::CAMERA_DEVICE_DENIED) | [`SDL_EVENT_CAMERA_DEVICE_DENIED`] | A camera device has been denied for use by the user. |
+/// | [`CAMERA_DEVICE_FIRST`](SDL_EventType::CAMERA_DEVICE_FIRST) | [`SDL_EVENT_CAMERA_DEVICE_FIRST`] | |
+/// | [`CAMERA_DEVICE_LAST`](SDL_EventType::CAMERA_DEVICE_LAST) | [`SDL_EVENT_CAMERA_DEVICE_LAST`] | |
+/// | [`NOTIFICATION_ACTION_INVOKED`](SDL_EventType::NOTIFICATION_ACTION_INVOKED) | [`SDL_EVENT_NOTIFICATION_ACTION_INVOKED`] | A user response to a system notification was received. (since SDL 3.6.0) |
+/// | [`NOTIFICATION_FIRST`](SDL_EventType::NOTIFICATION_FIRST) | [`SDL_EVENT_NOTIFICATION_FIRST`] | |
+/// | [`NOTIFICATION_LAST`](SDL_EventType::NOTIFICATION_LAST) | [`SDL_EVENT_NOTIFICATION_LAST`] | |
 /// | [`RENDER_TARGETS_RESET`](SDL_EventType::RENDER_TARGETS_RESET) | [`SDL_EVENT_RENDER_TARGETS_RESET`] | The render targets have been reset and their contents need to be updated |
 /// | [`RENDER_DEVICE_RESET`](SDL_EventType::RENDER_DEVICE_RESET) | [`SDL_EVENT_RENDER_DEVICE_RESET`] | The device has been reset and all textures need to be recreated |
 /// | [`RENDER_DEVICE_LOST`](SDL_EventType::RENDER_DEVICE_LOST) | [`SDL_EVENT_RENDER_DEVICE_LOST`] | The device has been lost and can't be recovered. |
+/// | [`RENDER_FIRST`](SDL_EventType::RENDER_FIRST) | [`SDL_EVENT_RENDER_FIRST`] | |
+/// | [`RENDER_LAST`](SDL_EventType::RENDER_LAST) | [`SDL_EVENT_RENDER_LAST`] | |
 /// | [`PRIVATE0`](SDL_EventType::PRIVATE0) | [`SDL_EVENT_PRIVATE0`] | |
 /// | [`PRIVATE1`](SDL_EventType::PRIVATE1) | [`SDL_EVENT_PRIVATE1`] | |
 /// | [`PRIVATE2`](SDL_EventType::PRIVATE2) | [`SDL_EVENT_PRIVATE2`] | |
@@ -261,6 +299,7 @@ impl ::core::fmt::Debug for SDL_EventType {
             Self::WINDOW_LEAVE_FULLSCREEN => "SDL_EVENT_WINDOW_LEAVE_FULLSCREEN",
             Self::WINDOW_DESTROYED => "SDL_EVENT_WINDOW_DESTROYED",
             Self::WINDOW_HDR_STATE_CHANGED => "SDL_EVENT_WINDOW_HDR_STATE_CHANGED",
+            Self::WINDOW_SETTINGS_CHANGED => "SDL_EVENT_WINDOW_SETTINGS_CHANGED",
             Self::WINDOW_FIRST => "SDL_EVENT_WINDOW_FIRST",
             Self::WINDOW_LAST => "SDL_EVENT_WINDOW_LAST",
             Self::KEY_DOWN => "SDL_EVENT_KEY_DOWN",
@@ -273,12 +312,16 @@ impl ::core::fmt::Debug for SDL_EventType {
             Self::TEXT_EDITING_CANDIDATES => "SDL_EVENT_TEXT_EDITING_CANDIDATES",
             Self::SCREEN_KEYBOARD_SHOWN => "SDL_EVENT_SCREEN_KEYBOARD_SHOWN",
             Self::SCREEN_KEYBOARD_HIDDEN => "SDL_EVENT_SCREEN_KEYBOARD_HIDDEN",
+            Self::KEYBOARD_FIRST => "SDL_EVENT_KEYBOARD_FIRST",
+            Self::KEYBOARD_LAST => "SDL_EVENT_KEYBOARD_LAST",
             Self::MOUSE_MOTION => "SDL_EVENT_MOUSE_MOTION",
             Self::MOUSE_BUTTON_DOWN => "SDL_EVENT_MOUSE_BUTTON_DOWN",
             Self::MOUSE_BUTTON_UP => "SDL_EVENT_MOUSE_BUTTON_UP",
             Self::MOUSE_WHEEL => "SDL_EVENT_MOUSE_WHEEL",
             Self::MOUSE_ADDED => "SDL_EVENT_MOUSE_ADDED",
             Self::MOUSE_REMOVED => "SDL_EVENT_MOUSE_REMOVED",
+            Self::MOUSE_FIRST => "SDL_EVENT_MOUSE_FIRST",
+            Self::MOUSE_LAST => "SDL_EVENT_MOUSE_LAST",
             Self::JOYSTICK_AXIS_MOTION => "SDL_EVENT_JOYSTICK_AXIS_MOTION",
             Self::JOYSTICK_BALL_MOTION => "SDL_EVENT_JOYSTICK_BALL_MOTION",
             Self::JOYSTICK_HAT_MOTION => "SDL_EVENT_JOYSTICK_HAT_MOTION",
@@ -288,6 +331,8 @@ impl ::core::fmt::Debug for SDL_EventType {
             Self::JOYSTICK_REMOVED => "SDL_EVENT_JOYSTICK_REMOVED",
             Self::JOYSTICK_BATTERY_UPDATED => "SDL_EVENT_JOYSTICK_BATTERY_UPDATED",
             Self::JOYSTICK_UPDATE_COMPLETE => "SDL_EVENT_JOYSTICK_UPDATE_COMPLETE",
+            Self::JOYSTICK_FIRST => "SDL_EVENT_JOYSTICK_FIRST",
+            Self::JOYSTICK_LAST => "SDL_EVENT_JOYSTICK_LAST",
             Self::GAMEPAD_AXIS_MOTION => "SDL_EVENT_GAMEPAD_AXIS_MOTION",
             Self::GAMEPAD_BUTTON_DOWN => "SDL_EVENT_GAMEPAD_BUTTON_DOWN",
             Self::GAMEPAD_BUTTON_UP => "SDL_EVENT_GAMEPAD_BUTTON_UP",
@@ -300,23 +345,43 @@ impl ::core::fmt::Debug for SDL_EventType {
             Self::GAMEPAD_SENSOR_UPDATE => "SDL_EVENT_GAMEPAD_SENSOR_UPDATE",
             Self::GAMEPAD_UPDATE_COMPLETE => "SDL_EVENT_GAMEPAD_UPDATE_COMPLETE",
             Self::GAMEPAD_STEAM_HANDLE_UPDATED => "SDL_EVENT_GAMEPAD_STEAM_HANDLE_UPDATED",
+            Self::GAMEPAD_CAPSENSE_TOUCH => "SDL_EVENT_GAMEPAD_CAPSENSE_TOUCH",
+            Self::GAMEPAD_CAPSENSE_RELEASE => "SDL_EVENT_GAMEPAD_CAPSENSE_RELEASE",
+            Self::GAMEPAD_FIRST => "SDL_EVENT_GAMEPAD_FIRST",
+            Self::GAMEPAD_LAST => "SDL_EVENT_GAMEPAD_LAST",
             Self::FINGER_DOWN => "SDL_EVENT_FINGER_DOWN",
             Self::FINGER_UP => "SDL_EVENT_FINGER_UP",
             Self::FINGER_MOTION => "SDL_EVENT_FINGER_MOTION",
             Self::FINGER_CANCELED => "SDL_EVENT_FINGER_CANCELED",
+            Self::FINGER_FIRST => "SDL_EVENT_FINGER_FIRST",
+            Self::FINGER_LAST => "SDL_EVENT_FINGER_LAST",
             Self::PINCH_BEGIN => "SDL_EVENT_PINCH_BEGIN",
             Self::PINCH_UPDATE => "SDL_EVENT_PINCH_UPDATE",
             Self::PINCH_END => "SDL_EVENT_PINCH_END",
+            Self::PINCH_FIRST => "SDL_EVENT_PINCH_FIRST",
+            Self::PINCH_LAST => "SDL_EVENT_PINCH_LAST",
+            Self::HOLD_BEGIN => "SDL_EVENT_HOLD_BEGIN",
+            Self::HOLD_END => "SDL_EVENT_HOLD_END",
+            Self::HOLD_FIRST => "SDL_EVENT_HOLD_FIRST",
+            Self::HOLD_LAST => "SDL_EVENT_HOLD_LAST",
             Self::CLIPBOARD_UPDATE => "SDL_EVENT_CLIPBOARD_UPDATE",
+            Self::CLIPBOARD_FIRST => "SDL_EVENT_CLIPBOARD_FIRST",
+            Self::CLIPBOARD_LAST => "SDL_EVENT_CLIPBOARD_LAST",
             Self::DROP_FILE => "SDL_EVENT_DROP_FILE",
             Self::DROP_TEXT => "SDL_EVENT_DROP_TEXT",
             Self::DROP_BEGIN => "SDL_EVENT_DROP_BEGIN",
             Self::DROP_COMPLETE => "SDL_EVENT_DROP_COMPLETE",
             Self::DROP_POSITION => "SDL_EVENT_DROP_POSITION",
+            Self::DROP_FIRST => "SDL_EVENT_DROP_FIRST",
+            Self::DROP_LAST => "SDL_EVENT_DROP_LAST",
             Self::AUDIO_DEVICE_ADDED => "SDL_EVENT_AUDIO_DEVICE_ADDED",
             Self::AUDIO_DEVICE_REMOVED => "SDL_EVENT_AUDIO_DEVICE_REMOVED",
             Self::AUDIO_DEVICE_FORMAT_CHANGED => "SDL_EVENT_AUDIO_DEVICE_FORMAT_CHANGED",
+            Self::AUDIO_DEVICE_FIRST => "SDL_EVENT_AUDIO_DEVICE_FIRST",
+            Self::AUDIO_DEVICE_LAST => "SDL_EVENT_AUDIO_DEVICE_LAST",
             Self::SENSOR_UPDATE => "SDL_EVENT_SENSOR_UPDATE",
+            Self::SENSOR_FIRST => "SDL_EVENT_SENSOR_FIRST",
+            Self::SENSOR_LAST => "SDL_EVENT_SENSOR_LAST",
             Self::PEN_PROXIMITY_IN => "SDL_EVENT_PEN_PROXIMITY_IN",
             Self::PEN_PROXIMITY_OUT => "SDL_EVENT_PEN_PROXIMITY_OUT",
             Self::PEN_DOWN => "SDL_EVENT_PEN_DOWN",
@@ -325,13 +390,22 @@ impl ::core::fmt::Debug for SDL_EventType {
             Self::PEN_BUTTON_UP => "SDL_EVENT_PEN_BUTTON_UP",
             Self::PEN_MOTION => "SDL_EVENT_PEN_MOTION",
             Self::PEN_AXIS => "SDL_EVENT_PEN_AXIS",
+            Self::PEN_FIRST => "SDL_EVENT_PEN_FIRST",
+            Self::PEN_LAST => "SDL_EVENT_PEN_LAST",
             Self::CAMERA_DEVICE_ADDED => "SDL_EVENT_CAMERA_DEVICE_ADDED",
             Self::CAMERA_DEVICE_REMOVED => "SDL_EVENT_CAMERA_DEVICE_REMOVED",
             Self::CAMERA_DEVICE_APPROVED => "SDL_EVENT_CAMERA_DEVICE_APPROVED",
             Self::CAMERA_DEVICE_DENIED => "SDL_EVENT_CAMERA_DEVICE_DENIED",
+            Self::CAMERA_DEVICE_FIRST => "SDL_EVENT_CAMERA_DEVICE_FIRST",
+            Self::CAMERA_DEVICE_LAST => "SDL_EVENT_CAMERA_DEVICE_LAST",
+            Self::NOTIFICATION_ACTION_INVOKED => "SDL_EVENT_NOTIFICATION_ACTION_INVOKED",
+            Self::NOTIFICATION_FIRST => "SDL_EVENT_NOTIFICATION_FIRST",
+            Self::NOTIFICATION_LAST => "SDL_EVENT_NOTIFICATION_LAST",
             Self::RENDER_TARGETS_RESET => "SDL_EVENT_RENDER_TARGETS_RESET",
             Self::RENDER_DEVICE_RESET => "SDL_EVENT_RENDER_DEVICE_RESET",
             Self::RENDER_DEVICE_LOST => "SDL_EVENT_RENDER_DEVICE_LOST",
+            Self::RENDER_FIRST => "SDL_EVENT_RENDER_FIRST",
+            Self::RENDER_LAST => "SDL_EVENT_RENDER_LAST",
             Self::PRIVATE0 => "SDL_EVENT_PRIVATE0",
             Self::PRIVATE1 => "SDL_EVENT_PRIVATE1",
             Self::PRIVATE2 => "SDL_EVENT_PRIVATE2",
@@ -430,7 +504,7 @@ impl SDL_EventType {
     pub const WINDOW_CLOSE_REQUESTED: Self = Self((528 as Uint32));
     /// Window had a hit test that wasn't [`SDL_HITTEST_NORMAL`]
     pub const WINDOW_HIT_TEST: Self = Self((529 as Uint32));
-    /// The ICC profile of the window's display has changed
+    /// The window's ICC profile has changed
     pub const WINDOW_ICCPROF_CHANGED: Self = Self((530 as Uint32));
     /// Window has been moved to display data1
     pub const WINDOW_DISPLAY_CHANGED: Self = Self((531 as Uint32));
@@ -451,8 +525,10 @@ impl SDL_EventType {
     pub const WINDOW_DESTROYED: Self = Self((537 as Uint32));
     /// Window HDR properties have changed
     pub const WINDOW_HDR_STATE_CHANGED: Self = Self((538 as Uint32));
+    /// Window settings have changed (on visionOS) (since SDL 3.6.0)
+    pub const WINDOW_SETTINGS_CHANGED: Self = Self((539 as Uint32));
     pub const WINDOW_FIRST: Self = SDL_EVENT_WINDOW_SHOWN;
-    pub const WINDOW_LAST: Self = SDL_EVENT_WINDOW_HDR_STATE_CHANGED;
+    pub const WINDOW_LAST: Self = SDL_EVENT_WINDOW_SETTINGS_CHANGED;
     /// Key pressed
     pub const KEY_DOWN: Self = Self((0x300 as Uint32));
     /// Key released
@@ -474,6 +550,8 @@ impl SDL_EventType {
     pub const SCREEN_KEYBOARD_SHOWN: Self = Self((776 as Uint32));
     /// The on-screen keyboard has been hidden
     pub const SCREEN_KEYBOARD_HIDDEN: Self = Self((777 as Uint32));
+    pub const KEYBOARD_FIRST: Self = SDL_EVENT_KEY_DOWN;
+    pub const KEYBOARD_LAST: Self = SDL_EVENT_SCREEN_KEYBOARD_HIDDEN;
     /// Mouse moved
     pub const MOUSE_MOTION: Self = Self((0x400 as Uint32));
     /// Mouse button pressed
@@ -486,6 +564,8 @@ impl SDL_EventType {
     pub const MOUSE_ADDED: Self = Self((1028 as Uint32));
     /// A mouse has been removed
     pub const MOUSE_REMOVED: Self = Self((1029 as Uint32));
+    pub const MOUSE_FIRST: Self = SDL_EVENT_MOUSE_MOTION;
+    pub const MOUSE_LAST: Self = SDL_EVENT_MOUSE_REMOVED;
     /// Joystick axis motion
     pub const JOYSTICK_AXIS_MOTION: Self = Self((0x600 as Uint32));
     /// Joystick trackball motion
@@ -504,6 +584,8 @@ impl SDL_EventType {
     pub const JOYSTICK_BATTERY_UPDATED: Self = Self((1543 as Uint32));
     /// Joystick update is complete
     pub const JOYSTICK_UPDATE_COMPLETE: Self = Self((1544 as Uint32));
+    pub const JOYSTICK_FIRST: Self = SDL_EVENT_JOYSTICK_AXIS_MOTION;
+    pub const JOYSTICK_LAST: Self = SDL_EVENT_JOYSTICK_UPDATE_COMPLETE;
     /// Gamepad axis motion
     pub const GAMEPAD_AXIS_MOTION: Self = Self((0x650 as Uint32));
     /// Gamepad button pressed
@@ -528,18 +610,36 @@ impl SDL_EventType {
     pub const GAMEPAD_UPDATE_COMPLETE: Self = Self((1626 as Uint32));
     /// Gamepad Steam handle has changed
     pub const GAMEPAD_STEAM_HANDLE_UPDATED: Self = Self((1627 as Uint32));
+    /// Gamepad capsense was touched (since SDL 3.6.0)
+    pub const GAMEPAD_CAPSENSE_TOUCH: Self = Self((1628 as Uint32));
+    /// Gamepad capsense was released (since SDL 3.6.0)
+    pub const GAMEPAD_CAPSENSE_RELEASE: Self = Self((1629 as Uint32));
+    pub const GAMEPAD_FIRST: Self = SDL_EVENT_GAMEPAD_AXIS_MOTION;
+    pub const GAMEPAD_LAST: Self = SDL_EVENT_GAMEPAD_CAPSENSE_RELEASE;
     pub const FINGER_DOWN: Self = Self((0x700 as Uint32));
     pub const FINGER_UP: Self = Self((1793 as Uint32));
     pub const FINGER_MOTION: Self = Self((1794 as Uint32));
     pub const FINGER_CANCELED: Self = Self((1795 as Uint32));
+    pub const FINGER_FIRST: Self = SDL_EVENT_FINGER_DOWN;
+    pub const FINGER_LAST: Self = SDL_EVENT_FINGER_CANCELED;
     /// Pinch gesture started
     pub const PINCH_BEGIN: Self = Self((0x710 as Uint32));
     /// Pinch gesture updated
     pub const PINCH_UPDATE: Self = Self((1809 as Uint32));
     /// Pinch gesture ended
     pub const PINCH_END: Self = Self((1810 as Uint32));
+    pub const PINCH_FIRST: Self = SDL_EVENT_PINCH_BEGIN;
+    pub const PINCH_LAST: Self = SDL_EVENT_PINCH_END;
+    /// Hold gesture started
+    pub const HOLD_BEGIN: Self = Self((0x720 as Uint32));
+    /// Hold gesture ended
+    pub const HOLD_END: Self = Self((1825 as Uint32));
+    pub const HOLD_FIRST: Self = SDL_EVENT_HOLD_BEGIN;
+    pub const HOLD_LAST: Self = SDL_EVENT_HOLD_END;
     /// The clipboard changed
     pub const CLIPBOARD_UPDATE: Self = Self((0x900 as Uint32));
+    pub const CLIPBOARD_FIRST: Self = SDL_EVENT_CLIPBOARD_UPDATE;
+    pub const CLIPBOARD_LAST: Self = SDL_EVENT_CLIPBOARD_UPDATE;
     /// The system requests a file open
     pub const DROP_FILE: Self = Self((0x1000 as Uint32));
     /// text/plain drag-and-drop event
@@ -550,14 +650,20 @@ impl SDL_EventType {
     pub const DROP_COMPLETE: Self = Self((4099 as Uint32));
     /// Position while moving over the window
     pub const DROP_POSITION: Self = Self((4100 as Uint32));
+    pub const DROP_FIRST: Self = SDL_EVENT_DROP_FILE;
+    pub const DROP_LAST: Self = SDL_EVENT_DROP_POSITION;
     /// A new audio device is available
     pub const AUDIO_DEVICE_ADDED: Self = Self((0x1100 as Uint32));
     /// An audio device has been removed.
     pub const AUDIO_DEVICE_REMOVED: Self = Self((4353 as Uint32));
     /// An audio device's format has been changed by the system.
     pub const AUDIO_DEVICE_FORMAT_CHANGED: Self = Self((4354 as Uint32));
+    pub const AUDIO_DEVICE_FIRST: Self = SDL_EVENT_AUDIO_DEVICE_ADDED;
+    pub const AUDIO_DEVICE_LAST: Self = SDL_EVENT_AUDIO_DEVICE_FORMAT_CHANGED;
     /// A sensor was updated
     pub const SENSOR_UPDATE: Self = Self((0x1200 as Uint32));
+    pub const SENSOR_FIRST: Self = SDL_EVENT_SENSOR_UPDATE;
+    pub const SENSOR_LAST: Self = SDL_EVENT_SENSOR_UPDATE;
     /// Pressure-sensitive pen has become available
     pub const PEN_PROXIMITY_IN: Self = Self((0x1300 as Uint32));
     /// Pressure-sensitive pen has become unavailable
@@ -574,6 +680,8 @@ impl SDL_EventType {
     pub const PEN_MOTION: Self = Self((4870 as Uint32));
     /// Pressure-sensitive pen angle/pressure/etc changed
     pub const PEN_AXIS: Self = Self((4871 as Uint32));
+    pub const PEN_FIRST: Self = SDL_EVENT_PEN_PROXIMITY_IN;
+    pub const PEN_LAST: Self = SDL_EVENT_PEN_AXIS;
     /// A new camera device is available
     pub const CAMERA_DEVICE_ADDED: Self = Self((0x1400 as Uint32));
     /// A camera device has been removed.
@@ -582,12 +690,20 @@ impl SDL_EventType {
     pub const CAMERA_DEVICE_APPROVED: Self = Self((5122 as Uint32));
     /// A camera device has been denied for use by the user.
     pub const CAMERA_DEVICE_DENIED: Self = Self((5123 as Uint32));
+    pub const CAMERA_DEVICE_FIRST: Self = SDL_EVENT_CAMERA_DEVICE_ADDED;
+    pub const CAMERA_DEVICE_LAST: Self = SDL_EVENT_CAMERA_DEVICE_DENIED;
+    /// A user response to a system notification was received. (since SDL 3.6.0)
+    pub const NOTIFICATION_ACTION_INVOKED: Self = Self((0x1500 as Uint32));
+    pub const NOTIFICATION_FIRST: Self = SDL_EVENT_NOTIFICATION_ACTION_INVOKED;
+    pub const NOTIFICATION_LAST: Self = SDL_EVENT_NOTIFICATION_ACTION_INVOKED;
     /// The render targets have been reset and their contents need to be updated
     pub const RENDER_TARGETS_RESET: Self = Self((0x2000 as Uint32));
     /// The device has been reset and all textures need to be recreated
     pub const RENDER_DEVICE_RESET: Self = Self((8193 as Uint32));
     /// The device has been lost and can't be recovered.
     pub const RENDER_DEVICE_LOST: Self = Self((8194 as Uint32));
+    pub const RENDER_FIRST: Self = SDL_EVENT_RENDER_TARGETS_RESET;
+    pub const RENDER_LAST: Self = SDL_EVENT_RENDER_DEVICE_LOST;
     pub const PRIVATE0: Self = Self((0x4000 as Uint32));
     pub const PRIVATE1: Self = Self((16385 as Uint32));
     pub const PRIVATE2: Self = Self((16386 as Uint32));
@@ -691,7 +807,7 @@ pub const SDL_EVENT_WINDOW_FOCUS_LOST: SDL_EventType = SDL_EventType::WINDOW_FOC
 pub const SDL_EVENT_WINDOW_CLOSE_REQUESTED: SDL_EventType = SDL_EventType::WINDOW_CLOSE_REQUESTED;
 /// Window had a hit test that wasn't [`SDL_HITTEST_NORMAL`]
 pub const SDL_EVENT_WINDOW_HIT_TEST: SDL_EventType = SDL_EventType::WINDOW_HIT_TEST;
-/// The ICC profile of the window's display has changed
+/// The window's ICC profile has changed
 pub const SDL_EVENT_WINDOW_ICCPROF_CHANGED: SDL_EventType = SDL_EventType::WINDOW_ICCPROF_CHANGED;
 /// Window has been moved to display data1
 pub const SDL_EVENT_WINDOW_DISPLAY_CHANGED: SDL_EventType = SDL_EventType::WINDOW_DISPLAY_CHANGED;
@@ -715,6 +831,8 @@ pub const SDL_EVENT_WINDOW_DESTROYED: SDL_EventType = SDL_EventType::WINDOW_DEST
 /// Window HDR properties have changed
 pub const SDL_EVENT_WINDOW_HDR_STATE_CHANGED: SDL_EventType =
     SDL_EventType::WINDOW_HDR_STATE_CHANGED;
+/// Window settings have changed (on visionOS) (since SDL 3.6.0)
+pub const SDL_EVENT_WINDOW_SETTINGS_CHANGED: SDL_EventType = SDL_EventType::WINDOW_SETTINGS_CHANGED;
 pub const SDL_EVENT_WINDOW_FIRST: SDL_EventType = SDL_EventType::WINDOW_FIRST;
 pub const SDL_EVENT_WINDOW_LAST: SDL_EventType = SDL_EventType::WINDOW_LAST;
 /// Key pressed
@@ -738,6 +856,8 @@ pub const SDL_EVENT_TEXT_EDITING_CANDIDATES: SDL_EventType = SDL_EventType::TEXT
 pub const SDL_EVENT_SCREEN_KEYBOARD_SHOWN: SDL_EventType = SDL_EventType::SCREEN_KEYBOARD_SHOWN;
 /// The on-screen keyboard has been hidden
 pub const SDL_EVENT_SCREEN_KEYBOARD_HIDDEN: SDL_EventType = SDL_EventType::SCREEN_KEYBOARD_HIDDEN;
+pub const SDL_EVENT_KEYBOARD_FIRST: SDL_EventType = SDL_EventType::KEYBOARD_FIRST;
+pub const SDL_EVENT_KEYBOARD_LAST: SDL_EventType = SDL_EventType::KEYBOARD_LAST;
 /// Mouse moved
 pub const SDL_EVENT_MOUSE_MOTION: SDL_EventType = SDL_EventType::MOUSE_MOTION;
 /// Mouse button pressed
@@ -750,6 +870,8 @@ pub const SDL_EVENT_MOUSE_WHEEL: SDL_EventType = SDL_EventType::MOUSE_WHEEL;
 pub const SDL_EVENT_MOUSE_ADDED: SDL_EventType = SDL_EventType::MOUSE_ADDED;
 /// A mouse has been removed
 pub const SDL_EVENT_MOUSE_REMOVED: SDL_EventType = SDL_EventType::MOUSE_REMOVED;
+pub const SDL_EVENT_MOUSE_FIRST: SDL_EventType = SDL_EventType::MOUSE_FIRST;
+pub const SDL_EVENT_MOUSE_LAST: SDL_EventType = SDL_EventType::MOUSE_LAST;
 /// Joystick axis motion
 pub const SDL_EVENT_JOYSTICK_AXIS_MOTION: SDL_EventType = SDL_EventType::JOYSTICK_AXIS_MOTION;
 /// Joystick trackball motion
@@ -770,6 +892,8 @@ pub const SDL_EVENT_JOYSTICK_BATTERY_UPDATED: SDL_EventType =
 /// Joystick update is complete
 pub const SDL_EVENT_JOYSTICK_UPDATE_COMPLETE: SDL_EventType =
     SDL_EventType::JOYSTICK_UPDATE_COMPLETE;
+pub const SDL_EVENT_JOYSTICK_FIRST: SDL_EventType = SDL_EventType::JOYSTICK_FIRST;
+pub const SDL_EVENT_JOYSTICK_LAST: SDL_EventType = SDL_EventType::JOYSTICK_LAST;
 /// Gamepad axis motion
 pub const SDL_EVENT_GAMEPAD_AXIS_MOTION: SDL_EventType = SDL_EventType::GAMEPAD_AXIS_MOTION;
 /// Gamepad button pressed
@@ -795,18 +919,37 @@ pub const SDL_EVENT_GAMEPAD_UPDATE_COMPLETE: SDL_EventType = SDL_EventType::GAME
 /// Gamepad Steam handle has changed
 pub const SDL_EVENT_GAMEPAD_STEAM_HANDLE_UPDATED: SDL_EventType =
     SDL_EventType::GAMEPAD_STEAM_HANDLE_UPDATED;
+/// Gamepad capsense was touched (since SDL 3.6.0)
+pub const SDL_EVENT_GAMEPAD_CAPSENSE_TOUCH: SDL_EventType = SDL_EventType::GAMEPAD_CAPSENSE_TOUCH;
+/// Gamepad capsense was released (since SDL 3.6.0)
+pub const SDL_EVENT_GAMEPAD_CAPSENSE_RELEASE: SDL_EventType =
+    SDL_EventType::GAMEPAD_CAPSENSE_RELEASE;
+pub const SDL_EVENT_GAMEPAD_FIRST: SDL_EventType = SDL_EventType::GAMEPAD_FIRST;
+pub const SDL_EVENT_GAMEPAD_LAST: SDL_EventType = SDL_EventType::GAMEPAD_LAST;
 pub const SDL_EVENT_FINGER_DOWN: SDL_EventType = SDL_EventType::FINGER_DOWN;
 pub const SDL_EVENT_FINGER_UP: SDL_EventType = SDL_EventType::FINGER_UP;
 pub const SDL_EVENT_FINGER_MOTION: SDL_EventType = SDL_EventType::FINGER_MOTION;
 pub const SDL_EVENT_FINGER_CANCELED: SDL_EventType = SDL_EventType::FINGER_CANCELED;
+pub const SDL_EVENT_FINGER_FIRST: SDL_EventType = SDL_EventType::FINGER_FIRST;
+pub const SDL_EVENT_FINGER_LAST: SDL_EventType = SDL_EventType::FINGER_LAST;
 /// Pinch gesture started
 pub const SDL_EVENT_PINCH_BEGIN: SDL_EventType = SDL_EventType::PINCH_BEGIN;
 /// Pinch gesture updated
 pub const SDL_EVENT_PINCH_UPDATE: SDL_EventType = SDL_EventType::PINCH_UPDATE;
 /// Pinch gesture ended
 pub const SDL_EVENT_PINCH_END: SDL_EventType = SDL_EventType::PINCH_END;
+pub const SDL_EVENT_PINCH_FIRST: SDL_EventType = SDL_EventType::PINCH_FIRST;
+pub const SDL_EVENT_PINCH_LAST: SDL_EventType = SDL_EventType::PINCH_LAST;
+/// Hold gesture started
+pub const SDL_EVENT_HOLD_BEGIN: SDL_EventType = SDL_EventType::HOLD_BEGIN;
+/// Hold gesture ended
+pub const SDL_EVENT_HOLD_END: SDL_EventType = SDL_EventType::HOLD_END;
+pub const SDL_EVENT_HOLD_FIRST: SDL_EventType = SDL_EventType::HOLD_FIRST;
+pub const SDL_EVENT_HOLD_LAST: SDL_EventType = SDL_EventType::HOLD_LAST;
 /// The clipboard changed
 pub const SDL_EVENT_CLIPBOARD_UPDATE: SDL_EventType = SDL_EventType::CLIPBOARD_UPDATE;
+pub const SDL_EVENT_CLIPBOARD_FIRST: SDL_EventType = SDL_EventType::CLIPBOARD_FIRST;
+pub const SDL_EVENT_CLIPBOARD_LAST: SDL_EventType = SDL_EventType::CLIPBOARD_LAST;
 /// The system requests a file open
 pub const SDL_EVENT_DROP_FILE: SDL_EventType = SDL_EventType::DROP_FILE;
 /// text/plain drag-and-drop event
@@ -817,6 +960,8 @@ pub const SDL_EVENT_DROP_BEGIN: SDL_EventType = SDL_EventType::DROP_BEGIN;
 pub const SDL_EVENT_DROP_COMPLETE: SDL_EventType = SDL_EventType::DROP_COMPLETE;
 /// Position while moving over the window
 pub const SDL_EVENT_DROP_POSITION: SDL_EventType = SDL_EventType::DROP_POSITION;
+pub const SDL_EVENT_DROP_FIRST: SDL_EventType = SDL_EventType::DROP_FIRST;
+pub const SDL_EVENT_DROP_LAST: SDL_EventType = SDL_EventType::DROP_LAST;
 /// A new audio device is available
 pub const SDL_EVENT_AUDIO_DEVICE_ADDED: SDL_EventType = SDL_EventType::AUDIO_DEVICE_ADDED;
 /// An audio device has been removed.
@@ -824,8 +969,12 @@ pub const SDL_EVENT_AUDIO_DEVICE_REMOVED: SDL_EventType = SDL_EventType::AUDIO_D
 /// An audio device's format has been changed by the system.
 pub const SDL_EVENT_AUDIO_DEVICE_FORMAT_CHANGED: SDL_EventType =
     SDL_EventType::AUDIO_DEVICE_FORMAT_CHANGED;
+pub const SDL_EVENT_AUDIO_DEVICE_FIRST: SDL_EventType = SDL_EventType::AUDIO_DEVICE_FIRST;
+pub const SDL_EVENT_AUDIO_DEVICE_LAST: SDL_EventType = SDL_EventType::AUDIO_DEVICE_LAST;
 /// A sensor was updated
 pub const SDL_EVENT_SENSOR_UPDATE: SDL_EventType = SDL_EventType::SENSOR_UPDATE;
+pub const SDL_EVENT_SENSOR_FIRST: SDL_EventType = SDL_EventType::SENSOR_FIRST;
+pub const SDL_EVENT_SENSOR_LAST: SDL_EventType = SDL_EventType::SENSOR_LAST;
 /// Pressure-sensitive pen has become available
 pub const SDL_EVENT_PEN_PROXIMITY_IN: SDL_EventType = SDL_EventType::PEN_PROXIMITY_IN;
 /// Pressure-sensitive pen has become unavailable
@@ -842,6 +991,8 @@ pub const SDL_EVENT_PEN_BUTTON_UP: SDL_EventType = SDL_EventType::PEN_BUTTON_UP;
 pub const SDL_EVENT_PEN_MOTION: SDL_EventType = SDL_EventType::PEN_MOTION;
 /// Pressure-sensitive pen angle/pressure/etc changed
 pub const SDL_EVENT_PEN_AXIS: SDL_EventType = SDL_EventType::PEN_AXIS;
+pub const SDL_EVENT_PEN_FIRST: SDL_EventType = SDL_EventType::PEN_FIRST;
+pub const SDL_EVENT_PEN_LAST: SDL_EventType = SDL_EventType::PEN_LAST;
 /// A new camera device is available
 pub const SDL_EVENT_CAMERA_DEVICE_ADDED: SDL_EventType = SDL_EventType::CAMERA_DEVICE_ADDED;
 /// A camera device has been removed.
@@ -850,12 +1001,21 @@ pub const SDL_EVENT_CAMERA_DEVICE_REMOVED: SDL_EventType = SDL_EventType::CAMERA
 pub const SDL_EVENT_CAMERA_DEVICE_APPROVED: SDL_EventType = SDL_EventType::CAMERA_DEVICE_APPROVED;
 /// A camera device has been denied for use by the user.
 pub const SDL_EVENT_CAMERA_DEVICE_DENIED: SDL_EventType = SDL_EventType::CAMERA_DEVICE_DENIED;
+pub const SDL_EVENT_CAMERA_DEVICE_FIRST: SDL_EventType = SDL_EventType::CAMERA_DEVICE_FIRST;
+pub const SDL_EVENT_CAMERA_DEVICE_LAST: SDL_EventType = SDL_EventType::CAMERA_DEVICE_LAST;
+/// A user response to a system notification was received. (since SDL 3.6.0)
+pub const SDL_EVENT_NOTIFICATION_ACTION_INVOKED: SDL_EventType =
+    SDL_EventType::NOTIFICATION_ACTION_INVOKED;
+pub const SDL_EVENT_NOTIFICATION_FIRST: SDL_EventType = SDL_EventType::NOTIFICATION_FIRST;
+pub const SDL_EVENT_NOTIFICATION_LAST: SDL_EventType = SDL_EventType::NOTIFICATION_LAST;
 /// The render targets have been reset and their contents need to be updated
 pub const SDL_EVENT_RENDER_TARGETS_RESET: SDL_EventType = SDL_EventType::RENDER_TARGETS_RESET;
 /// The device has been reset and all textures need to be recreated
 pub const SDL_EVENT_RENDER_DEVICE_RESET: SDL_EventType = SDL_EventType::RENDER_DEVICE_RESET;
 /// The device has been lost and can't be recovered.
 pub const SDL_EVENT_RENDER_DEVICE_LOST: SDL_EventType = SDL_EventType::RENDER_DEVICE_LOST;
+pub const SDL_EVENT_RENDER_FIRST: SDL_EventType = SDL_EventType::RENDER_FIRST;
+pub const SDL_EVENT_RENDER_LAST: SDL_EventType = SDL_EventType::RENDER_LAST;
 pub const SDL_EVENT_PRIVATE0: SDL_EventType = SDL_EventType::PRIVATE0;
 pub const SDL_EVENT_PRIVATE1: SDL_EventType = SDL_EventType::PRIVATE1;
 pub const SDL_EVENT_PRIVATE2: SDL_EventType = SDL_EventType::PRIVATE2;
@@ -892,7 +1052,13 @@ impl sdl3_sys::metadata::GroupMetadata for SDL_EventType {
 }
 
 #[allow(clippy::manual_non_exhaustive)] // https://github.com/rust-lang/rust/issues/132699
-/// Fields shared by every event
+/// Fields shared by every event (event.common.*)
+///
+/// All the individual structs that comprise the [`SDL_Event`] union start with
+/// these same fields, so you can access them from any struct directly.
+///
+/// Event types that don't have further data in a specific struct will still
+/// have valid CommonEvent data, accessible via the event.common field.
 ///
 /// ## Availability
 /// This struct is available since SDL 3.2.0.
@@ -1270,6 +1436,11 @@ pub struct SDL_MouseButtonEvent {
 
 #[allow(clippy::manual_non_exhaustive)] // https://github.com/rust-lang/rust/issues/132699
 /// Mouse wheel event structure (event.wheel.*)
+///
+/// An [`SDL_EVENT_MOUSE_WHEEL`] event with 0.0 for the x and y values indicates a
+/// stop or "lift-off" event (e.g. a scroll ending due to fingers being lifted
+/// from a trackpad), which can be treated as a signal to begin kinetic
+/// scrolling.
 ///
 /// ## Availability
 /// This struct is available since SDL 3.2.0.
@@ -1675,6 +1846,38 @@ pub struct SDL_GamepadSensorEvent {
 }
 
 #[allow(clippy::manual_non_exhaustive)] // https://github.com/rust-lang/rust/issues/132699
+/// Gamepad capsense event structure (event.gcapsense.*)
+///
+/// ## Availability
+/// This struct is available since SDL 3.6.0.
+///
+/// ## Notes for `sdl3-sys`
+/// This struct is non-exhaustive. If created manually, it must be initialized with `default()` or equivalent.
+#[repr(C)]
+#[derive(Clone, Copy, Default, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "debug-impls", derive(Debug))]
+pub struct SDL_GamepadCapSenseEvent {
+    /// [`SDL_EVENT_GAMEPAD_CAPSENSE_TOUCH`] or [`SDL_EVENT_GAMEPAD_CAPSENSE_RELEASE`]
+    pub r#type: SDL_EventType,
+    pub reserved: Uint32,
+    /// In nanoseconds, populated using [`SDL_GetTicksNS()`]
+    pub timestamp: Uint64,
+    /// The joystick instance id
+    pub which: SDL_JoystickID,
+    /// The capsense type ([`SDL_GamepadCapSenseType`])
+    pub capsense: Uint8,
+    /// true if the capsense is touched
+    pub down: ::core::primitive::bool,
+    #[deprecated(note = "padding fields are exempt from semver; init with `..Default::default()`")]
+    pub padding1: Uint8,
+    #[deprecated(note = "padding fields are exempt from semver; init with `..Default::default()`")]
+    pub padding2: Uint8,
+    #[doc(hidden)]
+    #[deprecated(note = "this struct is non-exhaustive; init with `..Default::default()`")]
+    pub __non_exhaustive: (),
+}
+
+#[allow(clippy::manual_non_exhaustive)] // https://github.com/rust-lang/rust/issues/132699
 /// Audio device event structure (event.adevice.*)
 ///
 /// Note that SDL will send a [`SDL_EVENT_AUDIO_DEVICE_ADDED`] event for every
@@ -1732,6 +1935,45 @@ pub struct SDL_CameraDeviceEvent {
     #[doc(hidden)]
     #[deprecated(note = "this struct is non-exhaustive; init with `..Default::default()`")]
     pub __non_exhaustive: (),
+}
+
+#[allow(clippy::manual_non_exhaustive)] // https://github.com/rust-lang/rust/issues/132699
+/// Notification dialog event structure (event.notification.*)
+///
+/// An `action_id` value of 'default' for an
+/// [`SDL_EVENT_NOTIFICATION_ACTION_INVOKED`] event indicates that the notification
+/// was interacted with without selecting a specific action (e.g. the body of
+/// the notification was clicked on).
+///
+/// ## Availability
+/// This struct is available since SDL 3.6.0.
+///
+/// ## Notes for `sdl3-sys`
+/// This struct is non-exhaustive. If created manually, it must be initialized with `default()` or equivalent.
+#[repr(C)]
+#[derive(Clone, Copy)]
+#[cfg_attr(feature = "debug-impls", derive(Debug))]
+pub struct SDL_NotificationEvent {
+    /// [`SDL_EVENT_NOTIFICATION_ACTION_INVOKED`]
+    pub r#type: SDL_EventType,
+    pub reserved: Uint32,
+    /// In nanoseconds, populated using [`SDL_GetTicksNS()`]
+    pub timestamp: Uint64,
+    /// The ID of the notification that generated this event.
+    pub which: SDL_NotificationID,
+    /// The identifier string of the action invoked in the notification dialog.
+    pub action_id: *const ::core::ffi::c_char,
+    #[doc(hidden)]
+    #[deprecated(note = "this struct is non-exhaustive; init with `..Default::default()`")]
+    pub __non_exhaustive: (),
+}
+
+impl ::core::default::Default for SDL_NotificationEvent {
+    /// Initialize all fields to zero
+    #[inline(always)]
+    fn default() -> Self {
+        unsafe { ::core::mem::MaybeUninit::<Self>::zeroed().assume_init() }
+    }
 }
 
 #[allow(clippy::manual_non_exhaustive)] // https://github.com/rust-lang/rust/issues/132699
@@ -1810,7 +2052,14 @@ pub struct SDL_TouchFingerEvent {
 }
 
 #[allow(clippy::manual_non_exhaustive)] // https://github.com/rust-lang/rust/issues/132699
-/// * Pinch event structure (event.pinch.*)
+/// Pinch event structure (event.pinch.*)
+///
+/// span_(x/y) and focus_(x/y) are only available for pinch gestures on mobile
+/// devices
+///
+/// ## Availability
+/// This struct is available since SDL 3.4.0.
+///
 /// ## Notes for `sdl3-sys`
 /// This struct is non-exhaustive. If created manually, it must be initialized with `default()` or equivalent.
 #[repr(C)]
@@ -1826,6 +2075,45 @@ pub struct SDL_PinchFingerEvent {
     pub scale: ::core::ffi::c_float,
     /// The window underneath the finger, if any
     pub windowID: SDL_WindowID,
+    /// On mobile devices for BEGIN and UPDATE events, the average X distance between each of the pointers forming the pinch in window coordinates.  Otherwise, -1. (since SDL 3.6.0)
+    pub span_x: ::core::ffi::c_float,
+    /// On mobile devices for BEGIN and UPDATE events, the average Y distance between each of the pointers forming the pinch in window coordinates.  Otherwise, -1. (since SDL 3.6.0)
+    pub span_y: ::core::ffi::c_float,
+    /// On mobile devices for BEGIN and UPDATE events, the X coordinate of the current gesture's focal point in window coordinates.  Otherwise, -1. (since SDL 3.6.0)
+    pub focus_x: ::core::ffi::c_float,
+    /// On mobile devices for BEGIN and UPDATE events, the Y coordinate of the current gesture's focal point in window coordinates.  Otherwise, -1. (since SDL 3.6.0)
+    pub focus_y: ::core::ffi::c_float,
+    #[doc(hidden)]
+    #[deprecated(note = "this struct is non-exhaustive; init with `..Default::default()`")]
+    pub __non_exhaustive: (),
+}
+
+#[allow(clippy::manual_non_exhaustive)] // https://github.com/rust-lang/rust/issues/132699
+/// Hold event structure (event.hold.*)
+///
+/// Indicates fingers being held motionless on a device, such as a trackpad. In
+/// particular, this gesture is used to cancel kinetic scrolling.
+///
+/// ## Availability
+/// 3.6.0
+///
+/// ## Notes for `sdl3-sys`
+/// This struct is non-exhaustive. If created manually, it must be initialized with `default()` or equivalent.
+#[repr(C)]
+#[derive(Clone, Copy, Default, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "debug-impls", derive(Debug))]
+pub struct SDL_HoldFingerEvent {
+    /// ::SDL_EVENT_HOLD_BEGIN or ::SDL_EVENT_HOLD_END
+    pub r#type: SDL_EventType,
+    pub reserved: Uint32,
+    /// In nanoseconds, populated using [`SDL_GetTicksNS()`]
+    pub timestamp: Uint64,
+    /// The ID of the device from which the gesture originates
+    pub which: Uint64,
+    /// The window underneath the finger, if any
+    pub windowID: SDL_WindowID,
+    /// For the BEGIN event, the number of fingers held on the device
+    pub fingers: Uint32,
     #[doc(hidden)]
     #[deprecated(note = "this struct is non-exhaustive; init with `..Default::default()`")]
     pub __non_exhaustive: (),
@@ -2279,6 +2567,8 @@ pub union SDL_Event {
     pub gtouchpad: SDL_GamepadTouchpadEvent,
     /// Gamepad sensor event data
     pub gsensor: SDL_GamepadSensorEvent,
+    /// Gamepad capsense event data (since SDL 3.6.0)
+    pub gcapsense: SDL_GamepadCapSenseEvent,
     /// Audio device event data
     pub adevice: SDL_AudioDeviceEvent,
     /// Camera device event data
@@ -2293,6 +2583,8 @@ pub union SDL_Event {
     pub tfinger: SDL_TouchFingerEvent,
     /// Pinch event data
     pub pinch: SDL_PinchFingerEvent,
+    /// Hold event data
+    pub hold: SDL_HoldFingerEvent,
     /// Pen proximity event data
     pub pproximity: SDL_PenProximityEvent,
     /// Pen tip touching event data
@@ -2309,6 +2601,8 @@ pub union SDL_Event {
     pub drop: SDL_DropEvent,
     /// Clipboard event data
     pub clipboard: SDL_ClipboardEvent,
+    /// Notification event data (since SDL 3.6.0)
+    pub notification: SDL_NotificationEvent,
     #[deprecated(note = "padding fields are exempt from semver; init with `..Default::default()`")]
     pub padding: [Uint8; 128],
     #[doc(hidden)]
@@ -2714,7 +3008,7 @@ unsafe extern "C" {
     /// - `event`: the [`SDL_Event`] structure to be filled in with the next event
     ///   from the queue, or NULL.
     /// - `timeoutMS`: the maximum number of milliseconds to wait for the next
-    ///   available event.
+    ///   available event, or -1 to wait indefinitely.
     ///
     /// ## Return value
     /// Returns true if this got an event or false if the timeout elapsed without

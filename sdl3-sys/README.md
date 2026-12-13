@@ -1,7 +1,7 @@
 # sdl3-sys: Low level Rust bindings for SDL 3
 
 These are low level Rust bindings for SDL, the [Simple DirectMedia Layer](https://libsdl.org).
-This version of `sdl3-sys` has bindings for SDL versions `3.2.0` to `3.4.22`, inclusive.
+This version of `sdl3-sys` has bindings for SDL version `3.5.2-preview`.
 `sdl3-sys` is made without generative AI.
 
 `sdl3-sys` works out of the box on any target that SDL 3 supports and doesn't require anything
@@ -143,7 +143,8 @@ for these types unless otherwise specified.
 | ------- | ----------- |
 | `use-ash-v0-38` | Use Vulkan types from the `ash` crate (v0.38). |
 | `use-libc-v0-2` | Use `wchar_t` type from the `libc` crate (v0.2). By default `sdl3-sys` will alias `wchar_t` to `u16` on Windows and `u32` otherwise. |
-| `use-windows-sys-*` | Use Windows types from the `windows-sys` crate. <ul><li>`use-windows-sys-v0-59`: v0.59 or compatible (currently 0.59..=0.61)</li></ul> |
+| `use-openxr-sys-v0-13` | Use OpenXR types from the `openxr-sys` crate (v0.13). By default partially specified types will be used. |
+| `use-windows-sys-*` | Use Windows types from the `windows-sys` crate. <ul><li>`use-windows-sys-v0-59`: v0.59 or compatible (currently 0.59..=0.101)</li></ul> |
 | `use-x11-v2` | Use X11 types from the `x11` crate (v2) on unix. |
 | `use-x11-dl-v2` | Use X11 types from the `x11-dl` crate (v2) on unix. |
 
@@ -182,8 +183,10 @@ These features are always available.
 
 ## Recent changes
 
-- next-3.4:
-    - ...
+- 0.8.0-pre-0:
+    - Update SDL to 3.5.2
+    - MSRV 1.86
+    - Add optional integration with `openxr-sys`
 
 - 0.7.4:
     - Update SDL to 3.4.22

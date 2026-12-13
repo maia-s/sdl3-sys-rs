@@ -7,7 +7,7 @@ pub const METADATA_SDL_Locale: Struct = Struct {
     kind: StructKind::Struct,
     name: "SDL_Locale",
     doc: Some(
-        "A struct to provide locale data.\n\nLocale data is split into a spoken language, like English, and an optional\ncountry, like Canada. The language will be in ISO-639 format (so English\nwould be \"en\"), and the country, if not NULL, will be an ISO-3166 country\ncode (so Canada would be \"CA\").\n\n## Availability\nThis function is available since SDL 3.2.0.\n\n## See also\n- [`SDL_GetPreferredLocales`]\n",
+        "A struct to provide locale data.\n\nLocale data is split into a spoken language, like English, and an optional\ncountry, like Canada.\n\nLanguage strings are ISO-639 language specifiers (such as \"en\" for English,\n\"de\" for German, etc). Country strings are ISO-3166 country codes (such as\n\"US\" for the United States, \"CA\" for Canada, etc). The country might be\nNULL if there's no specific guidance on them (so you might have `{ \"en\",\n\"US\" }` for American English, but `{ \"en\", NULL }` means \"English language,\ngenerically\"). Language strings are never NULL.\n\nPlease note that not all of these strings are 2 characters; some are three\nor more.\n\n## Availability\nThis struct is available since SDL 3.2.0.\n\n## See also\n- [`SDL_GetPreferredLocales`]\n",
     ),
     available_since: Some(SDL_VERSIONNUM(3, 2, 0)),
     fields: &[

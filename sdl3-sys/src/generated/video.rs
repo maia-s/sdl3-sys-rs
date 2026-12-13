@@ -177,6 +177,42 @@ impl sdl3_sys::metadata::GroupMetadata for SDL_WindowID {
 pub const SDL_PROP_GLOBAL_VIDEO_WAYLAND_WL_DISPLAY_POINTER: *const ::core::ffi::c_char =
     c"SDL.video.wayland.wl_display".as_ptr();
 
+/// The session ID string used for saving and restoring window state across
+/// runs.
+///
+/// This requires that the compositor supports the `xdg_session_management_v1`
+/// protocol.
+///
+/// To save and restore the current state of Wayland toplevel windows, set this
+/// to a non-null value before creating a window, and serialize this value
+/// before shutting down. To restore the previous state on subsequent runs, set
+/// this property to the previously serialized value before window creation.
+///
+/// This can be set at any time before the first call to a window creation
+/// function. Reading should be deferred until serialization time, as
+/// compositors may not set the session identifier string immediately, and the
+/// identifier string may change during runtime, so it should not be cached.
+///
+/// Setting this to an empty string ("") before creating a window will cause a
+/// new session with an automatically generated identifier string to be
+/// created.
+///
+/// Setting this to null or an empty string before shutting down the video
+/// subsystem will cause the existing session to be removed.
+///
+/// Note that for windows to be saved/restored by the session, they also need a
+/// stable, unique identifier string set via the
+/// [`SDL_PROP_WINDOW_CREATE_WAYLAND_WINDOW_ID_STRING`] property at creation
+/// time.
+///
+/// ## Availability
+/// This property is available since SDL 3.6.0.
+///
+/// ## See also
+/// - [`SDL_CreateWindowWithProperties`]
+pub const SDL_PROP_GLOBAL_VIDEO_WAYLAND_SESSION_ID_STRING: *const ::core::ffi::c_char =
+    c"SDL.video.wayland.session_id".as_ptr();
+
 /// System theme.
 ///
 /// ## Availability
@@ -450,6 +486,7 @@ impl sdl3_sys::metadata::GroupMetadata for SDL_DisplayOrientation {
 /// | [`POPUP_MENU`](SDL_WindowFlags::POPUP_MENU) | [`SDL_WINDOW_POPUP_MENU`] | window should be treated as a popup menu, requires a parent window |
 /// | [`KEYBOARD_GRABBED`](SDL_WindowFlags::KEYBOARD_GRABBED) | [`SDL_WINDOW_KEYBOARD_GRABBED`] | window has grabbed keyboard input |
 /// | [`FILL_DOCUMENT`](SDL_WindowFlags::FILL_DOCUMENT) | [`SDL_WINDOW_FILL_DOCUMENT`] | window is in fill-document mode (Emscripten only), since SDL 3.4.0 |
+/// | [`MOUSE_PASSTHROUGH`](SDL_WindowFlags::MOUSE_PASSTHROUGH) | [`SDL_WINDOW_MOUSE_PASSTHROUGH`] | window is transparent to mouse input, since SDL 3.6.0 |
 /// | [`VULKAN`](SDL_WindowFlags::VULKAN) | [`SDL_WINDOW_VULKAN`] | window usable for Vulkan surface |
 /// | [`METAL`](SDL_WindowFlags::METAL) | [`SDL_WINDOW_METAL`] | window usable for Metal view |
 /// | [`TRANSPARENT`](SDL_WindowFlags::TRANSPARENT) | [`SDL_WINDOW_TRANSPARENT`] | window with transparent buffer |
@@ -677,6 +714,16 @@ impl ::core::fmt::Debug for SDL_WindowFlags {
             first = false;
             write!(f, "FILL_DOCUMENT")?;
         }
+        let all_bits = all_bits | Self::MOUSE_PASSTHROUGH.0;
+        if (Self::MOUSE_PASSTHROUGH != 0 || self.0 == 0)
+            && *self & Self::MOUSE_PASSTHROUGH == Self::MOUSE_PASSTHROUGH
+        {
+            if !first {
+                write!(f, " | ")?;
+            }
+            first = false;
+            write!(f, "MOUSE_PASSTHROUGH")?;
+        }
         let all_bits = all_bits | Self::VULKAN.0;
         if (Self::VULKAN != 0 || self.0 == 0) && *self & Self::VULKAN == Self::VULKAN {
             if !first {
@@ -827,6 +874,8 @@ impl SDL_WindowFlags {
     pub const KEYBOARD_GRABBED: Self = Self((1048576_u64 as Uint64));
     /// window is in fill-document mode (Emscripten only), since SDL 3.4.0
     pub const FILL_DOCUMENT: Self = Self((2097152_u64 as Uint64));
+    /// window is transparent to mouse input, since SDL 3.6.0
+    pub const MOUSE_PASSTHROUGH: Self = Self((4194304_u64 as Uint64));
     /// window usable for Vulkan surface
     pub const VULKAN: Self = Self((268435456_u64 as Uint64));
     /// window usable for Metal view
@@ -881,6 +930,8 @@ pub const SDL_WINDOW_POPUP_MENU: SDL_WindowFlags = SDL_WindowFlags::POPUP_MENU;
 pub const SDL_WINDOW_KEYBOARD_GRABBED: SDL_WindowFlags = SDL_WindowFlags::KEYBOARD_GRABBED;
 /// window is in fill-document mode (Emscripten only), since SDL 3.4.0
 pub const SDL_WINDOW_FILL_DOCUMENT: SDL_WindowFlags = SDL_WindowFlags::FILL_DOCUMENT;
+/// window is transparent to mouse input, since SDL 3.6.0
+pub const SDL_WINDOW_MOUSE_PASSTHROUGH: SDL_WindowFlags = SDL_WindowFlags::MOUSE_PASSTHROUGH;
 /// window usable for Vulkan surface
 pub const SDL_WINDOW_VULKAN: SDL_WindowFlags = SDL_WindowFlags::VULKAN;
 /// window usable for Metal view
@@ -1334,10 +1385,10 @@ pub type SDL_EGLIntArrayCallback = ::core::option::Option<
 
 /// An enumeration of OpenGL configuration attributes.
 ///
-/// While you can set most OpenGL attributes normally, the attributes listed
-/// above must be known before SDL creates the window that will be used with
-/// the OpenGL context. These attributes are set and read with
-/// [`SDL_GL_SetAttribute()`] and [`SDL_GL_GetAttribute()`].
+/// While you can set most OpenGL attributes normally, they must be known
+/// before SDL creates the window that will be used with the OpenGL context.
+/// These attributes are set and read with [`SDL_GL_SetAttribute()`] and
+/// [`SDL_GL_GetAttribute()`].
 ///
 /// In some cases, these attributes are minimum requests; the GL does not
 /// promise to give you exactly what you asked for. It's possible to ask for a
@@ -1374,7 +1425,7 @@ pub type SDL_EGLIntArrayCallback = ::core::option::Option<
 /// | [`CONTEXT_FLAGS`](SDL_GLAttr::CONTEXT_FLAGS) | [`SDL_GL_CONTEXT_FLAGS`] | some combination of 0 or more of elements of the [`SDL_GLContextFlag`] enumeration; defaults to 0. |
 /// | [`CONTEXT_PROFILE_MASK`](SDL_GLAttr::CONTEXT_PROFILE_MASK) | [`SDL_GL_CONTEXT_PROFILE_MASK`] | type of GL context (Core, Compatibility, ES). See [`SDL_GLProfile`]; default value depends on platform. |
 /// | [`SHARE_WITH_CURRENT_CONTEXT`](SDL_GLAttr::SHARE_WITH_CURRENT_CONTEXT) | [`SDL_GL_SHARE_WITH_CURRENT_CONTEXT`] | OpenGL context sharing; defaults to 0. |
-/// | [`FRAMEBUFFER_SRGB_CAPABLE`](SDL_GLAttr::FRAMEBUFFER_SRGB_CAPABLE) | [`SDL_GL_FRAMEBUFFER_SRGB_CAPABLE`] | requests sRGB-capable visual if 1. Defaults to -1 ("don't care"). This is a request; GL drivers might not comply! |
+/// | [`FRAMEBUFFER_SRGB_CAPABLE`](SDL_GLAttr::FRAMEBUFFER_SRGB_CAPABLE) | [`SDL_GL_FRAMEBUFFER_SRGB_CAPABLE`] | requests sRGB capable visual; defaults to 0. |
 /// | [`CONTEXT_RELEASE_BEHAVIOR`](SDL_GLAttr::CONTEXT_RELEASE_BEHAVIOR) | [`SDL_GL_CONTEXT_RELEASE_BEHAVIOR`] | sets context the release behavior. See [`SDL_GLContextReleaseFlag`]; defaults to FLUSH. |
 /// | [`CONTEXT_RESET_NOTIFICATION`](SDL_GLAttr::CONTEXT_RESET_NOTIFICATION) | [`SDL_GL_CONTEXT_RESET_NOTIFICATION`] | set context reset notification. See [`SDL_GLContextResetNotification`]; defaults to NO_NOTIFICATION. |
 /// | [`CONTEXT_NO_ERROR`](SDL_GLAttr::CONTEXT_NO_ERROR) | [`SDL_GL_CONTEXT_NO_ERROR`] | |
@@ -1489,7 +1540,7 @@ impl SDL_GLAttr {
     pub const CONTEXT_PROFILE_MASK: Self = Self((20 as ::core::ffi::c_int));
     /// OpenGL context sharing; defaults to 0.
     pub const SHARE_WITH_CURRENT_CONTEXT: Self = Self((21 as ::core::ffi::c_int));
-    /// requests sRGB-capable visual if 1. Defaults to -1 ("don't care"). This is a request; GL drivers might not comply!
+    /// requests sRGB capable visual; defaults to 0.
     pub const FRAMEBUFFER_SRGB_CAPABLE: Self = Self((22 as ::core::ffi::c_int));
     /// sets context the release behavior. See [`SDL_GLContextReleaseFlag`]; defaults to FLUSH.
     pub const CONTEXT_RELEASE_BEHAVIOR: Self = Self((23 as ::core::ffi::c_int));
@@ -1544,7 +1595,7 @@ pub const SDL_GL_CONTEXT_FLAGS: SDL_GLAttr = SDL_GLAttr::CONTEXT_FLAGS;
 pub const SDL_GL_CONTEXT_PROFILE_MASK: SDL_GLAttr = SDL_GLAttr::CONTEXT_PROFILE_MASK;
 /// OpenGL context sharing; defaults to 0.
 pub const SDL_GL_SHARE_WITH_CURRENT_CONTEXT: SDL_GLAttr = SDL_GLAttr::SHARE_WITH_CURRENT_CONTEXT;
-/// requests sRGB-capable visual if 1. Defaults to -1 ("don't care"). This is a request; GL drivers might not comply!
+/// requests sRGB capable visual; defaults to 0.
 pub const SDL_GL_FRAMEBUFFER_SRGB_CAPABLE: SDL_GLAttr = SDL_GLAttr::FRAMEBUFFER_SRGB_CAPABLE;
 /// sets context the release behavior. See [`SDL_GLContextReleaseFlag`]; defaults to FLUSH.
 pub const SDL_GL_CONTEXT_RELEASE_BEHAVIOR: SDL_GLAttr = SDL_GLAttr::CONTEXT_RELEASE_BEHAVIOR;
@@ -3009,6 +3060,8 @@ unsafe extern "C" {
     ///   buffer if possible
     /// - [`SDL_WINDOW_MOUSE_CAPTURE`]\: window has mouse captured (unrelated to
     ///   MOUSE_GRABBED)
+    /// - [`SDL_WINDOW_MOUSE_PASSTHROUGH`]\: window is transparent to mouse input
+    ///   (since SDL 3.6.0)
     /// - [`SDL_WINDOW_ALWAYS_ON_TOP`]\: window should always be above others
     /// - [`SDL_WINDOW_UTILITY`]\: window should be treated as a utility window, not
     ///   showing in the task bar and window list
@@ -3049,9 +3102,9 @@ unsafe extern "C" {
     ///
     /// If [`SDL_WINDOW_TRANSPARENT`] is specified, the window contents are composited
     /// with the desktop using premultiplied alpha, so the color channels must
-    /// already be multiplied by alpha. For example, white at 50% opacity is
-    /// (128, 128, 128, 128), not (255, 255, 255, 128). With [`SDL_Renderer`], clearing
-    /// to transparent black and drawing with [`SDL_BLENDMODE_BLEND`] produces
+    /// already be multiplied by alpha. For example, white at 50% opacity is (128,
+    /// 128, 128, 128), not (255, 255, 255, 128). With [`SDL_Renderer`], clearing to
+    /// transparent black and drawing with [`SDL_BLENDMODE_BLEND`] produces
     /// premultiplied output, but colors written with [`SDL_BLENDMODE_NONE`] or used
     /// with [`SDL_RenderClear()`] must be premultiplied by the application.
     ///
@@ -3220,6 +3273,8 @@ unsafe extern "C" {
     ///   its parent
     /// - [`SDL_PROP_WINDOW_CREATE_MOUSE_GRABBED_BOOLEAN`]\: true if the window starts
     ///   with grabbed mouse focus
+    /// - [`SDL_PROP_WINDOW_CREATE_MOUSE_PASSTHROUGH_BOOLEAN`]\: true if the window
+    ///   should be transparent to mouse input (since SDL 3.6.0)
     /// - [`SDL_PROP_WINDOW_CREATE_OPENGL_BOOLEAN`]\: true if the window will be used
     ///   with OpenGL rendering
     /// - [`SDL_PROP_WINDOW_CREATE_PARENT_POINTER`]\: an [`SDL_Window`] that will be the
@@ -3271,9 +3326,17 @@ unsafe extern "C" {
     ///   application wants an associated `wl_egl_window` object to be created and
     ///   attached to the window, even if the window does not have the OpenGL
     ///   property or [`SDL_WINDOW_OPENGL`] flag set.
+    /// - [`SDL_PROP_WINDOW_CREATE_WAYLAND_WINDOW_ID_STRING`] - a string used as a
+    ///   stable identifier for toplevel windows for the purpose of allowing the
+    ///   compositor to save/restore their state between runs. This should be human
+    ///   readable, but not translated, and must be unique for each individual
+    ///   window. (since SDL 3.6.0)
     /// - [`SDL_PROP_WINDOW_CREATE_WAYLAND_WL_SURFACE_POINTER`] - the wl_surface
     ///   associated with the window, if you want to wrap an existing window. See
     ///   [README-wayland](README-wayland) for more information.
+    /// - [`SDL_PROP_WINDOW_CREATE_WAYLAND_ENABLE_INSETS_BOOLEAN`] - true if the
+    ///   application wants to enable custom border inset window properties. See
+    ///   [README-wayland](README-wayland) for more information. (since SDL 3.6.0)
     ///
     /// These are additional supported properties on Windows:
     ///
@@ -3281,6 +3344,8 @@ unsafe extern "C" {
     ///   window, if you want to wrap an existing window.
     /// - [`SDL_PROP_WINDOW_CREATE_WIN32_PIXEL_FORMAT_HWND_POINTER`]\: optional,
     ///   another window to share pixel format with, useful for OpenGL windows
+    /// - [`SDL_PROP_WINDOW_CREATE_WIN32_STYLE_EX_NUMBER`]\: the window style
+    ///   (WS_EX_*) flags to use instead of the defaults. (since SDL 3.6.0)
     ///
     /// These are additional supported properties with X11:
     ///
@@ -3305,6 +3370,16 @@ unsafe extern "C" {
     ///   page with that ID. Windows with the "tooltip" and "menu" properties are
     ///   popup windows and have the behaviors and guidelines outlined in
     ///   [`SDL_CreatePopupWindow()`].
+    ///
+    /// These are additional supported properties with visionOS:
+    ///
+    /// - [`SDL_PROP_WINDOW_CREATE_VISIONOS_SETTINGS_STRING`]\: the settings of the
+    ///   window in JSON format. If this isn't set, the window will have standard
+    ///   UIKit behavior. If this is set to "" or a valid setting string then the
+    ///   window is created with enhanced features allowing curved display. The
+    ///   curvature in the settings is defined as a radius in millimeters. A common
+    ///   value for a gaming monitor is 1000 and a setting string for that would be
+    ///   "{\"curvatureRadius\":1000}". (since SDL 3.6.0)
     ///
     /// If this window is being created to be used with an [`SDL_Renderer`], you should
     /// not add a graphics API specific property
@@ -3384,6 +3459,9 @@ pub const SDL_PROP_WINDOW_CREATE_MODAL_BOOLEAN: *const ::core::ffi::c_char =
 pub const SDL_PROP_WINDOW_CREATE_MOUSE_GRABBED_BOOLEAN: *const ::core::ffi::c_char =
     c"SDL.window.create.mouse_grabbed".as_ptr();
 
+pub const SDL_PROP_WINDOW_CREATE_MOUSE_PASSTHROUGH_BOOLEAN: *const ::core::ffi::c_char =
+    c"SDL.window.create.mouse_passthrough".as_ptr();
+
 pub const SDL_PROP_WINDOW_CREATE_OPENGL_BOOLEAN: *const ::core::ffi::c_char =
     c"SDL.window.create.opengl".as_ptr();
 
@@ -3432,14 +3510,23 @@ pub const SDL_PROP_WINDOW_CREATE_WAYLAND_SURFACE_ROLE_CUSTOM_BOOLEAN: *const ::c
 pub const SDL_PROP_WINDOW_CREATE_WAYLAND_CREATE_EGL_WINDOW_BOOLEAN: *const ::core::ffi::c_char =
     c"SDL.window.create.wayland.create_egl_window".as_ptr();
 
+pub const SDL_PROP_WINDOW_CREATE_WAYLAND_WINDOW_ID_STRING: *const ::core::ffi::c_char =
+    c"SDL.window.create.wayland.window_id".as_ptr();
+
 pub const SDL_PROP_WINDOW_CREATE_WAYLAND_WL_SURFACE_POINTER: *const ::core::ffi::c_char =
     c"SDL.window.create.wayland.wl_surface".as_ptr();
+
+pub const SDL_PROP_WINDOW_CREATE_WAYLAND_ENABLE_INSETS_BOOLEAN: *const ::core::ffi::c_char =
+    c"SDL.window.create.wayland.enable_insets".as_ptr();
 
 pub const SDL_PROP_WINDOW_CREATE_WIN32_HWND_POINTER: *const ::core::ffi::c_char =
     c"SDL.window.create.win32.hwnd".as_ptr();
 
 pub const SDL_PROP_WINDOW_CREATE_WIN32_PIXEL_FORMAT_HWND_POINTER: *const ::core::ffi::c_char =
     c"SDL.window.create.win32.pixel_format_hwnd".as_ptr();
+
+pub const SDL_PROP_WINDOW_CREATE_WIN32_STYLE_EX_NUMBER: *const ::core::ffi::c_char =
+    c"SDL.window.create.win32.style_ex".as_ptr();
 
 pub const SDL_PROP_WINDOW_CREATE_X11_WINDOW_NUMBER: *const ::core::ffi::c_char =
     c"SDL.window.create.x11.window".as_ptr();
@@ -3449,6 +3536,9 @@ pub const SDL_PROP_WINDOW_CREATE_EMSCRIPTEN_CANVAS_ID_STRING: *const ::core::ffi
 
 pub const SDL_PROP_WINDOW_CREATE_EMSCRIPTEN_KEYBOARD_ELEMENT_STRING: *const ::core::ffi::c_char =
     c"SDL.window.create.emscripten.keyboard_element".as_ptr();
+
+pub const SDL_PROP_WINDOW_CREATE_VISIONOS_SETTINGS_STRING: *const ::core::ffi::c_char =
+    c"SDL.window.create.visionos.settings".as_ptr();
 
 unsafe extern "C" {
     /// Get the numeric ID of a window.
@@ -3529,15 +3619,16 @@ unsafe extern "C" {
     /// - [`SDL_PROP_WINDOW_HDR_ENABLED_BOOLEAN`]\: true if the window has HDR
     ///   headroom above the SDR white point. This property can change dynamically
     ///   when [`SDL_EVENT_WINDOW_HDR_STATE_CHANGED`] is sent.
-    /// - [`SDL_PROP_WINDOW_SDR_WHITE_LEVEL_FLOAT`]\: the value of SDR white in the
-    ///   [`SDL_COLORSPACE_SRGB_LINEAR`] colorspace. On Windows this corresponds to the
-    ///   SDR white level in scRGB colorspace, and on Apple platforms this is
-    ///   always 1.0 for EDR content. This property can change dynamically when
+    /// - [`SDL_PROP_WINDOW_SDR_WHITE_LEVEL_FLOAT`]\: the scale factor to apply to an
+    ///   sRGB value of 1.0 to display it as SDR white in
+    ///   [`SDL_COLORSPACE_SRGB_LINEAR`]. On Windows this corresponds to the SDR white
+    ///   level in scRGB colorspace. On Apple platforms this is always 1.0 for EDR
+    ///   content. This property can change dynamically when
     ///   [`SDL_EVENT_WINDOW_HDR_STATE_CHANGED`] is sent.
-    /// - [`SDL_PROP_WINDOW_HDR_HEADROOM_FLOAT`]\: the additional high dynamic range
-    ///   that can be displayed, in terms of the SDR white point. When HDR is not
-    ///   enabled, this will be 1.0. This property can change dynamically when
-    ///   [`SDL_EVENT_WINDOW_HDR_STATE_CHANGED`] is sent.
+    /// - [`SDL_PROP_WINDOW_HDR_HEADROOM_FLOAT`]\: the maximum brightness that can be
+    ///   displayed, as a multiple of SDR white. When HDR is not enabled or there
+    ///   is no additional headroom, this will be 1.0. This property can change
+    ///   dynamically when [`SDL_EVENT_WINDOW_HDR_STATE_CHANGED`] is sent.
     ///
     /// On Android:
     ///
@@ -3545,6 +3636,15 @@ unsafe extern "C" {
     ///   with the window
     /// - [`SDL_PROP_WINDOW_ANDROID_SURFACE_POINTER`]\: the EGLSurface associated with
     ///   the window
+    ///
+    /// On OpenHarmony/HarmonyOS:
+    ///
+    /// - [`SDL_PROP_WINDOW_OPENHARMONY_XCOMPONENT_POINTER`]\: the OH_NativeXComponent
+    ///   associated with the window (since SDL 3.6.0)
+    /// - [`SDL_PROP_WINDOW_OPENHARMONY_WINDOW_POINTER`]\: the OHNativeWindow
+    ///   associated with the window (since SDL 3.6.0)
+    /// - [`SDL_PROP_WINDOW_OPENHARMONY_SURFACE_POINTER`]\: the EGLSurface associated
+    ///   with the window (since SDL 3.6.0)
     ///
     /// On iOS:
     ///
@@ -3576,10 +3676,12 @@ unsafe extern "C" {
     /// - [`SDL_PROP_WINDOW_COCOA_METAL_VIEW_TAG_NUMBER`]\: the NSInteger tag
     ///   associated with metal views on the window
     ///
-    /// On OpenVR:
+    /// On QNX:
     ///
-    /// - [`SDL_PROP_WINDOW_OPENVR_OVERLAY_ID_NUMBER`]\: the OpenVR Overlay Handle ID
-    ///   for the associated overlay window.
+    /// - [`SDL_PROP_WINDOW_QNX_WINDOW_POINTER`]\: the screen_window_t associated with
+    ///   the window. (since SDL 3.6.0)
+    /// - [`SDL_PROP_WINDOW_QNX_SURFACE_POINTER`]\: the EGLSurface associated with the
+    ///   window (since SDL 3.6.0)
     ///
     /// On Vivante:
     ///
@@ -3603,6 +3705,10 @@ unsafe extern "C" {
     /// show/hide calls. They will be null if the window is hidden and must be
     /// queried each time it is shown.
     ///
+    /// Note: The `border_inset_*` properties can be set by the application when
+    /// client-side decorations such as shadows or invisible resize borders extend
+    /// beyond the visible frame (see docs/README-wayland.md for details).
+    ///
     /// - [`SDL_PROP_WINDOW_WAYLAND_DISPLAY_POINTER`]\: the wl_display associated with
     ///   the window
     /// - [`SDL_PROP_WINDOW_WAYLAND_SURFACE_POINTER`]\: the wl_surface associated with
@@ -3611,6 +3717,12 @@ unsafe extern "C" {
     ///   with the window
     /// - [`SDL_PROP_WINDOW_WAYLAND_EGL_WINDOW_POINTER`]\: the wl_egl_window
     ///   associated with the window
+    /// - [`SDL_PROP_WINDOW_WAYLAND_WINDOW_ID_STRING`]\: the window identification
+    ///   string, initially set with
+    ///   [`SDL_PROP_WINDOW_CREATE_WAYLAND_WINDOW_ID_STRING`], and used as an
+    ///   identifier for session management. Setting this to null or an empty
+    ///   string ("") before hiding or destroying the window will cause any session
+    ///   information associated with the window to be removed (since SDL 3.6.0)
     /// - [`SDL_PROP_WINDOW_WAYLAND_XDG_SURFACE_POINTER`]\: the xdg_surface associated
     ///   with the window
     /// - [`SDL_PROP_WINDOW_WAYLAND_XDG_TOPLEVEL_POINTER`]\: the xdg_toplevel role
@@ -3621,6 +3733,14 @@ unsafe extern "C" {
     ///   associated with the window
     /// - [`SDL_PROP_WINDOW_WAYLAND_XDG_POSITIONER_POINTER`]\: the xdg_positioner
     ///   associated with the window, in popup mode
+    /// - [`SDL_PROP_WINDOW_WAYLAND_BORDER_INSET_LEFT_NUMBER`]\: the left border inset
+    ///   of the visible window (since SDL 3.6.0)
+    /// - [`SDL_PROP_WINDOW_WAYLAND_BORDER_INSET_TOP_NUMBER`]\: the top border inset
+    ///   of the visible window (since SDL 3.6.0)
+    /// - [`SDL_PROP_WINDOW_WAYLAND_BORDER_INSET_RIGHT_NUMBER`]\: the right border
+    ///   inset of the visible window (since SDL 3.6.0)
+    /// - [`SDL_PROP_WINDOW_WAYLAND_BORDER_INSET_BOTTOM_NUMBER`]\: the bottom border
+    ///   inset of the visible window (since SDL 3.6.0)
     ///
     /// On X11:
     ///
@@ -3637,6 +3757,13 @@ unsafe extern "C" {
     ///   will have
     /// - [`SDL_PROP_WINDOW_EMSCRIPTEN_KEYBOARD_ELEMENT_STRING`]\: the keyboard
     ///   element that associates keyboard events to this window
+    ///
+    /// On visionOS:
+    ///
+    /// - [`SDL_PROP_WINDOW_VISIONOS_SETTINGS_STRING`]\: the current settings of the
+    ///   window in JSON format, or NULL if the window has standard UIKit behavior.
+    ///   [`SDL_EVENT_WINDOW_SETTINGS_CHANGED`] is sent when this value changes. (since
+    ///   SDL 3.6.0)
     ///
     /// ## Parameters
     /// - `window`: the window to query.
@@ -3670,6 +3797,15 @@ pub const SDL_PROP_WINDOW_ANDROID_WINDOW_POINTER: *const ::core::ffi::c_char =
 pub const SDL_PROP_WINDOW_ANDROID_SURFACE_POINTER: *const ::core::ffi::c_char =
     c"SDL.window.android.surface".as_ptr();
 
+pub const SDL_PROP_WINDOW_OPENHARMONY_XCOMPONENT_POINTER: *const ::core::ffi::c_char =
+    c"SDL.window.openharmony.xcomponent".as_ptr();
+
+pub const SDL_PROP_WINDOW_OPENHARMONY_WINDOW_POINTER: *const ::core::ffi::c_char =
+    c"SDL.window.openharmony.window".as_ptr();
+
+pub const SDL_PROP_WINDOW_OPENHARMONY_SURFACE_POINTER: *const ::core::ffi::c_char =
+    c"SDL.window.openharmony.surface".as_ptr();
+
 pub const SDL_PROP_WINDOW_UIKIT_WINDOW_POINTER: *const ::core::ffi::c_char =
     c"SDL.window.uikit.window".as_ptr();
 
@@ -3700,8 +3836,11 @@ pub const SDL_PROP_WINDOW_COCOA_WINDOW_POINTER: *const ::core::ffi::c_char =
 pub const SDL_PROP_WINDOW_COCOA_METAL_VIEW_TAG_NUMBER: *const ::core::ffi::c_char =
     c"SDL.window.cocoa.metal_view_tag".as_ptr();
 
-pub const SDL_PROP_WINDOW_OPENVR_OVERLAY_ID_NUMBER: *const ::core::ffi::c_char =
-    c"SDL.window.openvr.overlay_id".as_ptr();
+pub const SDL_PROP_WINDOW_QNX_WINDOW_POINTER: *const ::core::ffi::c_char =
+    c"SDL.window.qnx.window".as_ptr();
+
+pub const SDL_PROP_WINDOW_QNX_SURFACE_POINTER: *const ::core::ffi::c_char =
+    c"SDL.window.qnx.surface".as_ptr();
 
 pub const SDL_PROP_WINDOW_VIVANTE_DISPLAY_POINTER: *const ::core::ffi::c_char =
     c"SDL.window.vivante.display".as_ptr();
@@ -3733,6 +3872,9 @@ pub const SDL_PROP_WINDOW_WAYLAND_VIEWPORT_POINTER: *const ::core::ffi::c_char =
 pub const SDL_PROP_WINDOW_WAYLAND_EGL_WINDOW_POINTER: *const ::core::ffi::c_char =
     c"SDL.window.wayland.egl_window".as_ptr();
 
+pub const SDL_PROP_WINDOW_WAYLAND_WINDOW_ID_STRING: *const ::core::ffi::c_char =
+    c"SDL.window.wayland.window_id".as_ptr();
+
 pub const SDL_PROP_WINDOW_WAYLAND_XDG_SURFACE_POINTER: *const ::core::ffi::c_char =
     c"SDL.window.wayland.xdg_surface".as_ptr();
 
@@ -3748,6 +3890,18 @@ pub const SDL_PROP_WINDOW_WAYLAND_XDG_POPUP_POINTER: *const ::core::ffi::c_char 
 pub const SDL_PROP_WINDOW_WAYLAND_XDG_POSITIONER_POINTER: *const ::core::ffi::c_char =
     c"SDL.window.wayland.xdg_positioner".as_ptr();
 
+pub const SDL_PROP_WINDOW_WAYLAND_BORDER_INSET_LEFT_NUMBER: *const ::core::ffi::c_char =
+    c"SDL.window.wayland.border_inset_left".as_ptr();
+
+pub const SDL_PROP_WINDOW_WAYLAND_BORDER_INSET_TOP_NUMBER: *const ::core::ffi::c_char =
+    c"SDL.window.wayland.border_inset_top".as_ptr();
+
+pub const SDL_PROP_WINDOW_WAYLAND_BORDER_INSET_RIGHT_NUMBER: *const ::core::ffi::c_char =
+    c"SDL.window.wayland.border_inset_right".as_ptr();
+
+pub const SDL_PROP_WINDOW_WAYLAND_BORDER_INSET_BOTTOM_NUMBER: *const ::core::ffi::c_char =
+    c"SDL.window.wayland.border_inset_bottom".as_ptr();
+
 pub const SDL_PROP_WINDOW_X11_DISPLAY_POINTER: *const ::core::ffi::c_char =
     c"SDL.window.x11.display".as_ptr();
 
@@ -3762,6 +3916,9 @@ pub const SDL_PROP_WINDOW_EMSCRIPTEN_CANVAS_ID_STRING: *const ::core::ffi::c_cha
 
 pub const SDL_PROP_WINDOW_EMSCRIPTEN_KEYBOARD_ELEMENT_STRING: *const ::core::ffi::c_char =
     c"SDL.window.emscripten.keyboard_element".as_ptr();
+
+pub const SDL_PROP_WINDOW_VISIONOS_SETTINGS_STRING: *const ::core::ffi::c_char =
+    c"SDL.window.visionos.settings".as_ptr();
 
 unsafe extern "C" {
     /// Get the window flags.
@@ -3854,7 +4011,8 @@ unsafe extern "C" {
     ///
     /// ## Parameters
     /// - `window`: the window to change.
-    /// - `icon`: an [`SDL_Surface`] structure containing the icon for the window.
+    /// - `icon`: an [`SDL_Surface`] structure containing the icon for the window, or
+    ///   NULL to restore the default icon.
     ///
     /// ## Return value
     /// Returns true on success or false on failure; call [`SDL_GetError()`] for more
@@ -5184,6 +5342,36 @@ unsafe extern "C" {
 }
 
 unsafe extern "C" {
+    /// Enable or disable mouse passthrough for a window.
+    ///
+    /// This will add or remove the window's [`SDL_WINDOW_MOUSE_PASSTHROUGH`] flag.
+    ///
+    /// When enabled, the window will lose mouse focus and will not get any further
+    /// mouse, pen, or touch events (except release events for buttons held down at
+    /// the time) and clicks in the window will go through and hit windows behind
+    /// it.
+    ///
+    /// ## Parameters
+    /// - `window`: the window to set mouse passthrough for.
+    /// - `passthrough`: true to make the window transparent to mouse input,
+    ///   false to accept mouse input.
+    ///
+    /// ## Return value
+    /// Returns true on success or false on failure; call [`SDL_GetError()`] for more
+    ///   information.
+    ///
+    /// ## Thread safety
+    /// This function should only be called on the main thread.
+    ///
+    /// ## Availability
+    /// This function is available since SDL 3.6.0.
+    pub fn SDL_SetWindowMousePassthrough(
+        window: *mut SDL_Window,
+        passthrough: ::core::primitive::bool,
+    ) -> ::core::primitive::bool;
+}
+
+unsafe extern "C" {
     /// Set the window as a child of a parent window.
     ///
     /// If the window is already the child of an existing window, it will be
@@ -6017,6 +6205,19 @@ unsafe extern "C" {
     ///
     /// [`SDL_GLContext`] is opaque to the application.
     ///
+    /// Generally it _should_ be safe to create a context from a background thread,
+    /// to be used on that thread, but in case there are platforms that have
+    /// trouble with that, the absolute best practice would be:
+    ///
+    /// - Create the context on the main thread.
+    /// - Make the current context NULL on the main thread (or set it back to a
+    ///   different context).
+    /// - Make the new context current from the thread that will be using the new
+    ///   context.
+    ///
+    /// This function is, for now, marked as safe to call from any thread; please
+    /// send feedback if this turns out to not be true on a given platform.
+    ///
     /// ## Parameters
     /// - `window`: the window to associate with the context.
     ///
@@ -6025,7 +6226,7 @@ unsafe extern "C" {
     ///   call [`SDL_GetError()`] for more information.
     ///
     /// ## Thread safety
-    /// This function should only be called on the main thread.
+    /// It is safe to call this function from any thread.
     ///
     /// ## Availability
     /// This function is available since SDL 3.2.0.
@@ -6201,7 +6402,7 @@ unsafe extern "C" {
     ///
     /// Adaptive vsync is implemented for some glX drivers with
     /// GLX_EXT_swap_control_tear, and for some Windows drivers with
-    /// WGL_EXT_swap_control_tear.
+    /// WGL_EXT_swap_control_tear. With EGL, EGL_EXT_swap_tearing_hint can be used.
     ///
     /// Read more on the Khronos wiki:
     /// <https://www.khronos.org/opengl/wiki/Swap_Interval#Adaptive_Vsync>
