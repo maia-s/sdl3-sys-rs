@@ -778,8 +778,12 @@ impl Gen {
                 if line.contains("# Availability") {
                     let avail = lines.next().unwrap();
                     let avail_since = "available since ";
-                    let i = avail.find(avail_since).unwrap();
-                    let (_, ver) = avail[i + avail_since.len()..].split_once(' ').unwrap();
+                    let ver = if let Some(i) = avail.find(avail_since) {
+                        let (_, ver) = avail[i + avail_since.len()..].split_once(' ').unwrap();
+                        ver
+                    } else {
+                        avail.trim_ascii()
+                    };
                     let (major, rest) = ver.split_once('.').unwrap();
                     let (minor, rest) = rest.split_once('.').unwrap();
                     let micro = if let Some((micro, rest)) = rest.split_once('.') {
