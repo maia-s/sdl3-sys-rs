@@ -1,5 +1,11 @@
 # sdl3-sys: Low level Rust bindings for SDL 3
 
+<div class="warning">
+
+This is a prerelease! API and ABI may change before the stable version is released.
+
+</div>
+
 These are low level Rust bindings for SDL, the [Simple DirectMedia Layer](https://libsdl.org).
 This version of `sdl3-sys` has bindings for SDL version `3.5.2-preview`.
 `sdl3-sys` is made without generative AI.

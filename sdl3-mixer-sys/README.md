@@ -1,5 +1,11 @@
 # sdl3-mixer-sys: Low level Rust bindings for SDL3_mixer
 
+<div class="warning">
+
+This is a prerelease! API and ABI may change before the stable version is released.
+
+</div>
+
 These are low level Rust bindings for SDL3_mixer, an add-on library for
 [SDL 3](https://libsdl.org) for loading and playing audio files.
 This version of `sdl3-mixer-sys` has bindings for SDL_mixer versions `3.2.0` to `3.2.6`, inclusive.

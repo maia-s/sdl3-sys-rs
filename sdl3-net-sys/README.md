@@ -1,5 +1,11 @@
 # sdl3-net-sys: Low level Rust bindings for SDL3_net
 
+<div class="warning">
+
+This is a prerelease! API and ABI may change before the stable version is released.
+
+</div>
+
 These are low level Rust bindings for SDL3_net, an add-on library for
 [SDL 3](https://libsdl.org) for networking.
 This version of `sdl3-net-sys` has bindings for SDL_net version `3.2.0`.

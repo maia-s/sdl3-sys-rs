@@ -1,5 +1,11 @@
 # sdl3-image-sys: Low level Rust bindings for SDL3_image
 
+<div class="warning">
+
+This is a prerelease! API and ABI may change before the stable version is released.
+
+</div>
+
 These are low level Rust bindings for SDL3_image, an add-on library for
 [SDL 3](https://libsdl.org) for loading and saving images.
 This version of `sdl3-image-sys` has bindings for SDL_image versions `3.2.0` to `3.4.10`, inclusive.

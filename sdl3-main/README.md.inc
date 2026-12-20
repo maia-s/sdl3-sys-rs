@@ -1,5 +1,11 @@
 # sdl3-main
 
+<div class="warning">
+
+This is a prerelease! API and ABI may change before the stable version is released.
+
+</div>
+
 This crate provides tools for using SDL 3's main and callback APIs, and
 for interfacing with the main thread of the process.
 `sdl3-main` is made without generative AI.

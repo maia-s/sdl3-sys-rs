@@ -1,5 +1,11 @@
 # sdl3-sound-sys: Low level Rust bindings for SDL3_sound
 
+<div class="warning">
+
+This is a prerelease! API and ABI may change before the stable version is released.
+
+</div>
+
 These are low level Rust bindings for [SDL_sound 3](https://github.com/icculus/SDL_sound),
 an add-on library for [SDL 3](https://libsdl.org) for decoding several popular sound file formats.
 This version of `sdl3-sound-sys` has bindings for SDL_sound version `3.2.0`.
