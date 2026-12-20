@@ -2,7 +2,7 @@
 
 <div class="warning">
 
-This is a prerelease! API and ABI may change before the stable version is released.
+This is a prerelease! It may have bugs, and API and ABI may change before the stable version is released.
 
 </div>
 
