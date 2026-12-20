@@ -1,6 +1,6 @@
 # Changes
 
-- next-3.4:
+- 0.7.1:
     - Fix CPU selection on Android (Thanks to Quinn Painter)
 
 - 0.7.0

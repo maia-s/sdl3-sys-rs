@@ -414,7 +414,7 @@ version = "3.2.0"
 
 [[package]]
 name = "sdl3-net-sys"
-version = "0.7.0+SDL-net-3.2.0"
+version = "0.7.1+SDL-net-3.2.0"
 dependencies = [
  "cmake",
  "pkg-config",
@@ -430,7 +430,7 @@ version = "3.2.0"
 
 [[package]]
 name = "sdl3-sound-sys"
-version = "0.7.0+SDL-sound-3.2.0"
+version = "0.7.1+SDL-sound-3.2.0"
 dependencies = [
  "cmake",
  "pkg-config",
@@ -472,11 +472,11 @@ dependencies = [
 
 [[package]]
 name = "sdl3-ttf-src"
-version = "3.2.2"
+version = "3.2.3"
 
 [[package]]
 name = "sdl3-ttf-sys"
-version = "0.7.2+SDL-ttf-3.2.2"
+version = "0.7.3+SDL-ttf-3.2.2"
 dependencies = [
  "cmake",
  "pkg-config",
