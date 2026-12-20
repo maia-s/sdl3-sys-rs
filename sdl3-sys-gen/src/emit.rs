@@ -1953,8 +1953,8 @@ impl Emit for Type {
                 PrimitiveType::Uint64T => write!(ctx, "::core::primitive::u64")?,
                 PrimitiveType::IntPtrT => write!(ctx, "::core::primitive::isize")?,
                 PrimitiveType::UintPtrT => write!(ctx, "::core::primitive::usize")?,
+                PrimitiveType::VaList => write!(ctx, "::core::ffi::VaList")?,
                 PrimitiveType::WcharT => write!(ctx, "crate::ffi::c_wchar_t")?,
-                PrimitiveType::VaList => write!(ctx, "crate::ffi::VaList")?,
             },
 
             TypeEnum::Ident(i) => {

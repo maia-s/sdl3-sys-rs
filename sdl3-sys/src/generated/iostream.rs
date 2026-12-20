@@ -949,7 +949,7 @@ unsafe extern "C" {
     pub fn SDL_IOvprintf(
         context: *mut SDL_IOStream,
         fmt: *const ::core::ffi::c_char,
-        ap: crate::ffi::VaList,
+        ap: ::core::ffi::VaList,
     ) -> ::core::primitive::usize;
 }
 

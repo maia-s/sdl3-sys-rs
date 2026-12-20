@@ -4465,7 +4465,7 @@ unsafe extern "C" {
     pub fn SDL_vsscanf(
         text: *const ::core::ffi::c_char,
         fmt: *const ::core::ffi::c_char,
-        ap: crate::ffi::VaList,
+        ap: ::core::ffi::VaList,
     ) -> ::core::ffi::c_int;
 }
 
@@ -4582,7 +4582,7 @@ unsafe extern "C" {
         text: *mut ::core::ffi::c_char,
         maxlen: ::core::primitive::usize,
         fmt: *const ::core::ffi::c_char,
-        ap: crate::ffi::VaList,
+        ap: ::core::ffi::VaList,
     ) -> ::core::ffi::c_int;
 }
 
@@ -4613,7 +4613,7 @@ unsafe extern "C" {
         text: *mut crate::ffi::c_wchar_t,
         maxlen: ::core::primitive::usize,
         fmt: *const crate::ffi::c_wchar_t,
-        ap: crate::ffi::VaList,
+        ap: ::core::ffi::VaList,
     ) -> ::core::ffi::c_int;
 }
 
@@ -4679,7 +4679,7 @@ unsafe extern "C" {
     pub fn SDL_vasprintf(
         strp: *mut *mut ::core::ffi::c_char,
         fmt: *const ::core::ffi::c_char,
-        ap: crate::ffi::VaList,
+        ap: ::core::ffi::VaList,
     ) -> ::core::ffi::c_int;
 }
 

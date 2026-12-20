@@ -2,7 +2,7 @@
 name = "sdl3-main"
 version = "0.8.0-pre-0"
 edition = "2021"
-rust-version = "1.86"
+rust-version = "1.99"
 authors = ["Maia S Ravn <maia@noreply.ravensisle.com>"]
 license = "Zlib"
 description = "Tools for using SDL's main and callback APIs"

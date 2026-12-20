@@ -698,7 +698,7 @@ unsafe extern "C" {
         category: ::core::ffi::c_int,
         priority: SDL_LogPriority,
         fmt: *const ::core::ffi::c_char,
-        ap: crate::ffi::VaList,
+        ap: ::core::ffi::VaList,
     );
 }
 

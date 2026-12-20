@@ -129,6 +129,7 @@ Formats are autodetected by default. You can disable them by default instead and
 
 - 0.8.0-pre-0:
     - Update sdl3-sys to 0.8.0-pre-0
+    - MSRV 1.99
 
 - 0.7.1:
     - Update SDL_mixer to 3.2.6

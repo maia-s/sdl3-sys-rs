@@ -81,7 +81,7 @@ unsafe extern "C" {
     /// - [`SDL_SetError`]
     pub fn SDL_SetErrorV(
         fmt: *const ::core::ffi::c_char,
-        ap: crate::ffi::VaList,
+        ap: ::core::ffi::VaList,
     ) -> ::core::primitive::bool;
 }
 

@@ -178,15 +178,15 @@ These features are always available.
 | `display-impls` | Implement the `Display` trait for applicable SDL types. |
 | `metadata`    | Enable metadata. Also see `only-metadata`. |
 | `only-metadata` | Shortcut for enabling both the `metadata` and `no-link` features. Recommended when you need metadata but don't need to call into SDL, e.g. for build scripts. |
-| `variadic` | Enable the `VaList` type so that variadic functions using it can be called. Requires Rust 1.99 or later. |
 | `nightly` | Enable features that need the nightly compiler. This enables some intrinsics. |
 
 ## Recent changes
 
 - 0.8.0-pre-0:
     - Update SDL to 3.5.2
-    - MSRV 1.86
     - Add optional integration with `openxr-sys`
+    - Deprecate `variadic` feature (it's effectively always active now)
+    - MSRV 1.99
 
 - 0.7.4:
     - Update SDL to 3.4.22

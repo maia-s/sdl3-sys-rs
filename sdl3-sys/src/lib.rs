@@ -105,14 +105,9 @@ pub mod ffi {
     #[cfg(all(not(any(doc, feature = "use-libc-v0-2")), not(windows)))]
     pub type c_wchar_t = u32;
 
-    #[cfg(doc)]
-    /// Enable the `variadic` feature to make this an alias of [`core::ffi::VaList`]
-    /// (requires Rust 1.99 or later). Otherwise, this type can't be instantiated.
-    pub enum VaList {}
-    #[cfg(all(not(doc), feature = "variadic"))]
+    #[doc(hidden)]
+    #[deprecated = "use core::ffi::VaList instead"]
     pub use core::ffi::VaList;
-    #[cfg(all(not(doc), not(feature = "variadic")))]
-    pub enum VaList {}
 }
 
 pub mod metadata;

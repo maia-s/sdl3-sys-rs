@@ -2,7 +2,7 @@
 name = "sdl3-sys"
 version = "0.8.0-pre-0+SDL-3.5.2-preview"
 edition = "2024"
-rust-version = "1.86"
+rust-version = "1.99"
 authors = ["Maia S Ravn <maia@noreply.ravensisle.com>"]
 license = "Zlib"
 description = "Low level Rust bindings for SDL 3"
@@ -72,11 +72,8 @@ display-impls = []
 metadata = []
 only-metadata = ["metadata", "no-link"]
 
-# Enable VaList type (MSRV 1.99)
-variadic = []
-
 # Enable nightly features
-nightly = ["variadic"]
+nightly = []
 
 # Optional integrations
 use-ash-v0-38 = ["dep:ash-v0-38"]
@@ -88,6 +85,7 @@ use-x11-dl-v2 = ["dep:x11-dl-v2"]
 
 # Retained for backwards compatibility
 use-windows-sys-v0-60 = ["use-windows-sys-v0-59"]
+variadic = []
 
 # Subsystems to enable when building from source.
 # By default, everything is autodetected and enabled if available
