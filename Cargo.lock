@@ -137,9 +137,9 @@ checksum = "8f7f11958434c85b6efac08f8299dc08bd263184ce080232e2168940cda4368e"
 
 [[package]]
 name = "const-it"
-version = "0.2.0"
+version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f2cb6b2bb0b3b03d18eb4feb1b0fe49df04ece2e656bbfdd77ea62ca111a1ba9"
+checksum = "5e2a347c76bc75cccf1dd09166f51a21d350c4a23b1ebdc29c0e8929e0e835b9"
 
 [[package]]
 name = "ctor"
@@ -333,9 +333,9 @@ dependencies = [
 
 [[package]]
 name = "proclet"
-version = "0.3.0"
+version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "309f6258fa0d7b6a3fddb3a927af59a58f1970debaa9175ea09fa49a811b9dcd"
+checksum = "a757846f6a3aca013d05be1246a5dfa8755e6305d981784598c677dfbb4b1958"
 dependencies = [
  "proc-macro2",
 ]
@@ -360,9 +360,9 @@ dependencies = [
 
 [[package]]
 name = "rpkg-config"
-version = "0.1.2"
+version = "0.1.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5a2d2f3481209a6b42eec2fbb49063fb4e8d35b57023401495d4fe0f85c817f0"
+checksum = "351fae24584aed2ddc87779c445d79fa0f261ce2009cb55cb962c16f0fef5be0"
 
 [[package]]
 name = "scopeguard"
@@ -553,9 +553,9 @@ checksum = "a45c9b37f353e2af7d6d19bee9af91fb0c46dec0cdf92fa014e882ee916cb56b"
 
 [[package]]
 name = "str-block"
-version = "0.1.2"
+version = "0.1.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c3bb3fc49213697b591fcd23e128104937a793cded7229926bbb879df8ccc4ca"
+checksum = "53703cb1cf6ec425b4a9f602a53d5c752dda117d31254577e4216d01da127bb5"
 dependencies = [
  "proclet",
 ]
