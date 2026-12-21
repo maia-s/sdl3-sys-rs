@@ -1,6 +1,6 @@
 [package]
 name = "sdl3-src"
-version = "3.5.2-preview"
+version = "3.5.3-preview-3.5.2-4-g27e6319091"
 edition = "2021"
 authors = ["SDL developers"]
 license = "Zlib"

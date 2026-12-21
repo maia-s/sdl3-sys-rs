@@ -7,7 +7,7 @@ This is a prerelease! It may have bugs, and API and ABI may change before the st
 </div>
 
 These are low level Rust bindings for SDL, the [Simple DirectMedia Layer](https://libsdl.org).
-This version of `sdl3-sys` has bindings for SDL version `3.5.2-preview`.
+This version of `sdl3-sys` has bindings for SDL version `3.5.3-preview-3.5.2-4-g27e6319091`.
 `sdl3-sys` is made without generative AI.
 
 `sdl3-sys` works out of the box on any target that SDL 3 supports and doesn't require anything

@@ -451,11 +451,11 @@ dependencies = [
 
 [[package]]
 name = "sdl3-src"
-version = "3.5.2-preview"
+version = "3.5.3-preview-3.5.2-4-g27e6319091"
 
 [[package]]
 name = "sdl3-sys"
-version = "0.8.0-pre-0+SDL-3.5.2-preview"
+version = "0.8.0-pre-0+SDL-3.5.3-preview-3.5.2-4-g27e6319091"
 dependencies = [
  "ash",
  "cc",
@@ -482,7 +482,7 @@ dependencies = [
 
 [[package]]
 name = "sdl3-ttf-src"
-version = "3.2.3"
+version = "3.2.2"
 
 [[package]]
 name = "sdl3-ttf-sys"

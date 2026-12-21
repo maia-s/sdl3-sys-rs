@@ -8,10 +8,10 @@ pub const SOURCE_DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/SDL");
 pub const SOURCE_DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "\\SDL");
 
 /// Revision
-pub const REVISION: &str = "SDL-3.5.2-preview";
+pub const REVISION: &str = "SDL-3.5.3-preview-3.5.2-4-g27e6319091";
 
 /// Version part of the revision
-pub const VERSION: &str = "3.5.2";
+pub const VERSION: &str = "3.5.3";
 
 /// Tag part of the revision
 pub const REVISION_TAG: &str = "preview-3.5.2";
@@ -20,7 +20,7 @@ pub const REVISION_TAG: &str = "preview-3.5.2";
 pub const REVISION_TAG_BASE: &str = "preview";
 
 /// Offset from tag part of the revision
-pub const REVISION_OFFSET: &str = "0";
+pub const REVISION_OFFSET: &str = "4";
 
 /// Hash part of the revision
-pub const REVISION_HASH: &str = "g280c04af1";
+pub const REVISION_HASH: &str = "g27e6319091";

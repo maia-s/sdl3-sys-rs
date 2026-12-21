@@ -20,7 +20,7 @@ apply_cfg!(#[cfg(doc)] => {
 });
 
 apply_cfg!(#[cfg(not(doc))] => {
-    pub const SDL_REVISION: *const ::core::ffi::c_char = c"SDL-3.5.2-preview".as_ptr();
+    pub const SDL_REVISION: *const ::core::ffi::c_char = c"SDL-3.5.3-preview-3.5.2-4-g27e6319091".as_ptr();
 
 });
 
