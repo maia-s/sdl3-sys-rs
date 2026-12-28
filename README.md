@@ -13,6 +13,7 @@ in any capacity will be rejected.
 - [`sdl3-main`](sdl3-main): Tools for using SDL's main and callback APIs.
 - [`sdl3-image-sys`](sdl3-image-sys): Rust bindings for SDL3_image
 - [`sdl3-mixer-sys`](sdl3-mixer-sys): Rust bindings for SDL3_mixer
+- [`sdl3-sound-sys`](sdl3-sound-sys): Rust bindings for SDL3_sound
 - [`sdl3-net-sys`](sdl3-net-sys): Rust bindings for SDL3_net
 - [`sdl3-ttf-sys`](sdl3-ttf-sys): Rust bindings for SDL3_ttf
 
@@ -31,6 +32,7 @@ the original source repos as git submodules.
 - [`sdl3-image-src`](sdl3-image-src): Source code crate for SDL3_image
 - [`sdl3-mixer-src`](sdl3-mixer-src): Source code crate for SDL3_mixer
 - [`sdl3-net-src`](sdl3-net-src): Source code crate for SDL3_net
+- [`sdl3-sound-src`](sdl3-sound-src): Source code crate for SDL3_sound
 - [`sdl3-ttf-src`](sdl3-ttf-src): Source code crate for SDL3_ttf
 
 ### Supporting crates
