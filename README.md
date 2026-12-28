@@ -13,8 +13,8 @@ in any capacity will be rejected.
 - [`sdl3-main`](sdl3-main): Tools for using SDL's main and callback APIs.
 - [`sdl3-image-sys`](sdl3-image-sys): Rust bindings for SDL3_image
 - [`sdl3-mixer-sys`](sdl3-mixer-sys): Rust bindings for SDL3_mixer
-- [`sdl3-sound-sys`](sdl3-sound-sys): Rust bindings for SDL3_sound
 - [`sdl3-net-sys`](sdl3-net-sys): Rust bindings for SDL3_net
+- [`sdl3-sound-sys`](sdl3-sound-sys): Rust bindings for SDL3_sound
 - [`sdl3-ttf-sys`](sdl3-ttf-sys): Rust bindings for SDL3_ttf
 
 ### Examples
